@@ -5,15 +5,15 @@ export const profile = {
   user: "atalariq",
   host: "portfolio",
   name: "Atalariq Barra Hadinugraha",
-  tagline: "aspiring software engineer · lifelong learner · vimmer",
+  tagline: "software engineering student · terminal-first builder",
 };
 
 // Structured bio facts, reused by the `resume` command (about.md keeps prose).
 export const bio = {
-  education: "Software Engineering — UGM Sekolah Vokasi",
+  education: "D4 Teknologi Rekayasa Perangkat Lunak — UGM Sekolah Vokasi",
   location: "Yogyakarta, Indonesia",
   email: "hi@atalariq.dev",
-  stack: ["TS/JS", "Go", "Python", "Bash/Fish", "Lua", "Typst"],
+  stack: ["Go", "TypeScript/JavaScript", "Python", "Bash/Fish", "Lua", "Typst"],
 };
 
 // One entry per command, read by `man` and `whatis`.
@@ -55,14 +55,14 @@ export const sectionCommands = {
 export const systemInfo = {
   os: "Wana Linux x86_64",
   host: "atalariq@portfolio",
-  kernel: "agentic-workflows-6.20",
+  kernel: "agentic-workflows",
   shell: "vanilla-js",
   de: "terminal-ui",
   terminal: "atalariq.dev",
   cpu: "Curiosity (overclocked)",
-  memory: "vim · git · docker · advanced-cli",
-  focus: "Platform Engineering / DevOps / Cloud / SRE",
-  langs: "Go · JS/TS (Bun)",
+  memory: "Go · TS/JS · Linux · Neovim",
+  focus: "Platform Engineering / DevOps / Agentic Workflows",
+  langs: "Go · TS/JS · Python",
 };
 
 export const helpText = [

@@ -4,9 +4,9 @@
 
 export const links = [
   { name: "GitHub", url: "https://github.com/atalariq" },
+  { name: "Codeberg", url: "https://codeberg.org/atalariq" },
   { name: "GitLab", url: "https://gitlab.com/atalariq" },
   { name: "LinkedIn", url: "https://linkedin.com/in/atalariq" },
-  { name: "Instagram", url: "https://instagram.com/atalariq.dev" },
   { name: "Journey", url: "https://journey.atalariq.dev" },
   { name: "Medium", url: "https://medium.com/@atalariq" },
   { name: "YouTube", url: "https://youtube.com/@atalariq26" },
@@ -16,30 +16,33 @@ export const links = [
 
 export const projects = [
   {
-    name: "wana",
-    desc: "A personal CSS design system. One file of OKLCH tokens, no build step.",
-    tags: ["css", "design-tokens", "oklch"],
+    name: "agents.fn",
+    desc: "Portable agent toolkit: shared skills, harness config, and pinned workflow tools.",
+    tags: ["agents", "skills", "typescript", "pi"],
+    url: "https://github.com/atalariq/agents.fn",
   },
   {
     name: "dev-journey",
-    desc: "My digital garden and weekly journal. Astro, content symlinked from a private notes vault.",
+    desc: "Digital garden and weekly journal at journey.atalariq.dev. Astro; content lives in a private vault.",
     tags: ["astro", "typescript", "bun", "cloudflare"],
+    url: "https://journey.atalariq.dev",
   },
   {
-    name: "wayfinder",
-    desc: "A quiz that suggests which software engineering role suits you, scored by a plain function.",
-    tags: ["astro", "svelte", "vercel"],
-    url: "https://wayfinder.atalariq.dev",
+    name: "foundational-knowledge",
+    desc: "Structured knowledge base on product management, strategy, and UX design.",
+    tags: ["knowledge-base", "product", "ux"],
+    url: "https://codeberg.org/atalariq/foundational-knowledge",
   },
   {
-    name: "laptopval",
-    desc: "Scores used-laptop listings so you can tell if a price is fair.",
-    tags: ["sveltekit", "drizzle", "postgres"],
+    name: "wana",
+    desc: "Personal CSS design system built on OKLCH tokens, with Neovim and Yazi companions.",
+    tags: ["css", "design-tokens", "oklch"],
   },
   {
-    name: "awesome-browser",
-    desc: "A curated list of browsers, engines, extensions, and browser tooling.",
-    tags: ["awesome-list", "markdown"],
+    name: "nvim.fn",
+    desc: "My Neovim configuration and editor workflow.",
+    tags: ["neovim", "lua", "nix"],
+    url: "https://github.com/atalariq/nvim.fn",
   },
   {
     name: "dotfiles",
@@ -141,15 +144,17 @@ export const experience = []; // { role, org, period, summary }
 // ── Prose renderers (return HTML strings) ────────────────────────────────
 export function renderAbout() {
   return [
-    `<p><span class="green">Atalariq Barra Hadinugraha</span>. Aspiring software engineer, lifelong learner, vimmer.</p>`,
+    `<p><span class="green">Atalariq Barra Hadinugraha</span>. Software engineering student, terminal-first builder, and lifelong learner.</p>`,
     `<p class="dim"># whereami</p>`,
-    `<p>Software Engineering student at UGM Sekolah Vokasi, in Yogyakarta.</p>`,
-    `<p class="dim"># status</p>`,
-    `<p>I spend most of my time on agentic workflows: building harnesses and loops with AI agents, and using them to learn. My fundamentals are still shaky, so I'm going back through vim, git, docker, and the shell properly.</p>`,
+    `<p>D4 Teknologi Rekayasa Perangkat Lunak at UGM Sekolah Vokasi, Yogyakarta.</p>`,
+    `<p class="dim"># focus</p>`,
+    `<p>I build agentic workflows, developer tools, and the systems around them. Right now I am strengthening the fundamentals — distributed systems, platform engineering, Go and TypeScript — while using agents to ship and learn in parallel.</p>`,
+    `<p class="dim"># principles</p>`,
+    `<p>Fundamentals first. Teach, don't just deliver. Ship small, verify honestly. Write so another person can follow.</p>`,
     `<p class="dim"># stack</p>`,
-    `<p>TS/JS and Go, mostly. Python, Bash/Fish, and Lua for dotfiles. Typst when I need to typeset something.</p>`,
+    `<p>TS/JS and Go, mostly. Python, Bash/Fish, Lua, and Typst when the task calls for them. Linux, Neovim, tmux, Fish, Obsidian.</p>`,
     `<p class="dim"># interests</p>`,
-    `<p>agentic ai, platform engineering, ricing, writing, hiking, plus books, music, and film.</p>`,
+    `<p>agentic AI, platform engineering, education, writing, books, music, and film.</p>`,
   ].join("");
 }
 
@@ -157,13 +162,13 @@ export function renderVision() {
   return [
     `<h2 class="green"># vision</h2>`,
     `<p class="dim">## north star</p>`,
-    `<p>I want to end up in infrastructure or platform engineering, mostly Go and TypeScript, working close to deployment and reliability. Realistically that's a few years out, around when I graduate.</p>`,
+    `<p>I want to work in platform or infrastructure engineering — Go and TypeScript, close to deployment, reliability, and the developer experience. Long term I want to keep learning formally as well; graduate study is part of the plan.</p>`,
     `<p class="dim">## how i work</p>`,
-    `<p>Most of what I build now, I build with AI agents. That lets me ship things I couldn't on my own yet, but it also means my own fundamentals lag behind, so I'm working on those in parallel. I learn fast and I don't mind changing my mind.</p>`,
+    `<p>I build with AI agents, but I do not outsource understanding. I use agents to explore and ship, then go back through the fundamentals until I can explain the mechanism without the tool. I learn by writing, teaching, and testing what I claim.</p>`,
     `<p class="dim">## learning in public</p>`,
-    `<p>I write about what I'm learning on Journey and share bits on social. Video will come once I can afford a new laptop. Further out, I'd like to build a Kinnu-style app for learning things in small pieces.</p>`,
+    `<p>I write on Journey, keep a structured knowledge base, and share small notes as I learn. The goal is useful, honest explanations — not volume.</p>`,
     `<p class="dim">## the long game</p>`,
-    `<p>Graduate, get a job, start contributing to open source. Away from code: read more, listen to more music, watch more films.</p>`,
+    `<p>Graduate, work on systems that matter, contribute to open source, and keep a body of writing worth reading.</p>`,
   ].join("");
 }
 
@@ -172,9 +177,9 @@ export function renderContact() {
     `<p class="dim"># get in touch</p>`,
     `<p><a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a></p>`,
     `<p class="dim"># status</p>`,
-    `<p>open to internships and collaboration.</p>`,
+    `<p>Open to internships, research collaboration, and interesting open-source work.</p>`,
     `<p class="dim"># elsewhere</p>`,
-    `<p>the rest of my links are in <a href="#linktree">~/links</a> (run: tree links).</p>`,
+    `<p>The rest of my links are in <a href="#linktree">~/links</a> (run: tree links).</p>`,
   ].join("");
 }
 
