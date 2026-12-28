@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="home.js"></script>
+    <meta name="author" content="Atalariq Barra Hadinugraha" />
+    <meta
+      name="description"
+      content="Atalariq Barra Hadinugraha — D4 TRPL student at UGM Sekolah Vokasi, building agentic workflows, developer tools, and platform systems."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Set theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark")
+          document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Atalariq Barra Hadinugraha" />
+    <meta
+      property="og:description"
+      content="Software engineering student at UGM Sekolah Vokasi. Platform engineering, agentic workflows, and developer tooling."
+    />
+    <meta property="og:url" content="https://atalariq.dev" />
+    <meta property="og:image" content="https://atalariq.dev/assets/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://atalariq.dev/assets/og.png" />
+    <link rel="canonical" href="https://atalariq.dev/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Atalariq Barra Hadinugraha",
+        "alternateName": "atalariq",
+        "url": "https://atalariq.dev",
+        "email": "mailto:hi@atalariq.dev",
+        "jobTitle": "Software Engineering Student",
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "Universitas Gadjah Mada"
+        },
+        "sameAs": [
+          "https://github.com/atalariq",
+          "https://codeberg.org/atalariq",
+          "https://gitlab.com/atalariq",
+          "https://linkedin.com/in/atalariq",
+          "https://medium.com/@atalariq",
+          "https://youtube.com/@atalariq26",
+          "https://journey.atalariq.dev"
+        ]
+      }
+    </script>
+
+    <link rel="stylesheet" href="tokens/base.css" />
+    <link rel="stylesheet" href="components/wana.css" />
+    <link rel="stylesheet" href="home.css" />
+
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <title>Atalariq Barra Hadinugraha</title>
+  </head>
+  <body>
+    <header>
+      <h1>Atalariq Barra Hadinugraha</h1>
+      <p>Software engineering student, terminal-first builder, and lifelong learner.</p>
+    </header>
+
+    <main>
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">projects</h2>
+        <ul>
+          <li>
+            <a class="wana-link" href="https://github.com/atalariq/agents.fn">agents.fn</a>
+            <p>Portable agent toolkit: shared skills, harness config, and pinned workflow tools.</p>
+          </li>
+          <li>
+            <strong>wana</strong>
+            <p>Personal CSS design system built on OKLCH tokens, with Neovim and Yazi companions.</p>
+          </li>
+          <li>
+            <a class="wana-link" href="https://journey.atalariq.dev">dev-journey</a>
+            <p>Digital garden and weekly journal at journey.atalariq.dev. Astro; content lives in a private vault.</p>
+          </li>
+        </ul>
+        <p><a class="wana-link" href="/terminal/#projects" lang="id">semua karya</a></p>
+      </section>
+
+      <p><a class="wana-link" href="/lab/link-lama/" lang="id">Kok link lama masih hidup?</a></p>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">contact</h2>
+        <ul>
+          <li><a class="wana-link" href="mailto:hi@atalariq.dev">hi@atalariq.dev</a></li>
+          <li><a class="wana-link" href="https://github.com/atalariq">GitHub</a></li>
+          <li><a class="wana-link" href="https://linkedin.com/in/atalariq">LinkedIn</a></li>
+        </ul>
+      </section>
+
+      <p><a class="wana-link" href="/terminal/">terminal</a></p>
+    </main>
+  </body>
+</html>

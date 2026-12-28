@@ -1,0 +1,15 @@
+/* Temporary homepage: readable defaults only. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--step-0) / var(--leading-body) var(--font-sans);
+  overflow-wrap: anywhere;
+}
