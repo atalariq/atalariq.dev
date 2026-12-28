@@ -188,6 +188,7 @@ a:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-s);
   padding: var(--space-2xs) var(--space-s);
   background: var(--surface);
   color: var(--muted);
@@ -535,6 +536,10 @@ pre {
   }
   .screen {
     padding: var(--space-s);
+  }
+  /* Decoration gives way to the window title. */
+  .titlebar-dots {
+    display: none;
   }
   .tab {
     padding: 0.4rem 0.6rem;
