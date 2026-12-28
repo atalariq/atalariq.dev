@@ -141,7 +141,7 @@ test("click in #terminal focuses the prompt input", () => {
 
 test("clicking the theme toggle flips the theme and aria-pressed", () => {
   const win = fakeWindow("");
-  document.documentElement.removeAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", "dark");
   bootstrap({ win, doc: document, typewriter: false });
   const btn = document.getElementById("theme-toggle");
   btn.click();

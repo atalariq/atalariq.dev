@@ -114,6 +114,28 @@ test("the prompt caret turns red after an error, green after success", async ({
   await expect(page.locator("#prompt-char")).not.toHaveClass(/is-error/);
 });
 
+for (const scheme of ["light", "dark"]) {
+  test(`the first theme click leaves a ${scheme} system theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    const toggle = page.locator("#theme-toggle");
+    await expect(toggle).toHaveAttribute(
+      "aria-pressed",
+      String(scheme === "dark"),
+    );
+    const background = () =>
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const before = await background();
+    await toggle.click();
+    await expect.poll(background).not.toBe(before);
+    await expect(toggle).toHaveAttribute(
+      "aria-pressed",
+      String(scheme === "light"),
+    );
+  });
+}
+
 test("the theme toggle flips and persists across reload", async ({ page }) => {
   await page.locator("#theme-toggle").click();
   const after = await page.evaluate(() =>

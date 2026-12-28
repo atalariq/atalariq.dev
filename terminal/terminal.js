@@ -131,12 +131,26 @@ function syncPrompt(ctx) {
   if (char) char.classList.toggle("is-error", !!ctx.lastError);
 }
 
+const systemDark = (doc) =>
+  doc.defaultView.matchMedia("(prefers-color-scheme: dark)");
+
+/** The theme on screen: the stored choice, or else the system's. */
+function currentTheme(doc) {
+  return (
+    doc.documentElement.getAttribute("data-theme") ||
+    (systemDark(doc).matches ? "dark" : "light")
+  );
+}
+
 /** Set <html data-theme>, persist, and reflect in storage. */
 export function applyTheme(ctx, mode) {
   const el = ctx.doc.documentElement;
-  const current = el.getAttribute("data-theme") || "dark";
   const next =
-    mode === "toggle" ? (current === "dark" ? "light" : "dark") : mode;
+    mode === "toggle"
+      ? currentTheme(ctx.doc) === "dark"
+        ? "light"
+        : "dark"
+      : mode;
   el.setAttribute("data-theme", next);
   try {
     ctx.storage.setItem("theme", next);
@@ -266,13 +280,14 @@ export function bootstrap(opts = {}) {
     const reflect = () =>
       themeBtn.setAttribute(
         "aria-pressed",
-        String(doc.documentElement.getAttribute("data-theme") !== "light"),
+        String(currentTheme(doc) === "dark"),
       );
     themeBtn.addEventListener("click", () => {
       applyTheme(ctx, "toggle");
       reflect();
       focusInput(doc);
     });
+    systemDark(doc).addEventListener("change", reflect);
     reflect();
   }
 
