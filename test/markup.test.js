@@ -2,7 +2,7 @@ import { test, expect, beforeAll } from "bun:test";
 
 let html;
 beforeAll(async () => {
-  html = await Bun.file(new URL("../index.html", import.meta.url)).text();
+  html = await Bun.file(new URL("../terminal/index.html", import.meta.url)).text();
 });
 
 function dom() {
@@ -65,7 +65,7 @@ test("ships a no-FOUC theme script and dual color-scheme", () => {
 });
 
 test("content.js exposes the real outbound links", async () => {
-  const { links } = await import("../content.js");
+  const { links } = await import("../terminal/content.js");
   const urls = links.map((l) => l.url).join(" ");
   expect(urls).toContain("github.com/atalariq");
   expect(urls).toContain("linkedin.com/in/atalariq");

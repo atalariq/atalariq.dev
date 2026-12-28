@@ -1,6 +1,6 @@
 // test/filesystem.test.js
 import { test, expect } from "bun:test";
-import { resolvePath, listDir, readFile, formatCwd } from "../filesystem.js";
+import { resolvePath, listDir, readFile, formatCwd } from "../terminal/filesystem.js";
 
 const root = {
   type: "dir",

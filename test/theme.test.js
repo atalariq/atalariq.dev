@@ -1,7 +1,7 @@
 // test/theme.test.js
 import { test, expect } from "bun:test";
-import { executeCommand, CommandHistory } from "../terminal.js";
-import { systemInfo, helpText } from "../data.js";
+import { executeCommand, CommandHistory } from "../terminal/terminal.js";
+import { systemInfo, helpText } from "../terminal/data.js";
 
 function makeCtx() {
   document.body.innerHTML = `<span class="prompt-label">x</span><div id="output"></div>`;

@@ -188,6 +188,9 @@ a:focus {
   gap: var(--space-s);
   flex: 0 0 auto;
 }
+.home-link {
+  color: var(--muted);
+}
 .titlebar-dots {
   color: var(--muted);
   letter-spacing: 0.15em;

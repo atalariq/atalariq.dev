@@ -1,7 +1,7 @@
 // test/keybindings.test.js
 import { test, expect } from "bun:test";
-import { handleKey } from "../terminal-keys.js";
-import { CommandHistory } from "../terminal.js";
+import { handleKey } from "../terminal/terminal-keys.js";
+import { CommandHistory } from "../terminal/terminal.js";
 
 function setup(value = "") {
   document.body.innerHTML = `<div id="output"></div><input id="prompt-input" />`;

@@ -4,7 +4,7 @@ import {
   appendOutput,
   echoPrompt,
   clearOutput,
-} from "../terminal.js";
+} from "../terminal/terminal.js";
 
 beforeEach(() => {
   document.body.innerHTML = `

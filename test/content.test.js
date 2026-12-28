@@ -1,7 +1,7 @@
 // test/content.test.js
 import { test, expect } from "bun:test";
-import { tree, links, projects, certs, experience } from "../content.js";
-import { resolvePath, readFile, listDir } from "../filesystem.js";
+import { tree, links, projects, certs, experience } from "../terminal/content.js";
+import { resolvePath, readFile, listDir } from "../terminal/filesystem.js";
 
 test("tree root is ~ and holds the five sections", () => {
   expect(tree.name).toBe("~");

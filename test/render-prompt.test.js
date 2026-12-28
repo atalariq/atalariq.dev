@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { renderPromptInfo } from "../terminal.js";
+import { renderPromptInfo } from "../terminal/terminal.js";
 
 test("renderPromptInfo shows user, home directory, and git branch", () => {
   const html = renderPromptInfo("atalariq", []);

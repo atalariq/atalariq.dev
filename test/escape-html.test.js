@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { escapeHtml } from "../terminal.js";
+import { escapeHtml } from "../terminal/terminal.js";
 
 test("escapes angle brackets and ampersands", () => {
   expect(escapeHtml("<script>")).toBe("&lt;script&gt;");

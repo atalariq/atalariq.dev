@@ -5,7 +5,7 @@ import {
   sectionCommands,
   helpText,
   systemInfo,
-} from "../data.js";
+} from "../terminal/data.js";
 
 test("profile has user and host for the prompt", () => {
   expect(profile.user).toBe("atalariq");

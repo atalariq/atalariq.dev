@@ -1,6 +1,6 @@
 // test/tokenize.test.js
 import { test, expect } from "bun:test";
-import { tokenize } from "../commands.js";
+import { tokenize } from "../terminal/commands.js";
 
 test("empty / whitespace input tokenizes to null", () => {
   expect(tokenize("")).toBeNull();

@@ -14,7 +14,7 @@ async function run(page, cmd) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/index.html");
+  await page.goto("/terminal/");
   // Boot runs `whoami`; wait for its output before asserting anything.
   await expect(page.locator("#output")).toContainText(NAME);
 });

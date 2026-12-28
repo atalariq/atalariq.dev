@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { typeText } from "../terminal.js";
+import { typeText } from "../terminal/terminal.js";
 
 test("types the full text into the element character by character", async () => {
   document.body.innerHTML = `<span id="t"></span>`;
