@@ -27,6 +27,8 @@ system. Change them there, then copy them again.
   desktop + mobile viewports; uses the system Chrome, no browser download).
   If Chrome is not at its usual path, set `CHROME_PATH` to a Chromium-based
   browser binary. Port 4321 must be free.
+- Redraw the link preview after changing the homepage's opening: serve the site,
+  then `bun scripts/og.mjs http://localhost:3000/`
 
 Terminal content lives in `terminal/content.js` — the virtual filesystem tree
 plus the prose renderers; `terminal/data.js` holds config. The engine is split
