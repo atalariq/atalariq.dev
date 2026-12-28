@@ -31,6 +31,7 @@ export const projects = [
     name: "wana",
     desc: "Personal CSS design system built on OKLCH tokens, with Neovim and Yazi companions.",
     tags: ["css", "design-tokens", "oklch"],
+    url: "https://www.atalariq.dev/wana/",
   },
   {
     name: "foundational-knowledge",
