@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kok link lama masih hidup? · contoh Wana</title>
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Set theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark")
+          document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../../tokens/base.css" />
+    <link rel="stylesheet" href="../../components/wana.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="bar">
+          <a class="wana-link" href="/">atalariq.dev</a>
+          <p>Browser di halaman ini simulasi.</p>
+          <button class="wana-button" data-variant="secondary" type="button" id="theme"></button>
+        </div>
+        <h1>Kok link lama masih hidup?</h1>
+        <p class="lede">
+          Kamu nemu link tugas kuliah lama di grup kelas. Yang bikin sudah
+          pindah akun. Masih bisa dibuka?
+        </p>
+      </header>
+
+      <main class="columns">
+        <section class="stack" aria-label="Kejadian">
+          <div class="window">
+            <div class="window-bar">Grup kelas</div>
+            <div class="window-body chat">
+              <p><b>Sinta:</b> yang punya contoh tugas web, minta dong</p>
+              <p>
+                <b>Raka:</b> ini punya Atalariq
+                <a class="wana-link" href="#browser" id="open">atalariq.github.io/personal-picks</a>
+              </p>
+            </div>
+          </div>
+          <div class="window" id="browser">
+            <div class="window-bar" id="address">Browser simulasi</div>
+            <div class="window-body browser" id="screen" role="status">
+              <p>Buka tautan di chat.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="stack">
+          <form class="stack" id="form">
+            <fieldset>
+              <legend>Kamu mau memperbaiki yang mana?</legend>
+              <label class="wana-choice">
+                <input type="radio" name="fix" value="profile" />
+                <span class="wana-choice-title">Ganti link di profil</span>
+                <span class="wana-choice-hint">Bio langsung menunjuk ke alamat baru.</span>
+              </label>
+              <label class="wana-choice">
+                <input type="radio" name="fix" value="message" />
+                <span class="wana-choice-title">Kirim pesan baru ke grup</span>
+                <span class="wana-choice-hint">Link yang benar muncul di chat paling bawah.</span>
+              </label>
+              <label class="wana-choice">
+                <input type="radio" name="fix" value="signpost" />
+                <span class="wana-choice-title">Pasang petunjuk pindah di alamat lama</span>
+                <span class="wana-choice-hint">Halaman lama mengantar orang ke alamat baru.</span>
+              </label>
+            </fieldset>
+            <div class="row">
+              <button class="wana-button" type="submit" id="try" disabled>Coba perbaikan ini</button>
+              <button class="wana-button" data-variant="secondary" type="reset" id="again" hidden>Ulangi</button>
+            </div>
+          </form>
+
+          <section class="stack" id="result" hidden>
+            <h2 tabindex="-1" id="result-title">Siapa yang sampai?</h2>
+            <table>
+              <thead>
+                <tr><th scope="col">Datang dari</th><th scope="col">Hasil</th></tr>
+              </thead>
+              <tbody id="paths"></tbody>
+            </table>
+            <div class="wana-callout" id="verdict">
+              <span class="wana-icon" aria-hidden="true"></span>
+              <p class="wana-callout-title"></p>
+              <p class="wana-callout-body"></p>
+            </div>
+            <div class="stack" id="real" hidden>
+              <figure class="wana-code">
+                <figcaption>personal-picks/index.html, commit b71cf1b</figcaption>
+                <pre tabindex="0"><code>&lt;<span data-tok="keyword">meta</span> http-equiv=<span data-tok="string">"refresh"</span>
+  content=<span data-tok="string">"0; url=https://atalariq-labs.github.io/ppw-personal-picks/"</span> /&gt;</code></pre>
+              </figure>
+              <p style="margin: 0">
+                Ini yang dipasang waktu Personal Picks pindah.
+                <a class="wana-link" href="https://atalariq-labs.github.io/ppw-personal-picks/">Buka alamat barunya</a>.
+              </p>
+              <div>
+                <button class="wana-button" data-variant="secondary" type="button" id="more">Apa bedanya dengan HTTP 3xx?</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="wana-dialog" id="dialog" aria-labelledby="dialog-title">
+      <h2 class="wana-dialog-title" id="dialog-title">Dua cara memberi tahu “sudah pindah”</h2>
+      <p>
+        Dengan HTTP 3xx, server menjawab bahwa halamannya pindah dan
+        menyebutkan alamat barunya. Browser berangkat tanpa menampilkan apa pun.
+      </p>
+      <p>
+        Dengan meta refresh, server tetap mengirim satu halaman utuh. Browser
+        baru tahu harus pindah setelah membaca isi halaman itu, jadi tautan
+        manualnya tetap perlu ada.
+      </p>
+      <p>
+        <a class="wana-link" href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4">RFC 9110 bagian 15.4</a>
+      </p>
+      <form method="dialog" class="wana-dialog-actions">
+        <button class="wana-button">Tutup</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="scene.js"></script>
+  </body>
+</html>
