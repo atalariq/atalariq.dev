@@ -18,6 +18,10 @@ framework, no bundler.
 `tokens/base.css` and `components/wana.css` are copies from the wana design
 system. Change them there, then copy them again.
 
+Other repositories publish under the same domain: `/wana/`, for example, is the
+Pages site of `atalariq/wana`. Do not give a folder here the name of a
+repository that has its own Pages site.
+
 ## Develop
 
 - Serve locally: `bun run dev` (the site uses ES modules — it must be served
