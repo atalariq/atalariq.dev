@@ -5,6 +5,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4321;
 
+// Use the system browser instead of downloading one. Where Chrome is not at
+// its usual path (NixOS), point CHROME_PATH at a Chromium-based binary.
+const browser = process.env.CHROME_PATH
+  ? { launchOptions: { executablePath: process.env.CHROME_PATH } }
+  : { channel: "chrome" };
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.js",
@@ -19,20 +25,19 @@ export default defineConfig({
   // Serve the static site for the duration of the run.
   webServer: {
     command: `python3 -m http.server ${PORT}`,
-    url: `http://localhost:${PORT}/index.html`,
-    reuseExistingServer: !process.env.CI,
+    url: `http://localhost:${PORT}/`,
+    reuseExistingServer: false,
     stdout: "ignore",
     stderr: "ignore",
   },
   projects: [
     {
       name: "desktop",
-      // Use the system Chrome instead of downloading a browser.
-      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      use: { ...devices["Desktop Chrome"], ...browser },
     },
     {
       name: "mobile",
-      use: { ...devices["Pixel 7"], channel: "chrome" },
+      use: { ...devices["Pixel 7"], ...browser },
     },
   ],
 });
