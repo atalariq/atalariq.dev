@@ -9,7 +9,7 @@ framework, no bundler.
 
 | Path | What it holds |
 | --- | --- |
-| `index.html`, `home.css`, `home.js` | Homepage (temporary). Readable without JavaScript. |
+| `index.html`, `home.css`, `home.js` | Homepage: an installer whose disk becomes the map of the page. Readable without JavaScript. |
 | `terminal/` | The terminal-UI portfolio, served at `/terminal/` |
 | `lab/<name>/` | One interactive scene per folder |
 | `tokens/`, `components/`, `assets/` | The only files that pages share |
@@ -33,8 +33,9 @@ plus the prose renderers; `terminal/data.js` holds config. The engine is split
 across `terminal.js` (DOM + bootstrap), `commands.js` (command registry),
 `filesystem.js` (path resolution), and `terminal-keys.js` (key bindings).
 
-The homepage repeats a few lines and links from `terminal/content.js` as static
-HTML. When you change them there, change `index.html` too.
+The homepage prompt runs the same commands through `terminal/commands.js`. Its
+project list and links are static HTML: when you change them in
+`terminal/content.js`, change `index.html` too.
 
 ## Add a scene
 

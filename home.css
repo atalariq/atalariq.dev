@@ -1,15 +1,430 @@
-/* Temporary homepage: readable defaults only. */
+/* Homepage. The disk of an installer turns into the map of the page.
+   Buttons, links and choice cards come from components/wana.css. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 3rem; /* the map */
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
 body {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: var(--space-l) var(--space-m);
+  margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 400 var(--step-0) / var(--leading-body) var(--font-sans);
-  overflow-wrap: anywhere;
+  font: 400 1.0625rem / 1.65 var(--font-sans);
+}
+:where(h1, h2, h3, p) {
+  margin: 0;
+}
+h2 {
+  font: 400 clamp(2rem, 5vw, 3.5rem) / 1.08 var(--font-serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+p {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+:where(.flow > * + *) {
+  margin-top: 1.25rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-l);
+  align-items: center;
+}
+/* Unallocated space, drawn the way partition tools draw it. */
+.disk,
+.map,
+.unallocated {
+  background-image: repeating-linear-gradient(-45deg, var(--border) 0 1px, transparent 1px 9px);
+}
+
+/* ── The installer ─────────────────────────────────────────────── */
+.install {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  transition:
+    background-color 0.9s,
+    color 0.9s;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-l);
+  justify-content: space-between;
+  padding-block: 1.25rem;
+}
+.top h1 {
+  font: 600 1.0625rem / 1.65 var(--font-sans);
+}
+.top p {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.top nav {
+  display: flex;
+  gap: var(--space-l);
+}
+.stage {
+  display: grid;
+  align-content: center;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+  padding-block: 1rem 3rem;
+}
+.stage > *,
+.scene > * {
+  min-width: 0;
+}
+#question {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 7.5vw, 5.25rem);
+  line-height: 1.02;
+}
+#question:focus {
+  outline: none; /* focused by script so screen readers announce the result */
+}
+.disk {
+  height: clamp(5.5rem, 19vh, 10rem);
+  overflow: hidden;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+}
+.windows {
+  display: grid;
+  width: 87%;
+  height: 100%;
+  align-content: end;
+  padding: 0.75rem 1rem;
+  background: var(--info);
+  color: var(--bg);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.windows span {
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+.device {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: 400 0.8125rem / 1.5 var(--font-mono);
+}
+.stage form,
+.after {
+  display: grid;
+  gap: var(--space-l);
+  transition: opacity 0.3s;
+}
+.stage form[inert] {
+  opacity: 0.4;
+}
+fieldset {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.after p {
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+/* ── The disk as a map of the page ─────────────────────────────── */
+.parts {
+  display: flex;
+}
+.part {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: clamp(0.5rem, 1.5vw, 1.25rem);
+  border-right: 1px solid var(--text);
+  /* Written from left to right once its chapter is reached. */
+  background: linear-gradient(var(--fill, transparent), var(--fill, transparent)) no-repeat left / 0% 100%;
+  color: var(--text);
+  font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    flex-grow 0.6s,
+    color 0.6s,
+    background-size 0.9s;
+}
+.part:last-child {
+  border-right: 0;
+}
+.part[data-written] {
+  background-size: 100% 100%;
+  color: var(--bg);
+}
+.part:hover {
+  text-decoration: underline;
+}
+.part:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -5px;
+}
+.disk .parts {
+  height: 100%;
+}
+.disk .part {
+  align-content: end;
+  padding-block: 0.75rem;
+}
+.map {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  border-block: 1px solid var(--text);
+  background-color: var(--bg);
+  line-height: calc(3rem - 2px);
+}
+.map .part[aria-current] {
+  flex-grow: 3;
+  font-weight: 600;
+}
+
+/* ── Chapters ──────────────────────────────────────────────────── */
+.chapter {
+  padding-block: clamp(4.5rem, 14vh, 9rem);
+  background-color: var(--bg);
+  color: var(--text);
+}
+.chapter h2 {
+  max-width: 18ch;
+  margin-bottom: var(--space-l);
+}
+/* Story on one side, the thing to try on the other. */
+.scene {
+  display: grid;
+  gap: 2.5rem;
+}
+
+/* The live prompt. Commands come from terminal/commands.js. */
+.shell {
+  height: clamp(14rem, 42svh, 24rem);
+  overflow: auto;
+  padding: var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-dim);
+  font: 400 1rem / 1.6 var(--font-mono);
+  cursor: text;
+}
+.shell:has(input:focus-visible) {
+  border-color: var(--accent);
+}
+.shell form {
+  display: flex;
+  gap: 1ch;
+}
+.shell label,
+.shell .err {
+  color: var(--accent);
+}
+.shell .path {
+  color: var(--info);
+}
+.shell input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none; /* the frame carries the focus */
+  background: none;
+  color: inherit;
+  font: inherit;
+  caret-color: var(--accent);
+}
+.shell p {
+  max-width: none;
+}
+.shell pre {
+  overflow-x: auto;
+  margin: 0;
+  font: inherit;
+}
+.shell a {
+  color: var(--info);
+}
+.shell h2,
+.shell h3 {
+  margin: 0;
+  font: 600 1rem / 1.6 var(--font-mono);
+  letter-spacing: 0;
+}
+.shell .err {
+  color: var(--error);
+}
+.shell :is(.green, .nf-logo, .nf-title) {
+  color: var(--accent);
+}
+.shell :is(.yellow, .nf-key) {
+  color: var(--warning);
+}
+.shell :is(.dim, .tags) {
+  color: var(--muted);
+}
+.shell :is(.ls, .neofetch) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3ch;
+}
+.suggest {
+  gap: var(--space-s);
+}
+.suggest p {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.suggest button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 0.9375rem / 1.4 var(--font-mono);
+  cursor: pointer;
+}
+.suggest button:hover {
+  border-color: var(--muted);
+}
+
+.browser {
+  align-self: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.browser p {
+  max-width: none;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.browser p + p {
+  padding-block: clamp(2.5rem, 9vh, 5rem);
+  background: none;
+  text-align: center;
+}
+.browser b {
+  display: block;
+  margin-bottom: var(--space-s);
+  color: var(--text);
+  font: 400 clamp(4rem, 10vw, 7rem) / 1 var(--font-serif);
+}
+
+.works {
+  margin-top: 2.5rem;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+.works li {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.works h3 {
+  font: 400 1.625rem / 1.25 var(--font-serif);
+}
+.works a {
+  color: inherit;
+  text-decoration: underline var(--accent) 2px;
+  text-underline-offset: 0.2em;
+}
+.works p {
+  color: var(--muted);
+}
+.asks {
+  display: grid;
+  gap: var(--space-m);
+  margin-block: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.unallocated {
+  min-height: calc(100svh - 3rem);
+}
+.solid {
+  padding: 1.25rem;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+/* Draft only: something the owner still has to write. */
+.gap {
+  max-width: 60ch;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 0.9375rem;
+}
+.gap::before {
+  content: "Kamu yang tulis: ";
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .works li {
+    grid-template-columns: 15rem 1fr;
+    align-items: baseline;
+  }
+  .asks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 64rem) {
+  .scene {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
 }

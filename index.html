@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="home.js"></script>
+    <script>
+      // Old links such as atalariq.dev/#linktree pointed into the terminal, which
+      // now lives at /terminal/. #projects and #contact stay: this page has them.
+      if (["#about", "#linktree", "#vision"].includes(location.hash))
+        location.replace("/terminal/" + location.hash);
+    </script>
     <meta name="author" content="Atalariq Barra Hadinugraha" />
     <meta
       name="description"
@@ -63,45 +68,173 @@
     <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <title>Atalariq Barra Hadinugraha</title>
+    <script type="module" src="home.js"></script>
+    <noscript>
+      <style>
+        /* Nothing to answer or to type into without JavaScript. */
+        .install form,
+        .shell,
+        .suggest {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
-    <header>
-      <h1>Atalariq Barra Hadinugraha</h1>
-      <p>Software engineering student, terminal-first builder, and lifelong learner.</p>
-    </header>
-
     <main>
-      <section id="projects" aria-labelledby="projects-title">
-        <h2 id="projects-title">projects</h2>
-        <ul>
-          <li>
-            <a class="wana-link" href="https://github.com/atalariq/agents.fn">agents.fn</a>
-            <p>Portable agent toolkit: shared skills, harness config, and pinned workflow tools.</p>
-          </li>
-          <li>
-            <strong>wana</strong>
-            <p>Personal CSS design system built on OKLCH tokens, with Neovim and Yazi companions.</p>
-          </li>
-          <li>
-            <a class="wana-link" href="https://journey.atalariq.dev">dev-journey</a>
-            <p>Digital garden and weekly journal at journey.atalariq.dev. Astro; content lives in a private vault.</p>
-          </li>
-        </ul>
-        <p><a class="wana-link" href="/terminal/#projects" lang="id">semua karya</a></p>
+      <div class="install">
+        <header class="top wrap">
+          <div>
+            <h1>Atalariq Barra Hadinugraha</h1>
+            <p>Mahasiswa rekayasa perangkat lunak, UGM</p>
+          </div>
+          <nav aria-label="Jalan pintas">
+            <a class="wana-link" href="#projects">Karya</a>
+            <a class="wana-link" href="#contact">Kontak</a>
+          </nav>
+        </header>
+
+        <section class="stage wrap" aria-labelledby="question">
+          <h2 id="question" tabindex="-1">Mau diapakan disk ini?</h2>
+          <div>
+            <div class="disk">
+              <div class="windows">Windows <span>dan semua file di dalamnya</span></div>
+            </div>
+            <p class="device" aria-hidden="true"><span>/dev/sda</span> <span id="progress"></span></p>
+          </div>
+          <form>
+            <fieldset aria-labelledby="question">
+              <label class="wana-choice">
+                <input type="radio" name="how" value="beside" checked />
+                <span class="wana-choice-title">Pasang Linux di sebelah Windows</span>
+                <span class="wana-choice-hint">Dua-duanya tetap ada.</span>
+              </label>
+              <label class="wana-choice">
+                <input type="radio" name="how" value="erase" />
+                <span class="wana-choice-title">Hapus disk, lalu pasang Linux</span>
+                <span class="wana-choice-hint">Semua yang ada di disk ini hilang.</span>
+              </label>
+            </fieldset>
+            <div class="row">
+              <button class="wana-button">Pasang sekarang</button>
+              <a class="wana-link" href="#projects">Lewati, langsung ke karya</a>
+            </div>
+          </form>
+          <div class="after" hidden>
+            <p></p>
+            <div class="row">
+              <a class="wana-button" href="#terminal">Terus gimana?</a>
+              <button class="wana-button" data-variant="secondary" type="button">Ulangi</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- The same disk, now holding this page. The last part stays empty. -->
+      <nav class="parts map" aria-label="Bagian halaman">
+        <a class="part" href="#terminal" style="--fill: var(--success)">terminal</a>
+        <a class="part" href="#projects" style="--fill: var(--accent)">alat</a>
+        <a class="part" href="#link-lama" style="--fill: var(--info)">link lama</a>
+        <a class="part" href="#contact">belum dipartisi</a>
+      </nav>
+
+      <section class="chapter" id="terminal" data-theme="dark">
+        <div class="wrap scene">
+          <div class="flow">
+            <h2>Yang tersisa cuma terminal.</h2>
+            <p>
+              Aku memasang Linux dan tidak sengaja menghapus Windows. Yang menyala tinggal layar hitam seperti ini,
+              jadi aku belajar dari sini.
+            </p>
+            <p class="gap">
+              malam itu: apa yang hilang, apa yang pertama kamu lakukan, dan kapan terminal mulai terasa menyenangkan.
+            </p>
+            <p><a class="wana-link" href="/terminal/">Buka terminalnya satu layar penuh</a></p>
+          </div>
+          <div class="flow">
+            <div class="shell">
+              <div role="log" aria-label="Keluaran terminal"></div>
+              <form autocomplete="off">
+                <label for="cmd"><span class="path">~</span> ❯</label>
+                <input
+                  id="cmd"
+                  name="cmd"
+                  aria-label="Perintah terminal"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                />
+              </form>
+            </div>
+            <div class="row suggest">
+              <p>Tidak tahu harus mengetik apa?</p>
+              <button type="button">ls</button>
+              <button type="button">cat about.md</button>
+              <button type="button">neofetch</button>
+              <button type="button">help</button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <p><a class="wana-link" href="/lab/link-lama/" lang="id">Kok link lama masih hidup?</a></p>
-
-      <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">contact</h2>
-        <ul>
-          <li><a class="wana-link" href="mailto:hi@atalariq.dev">hi@atalariq.dev</a></li>
-          <li><a class="wana-link" href="https://github.com/atalariq">GitHub</a></li>
-          <li><a class="wana-link" href="https://linkedin.com/in/atalariq">LinkedIn</a></li>
-        </ul>
+      <section class="chapter" id="projects">
+        <div class="wrap flow">
+          <h2>Lama-lama aku bikin alat sendiri.</h2>
+          <p class="gap">alat pertama yang kamu buat karena kesal dengan alat yang ada.</p>
+          <ul class="works">
+            <li>
+              <h3><a href="https://github.com/atalariq/agents.fn">agents.fn</a></h3>
+              <p>Perkakasku untuk bekerja dengan agent: skill, konfigurasi, dan alat yang versinya dikunci.</p>
+            </li>
+            <li>
+              <h3>wana</h3>
+              <p>Sistem desain dan palet warna. Halaman ini memakainya, terminal dan editorku juga.</p>
+            </li>
+            <li>
+              <h3><a href="https://journey.atalariq.dev">dev-journey</a></h3>
+              <p>Kebun catatan dan jurnal mingguanku.</p>
+            </li>
+          </ul>
+          <p><a class="wana-link" href="/terminal/#projects">Semua karya</a></p>
+        </div>
       </section>
 
-      <p><a class="wana-link" href="/terminal/">terminal</a></p>
+      <section class="chapter" id="link-lama">
+        <div class="wrap scene">
+          <div class="flow">
+            <h2>Kadang yang rusak cuma alamatnya.</h2>
+            <p>
+              Dua tugas kuliahku pindah akun, dan link lamanya tetap harus sampai. Coba perbaiki, satu menit selesai.
+            </p>
+            <p><a class="wana-button" href="/lab/link-lama/">Coba perbaiki</a></p>
+          </div>
+          <div class="browser" aria-hidden="true">
+            <p>atalariq.github.io/personal-picks</p>
+            <p><b>404</b> Tidak ada halaman di alamat ini.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter unallocated" id="contact">
+        <div class="wrap flow">
+          <h2>Sisanya belum dipartisi.</h2>
+          <p class="solid">Masih banyak yang membuatku bingung. Ruang kosong ini kusisakan untuk itu.</p>
+          <ul class="asks">
+            <li class="gap">hal pertama yang masih kamu bingungkan.</li>
+            <li class="gap">hal kedua.</li>
+            <li class="gap">hal ketiga.</li>
+          </ul>
+          <div class="solid">
+            <p>Punya soal yang cocok untuk ruang ini?</p>
+            <p class="row">
+              <a class="wana-link" href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
+              <a class="wana-link" href="https://github.com/atalariq">GitHub</a>
+              <a class="wana-link" href="https://linkedin.com/in/atalariq">LinkedIn</a>
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>
