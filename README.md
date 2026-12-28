@@ -2,8 +2,21 @@
 
 # atalariq.github.io
 
-A full terminal-UI personal portfolio — the whole page is a terminal.
-Pure static site: HTML + CSS + native ES modules, no framework, no bundler.
+A personal portfolio. Pure static site: HTML + CSS + native ES modules, no
+framework, no bundler.
+
+## Structure
+
+| Path | What it holds |
+| --- | --- |
+| `index.html`, `home.css`, `home.js` | Homepage (temporary). Readable without JavaScript. |
+| `terminal/` | The terminal-UI portfolio, served at `/terminal/` |
+| `lab/<name>/` | One interactive scene per folder |
+| `tokens/`, `components/`, `assets/` | The only files that pages share |
+| `personal-picks/`, `PPW1/` | Redirects for sites that moved |
+
+`tokens/base.css` and `components/wana.css` are copies from the wana design
+system. Change them there, then copy them again.
 
 ## Develop
 
@@ -11,10 +24,24 @@ Pure static site: HTML + CSS + native ES modules, no framework, no bundler.
   over HTTP, not opened as a `file://` path)
 - Run unit tests: `bun test`
 - Run E2E tests: `bun run test:e2e` (Playwright against the real site at
-  desktop + mobile viewports; uses the system Chrome, no browser download)
+  desktop + mobile viewports; uses the system Chrome, no browser download).
+  If Chrome is not at its usual path, set `CHROME_PATH` to a Chromium-based
+  browser binary. Port 4321 must be free.
 
-Content lives in `content.js` — the virtual filesystem tree plus the prose
-renderers (edit this to update the site); `data.js` holds config. The terminal
-engine is split across `terminal.js` (DOM + bootstrap), `commands.js` (command
-registry), `filesystem.js` (path resolution), and `terminal-keys.js` (key
-bindings). Colors come from the wana design system via `tokens/base.css`.
+Terminal content lives in `terminal/content.js` — the virtual filesystem tree
+plus the prose renderers; `terminal/data.js` holds config. The engine is split
+across `terminal.js` (DOM + bootstrap), `commands.js` (command registry),
+`filesystem.js` (path resolution), and `terminal-keys.js` (key bindings).
+
+The homepage repeats a few lines and links from `terminal/content.js` as static
+HTML. When you change them there, change `index.html` too.
+
+## Add a scene
+
+1. Create `lab/<name>/` with `index.html`, `style.css`, and `scene.js`.
+2. In `index.html`, copy the theme script from `lab/link-lama/index.html` into
+   `<head>`, then load `../../tokens/base.css`, `../../components/wana.css`, and
+   `style.css`.
+3. Add a link back to `/`, and link to the scene from the homepage.
+4. Add the URL to `sitemap.xml`.
+5. Add `e2e/<name>.e2e.js`.
