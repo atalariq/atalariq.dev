@@ -28,15 +28,15 @@ export const projects = [
     url: "https://journey.atalariq.dev",
   },
   {
+    name: "wana",
+    desc: "Personal CSS design system built on OKLCH tokens, with Neovim and Yazi companions.",
+    tags: ["css", "design-tokens", "oklch"],
+  },
+  {
     name: "foundational-knowledge",
     desc: "Structured knowledge base on product management, strategy, and UX design.",
     tags: ["knowledge-base", "product", "ux"],
     url: "https://codeberg.org/atalariq/foundational-knowledge",
-  },
-  {
-    name: "wana",
-    desc: "Personal CSS design system built on OKLCH tokens, with Neovim and Yazi companions.",
-    tags: ["css", "design-tokens", "oklch"],
   },
   {
     name: "nvim.fn",
