@@ -334,6 +334,9 @@ function sudo() {
     html: `<p class="err">[sudo] password for atalariq: </p><p>atalariq is not in the sudoers file. This incident will be reported.</p>`,
   };
 }
+function rm() {
+  return { html: `<p>Already did that once, to Windows.</p>` };
+}
 function vim() {
   return {
     html: `<p>To exit vim: press <span class="yellow">Esc</span>, then type <span class="yellow">:q!</span> and Enter.</p><p class="dim"># (you can also just close the tab 😉)</p>`,
@@ -387,6 +390,7 @@ Object.assign(COMMANDS, {
   shortcuts: keys,
   theme,
   sudo,
+  rm,
   vim,
   sl,
   cowsay,

@@ -66,6 +66,7 @@ test("easter eggs return output", () => {
   expect(runCommand("vim", env()).html.toLowerCase()).toContain("q");
   expect(typeof runCommand("sl", env()).html).toBe("string");
   expect(runCommand("cowsay moo", env()).html).toContain("moo");
+  expect(runCommand("rm -rf /", env()).html).toContain("Windows");
   expect(typeof runCommand("fortune", env()).html).toBe("string");
   expect(typeof runCommand("exit", env()).html).toBe("string");
 });
