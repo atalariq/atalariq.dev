@@ -109,6 +109,23 @@ html {
   --font: "Fira Code", "Nerd Glyphs", var(--font-mono);
 }
 
+/* Wana's web tokens have no magenta; only the prompt's git segment uses it.
+   Selectors mirror tokens/base.css so every theme choice gets a value. */
+:root {
+  --magenta: #874465;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --magenta: #d08dac;
+  }
+}
+[data-theme="dark"] {
+  --magenta: #d08dac;
+}
+[data-theme="light"] {
+  --magenta: #874465;
+}
+
 html,
 body {
   height: 100%;
