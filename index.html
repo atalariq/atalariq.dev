@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -86,19 +86,19 @@
         <header class="top wrap">
           <div>
             <h1>Atalariq Barra Hadinugraha</h1>
-            <p>Mahasiswa rekayasa perangkat lunak, UGM</p>
+            <p>Software engineering student at UGM</p>
           </div>
-          <nav aria-label="Jalan pintas">
-            <a class="wana-link" href="#projects">Karya</a>
-            <a class="wana-link" href="#contact">Kontak</a>
+          <nav aria-label="Shortcuts">
+            <a class="wana-link" href="#projects">Projects</a>
+            <a class="wana-link" href="#contact">Contact</a>
           </nav>
         </header>
 
         <section class="stage wrap" aria-labelledby="question">
-          <h2 id="question" tabindex="-1">Mau diapakan disk ini?</h2>
+          <h2 id="question" tabindex="-1">What do you want to do with this disk?</h2>
           <div>
             <div class="disk">
-              <div class="windows">Windows <span>dan semua file di dalamnya</span></div>
+              <div class="windows">Windows <span>and all its files</span></div>
             </div>
             <p class="device" aria-hidden="true"><span>/dev/sda</span> <span id="progress"></span></p>
           </div>
@@ -106,60 +106,60 @@
             <fieldset aria-labelledby="question">
               <label class="wana-choice">
                 <input type="radio" name="how" value="beside" checked />
-                <span class="wana-choice-title">Pasang Linux di sebelah Windows</span>
-                <span class="wana-choice-hint">Dua-duanya tetap ada.</span>
+                <span class="wana-choice-title">Install Linux next to Windows</span>
+                <span class="wana-choice-hint">Both stay.</span>
               </label>
               <label class="wana-choice">
                 <input type="radio" name="how" value="erase" />
-                <span class="wana-choice-title">Hapus disk, lalu pasang Linux</span>
-                <span class="wana-choice-hint">Semua yang ada di disk ini hilang.</span>
+                <span class="wana-choice-title">Erase the disk and install Linux</span>
+                <span class="wana-choice-hint">Everything on this disk is lost.</span>
               </label>
             </fieldset>
             <div class="row">
-              <button class="wana-button">Pasang sekarang</button>
-              <a class="wana-link" href="#projects">Lewati, langsung ke karya</a>
+              <button class="wana-button">Install now</button>
+              <a class="wana-link" href="#projects">Skip to projects</a>
             </div>
           </form>
           <div class="after" hidden>
             <p></p>
             <div class="row">
-              <a class="wana-button" href="#terminal">Terus gimana?</a>
-              <button class="wana-button" data-variant="secondary" type="button">Ulangi</button>
+              <a class="wana-button" href="#terminal">Then what?</a>
+              <button class="wana-button" data-variant="secondary" type="button">Try again</button>
             </div>
           </div>
         </section>
       </div>
 
       <!-- The same disk, now holding this page. The last part stays empty. -->
-      <nav class="parts map" aria-label="Bagian halaman">
+      <nav class="parts map" aria-label="Page sections">
         <a class="part" href="#terminal" style="--fill: var(--success)">terminal</a>
-        <a class="part" href="#projects" style="--fill: var(--accent)">alat</a>
-        <a class="part" href="#link-lama" style="--fill: var(--info)">link lama</a>
-        <a class="part" href="#contact">belum dipartisi</a>
+        <a class="part" href="#projects" style="--fill: var(--accent)">tools</a>
+        <a class="part" href="#link-lama" style="--fill: var(--info)">old links</a>
+        <a class="part" href="#contact">unallocated</a>
       </nav>
 
       <section class="chapter" id="terminal" data-theme="dark">
         <div class="wrap scene">
           <div class="flow">
-            <h2>Yang tersisa cuma terminal.</h2>
+            <h2>All that was left was a terminal.</h2>
             <p>
-              Aku memasang Linux dan tidak sengaja menghapus Windows. Yang menyala tinggal layar hitam seperti ini,
-              jadi aku belajar dari sini.
+              I installed Linux and accidentally deleted Windows. All I had was a black screen like this one.
+              So that's where I started learning.
             </p>
-            <p class="gap">
+            <p class="gap" lang="id">
               malam itu: apa yang hilang, apa yang pertama kamu lakukan, dan kapan terminal mulai terasa menyenangkan.
             </p>
-            <p><a class="wana-link" href="/terminal/">Buka terminalnya satu layar penuh</a></p>
+            <p><a class="wana-link" href="/terminal/">Open the terminal full screen</a></p>
           </div>
           <div class="flow">
             <div class="shell">
-              <div role="log" aria-label="Keluaran terminal"></div>
+              <div role="log" aria-label="Terminal output"></div>
               <form autocomplete="off">
                 <label for="cmd"><span class="path">~</span> ❯</label>
                 <input
                   id="cmd"
                   name="cmd"
-                  aria-label="Perintah terminal"
+                  aria-label="Terminal command"
                   autocapitalize="off"
                   autocorrect="off"
                   spellcheck="false"
@@ -168,7 +168,7 @@
               </form>
             </div>
             <div class="row suggest">
-              <p>Tidak tahu harus mengetik apa?</p>
+              <p>Not sure what to type?</p>
               <button type="button">ls</button>
               <button type="button">cat about.md</button>
               <button type="button">neofetch</button>
@@ -180,53 +180,54 @@
 
       <section class="chapter" id="projects">
         <div class="wrap flow">
-          <h2>Lama-lama aku bikin alat sendiri.</h2>
-          <p class="gap">alat pertama yang kamu buat karena kesal dengan alat yang ada. Usul: wally.nvim, Oktober 2021.</p>
+          <h2>Eventually I started making my own tools.</h2>
+          <p class="gap" lang="id">alat pertama yang kamu buat karena kesal dengan alat yang ada. Usul: wally.nvim, Oktober 2021.</p>
           <ul class="works">
             <li>
               <h3><a href="https://github.com/atalariq/agents.fn">agents.fn</a></h3>
-              <p>Perkakasku untuk bekerja dengan agent: skill, konfigurasi, dan alat yang versinya dikunci.</p>
+              <p>I keep my agent skills, settings and tools here. The tool versions are pinned.</p>
             </li>
             <li>
               <h3><a href="https://www.atalariq.dev/wana/">wana</a></h3>
-              <p>Sistem desain dan palet warna. Halaman ini memakainya, terminal dan editorku juga.</p>
+              <p>A design system and color palette. I use both here, in my terminal and in my editor.</p>
             </li>
             <li>
               <h3><a href="https://journey.atalariq.dev">dev-journey</a></h3>
-              <p>Kebun catatan dan jurnal mingguanku.</p>
+              <p>My garden of notes and my weekly journal.</p>
             </li>
           </ul>
-          <p><a class="wana-link" href="/terminal/#projects">Semua karya</a></p>
+          <p><a class="wana-link" href="/terminal/#projects">All projects</a></p>
         </div>
       </section>
 
       <section class="chapter" id="link-lama">
         <div class="wrap scene">
           <div class="flow">
-            <h2>Kadang yang rusak cuma alamatnya.</h2>
+            <h2>Sometimes it's just a bad address.</h2>
             <p>
-              Dua tugas kuliahku pindah akun, dan link lamanya tetap harus sampai. Coba perbaiki, satu menit selesai.
+              Two of my class projects moved to a different account. The old links still need to work.
+              Try fixing them. It takes a minute.
             </p>
-            <p><a class="wana-button" href="/lab/link-lama/">Coba perbaiki</a></p>
+            <p><a class="wana-button" href="/lab/link-lama/">Fix the links</a></p>
           </div>
           <div class="browser" aria-hidden="true">
             <p>atalariq.github.io/personal-picks</p>
-            <p><b>404</b> Tidak ada halaman di alamat ini.</p>
+            <p><b>404</b> There's no page at this address.</p>
           </div>
         </div>
       </section>
 
       <section class="chapter unallocated" id="contact">
         <div class="wrap flow">
-          <h2>Sisanya belum dipartisi.</h2>
-          <p class="solid">Masih banyak yang membuatku bingung. Ruang kosong ini kusisakan untuk itu.</p>
+          <h2>The rest is still unallocated.</h2>
+          <p class="solid">There's still a lot I don't understand. I've left some room for it.</p>
           <ul class="asks">
-            <li class="gap">hal pertama yang masih kamu bingungkan.</li>
-            <li class="gap">hal kedua.</li>
-            <li class="gap">hal ketiga.</li>
+            <li class="gap" lang="id">hal pertama yang masih kamu bingungkan.</li>
+            <li class="gap" lang="id">hal kedua.</li>
+            <li class="gap" lang="id">hal ketiga.</li>
           </ul>
           <div class="solid">
-            <p>Punya soal yang cocok untuk ruang ini?</p>
+            <p>Got a problem that would fit here?</p>
             <p class="row">
               <a class="wana-link" href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
               <a class="wana-link" href="https://github.com/atalariq">GitHub</a>

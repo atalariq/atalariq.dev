@@ -8,7 +8,7 @@ const isDark = () =>
     : matchMedia("(prefers-color-scheme: dark)").matches;
 
 const toggle = document.getElementById("theme");
-const label = () => (toggle.textContent = isDark() ? "Mode terang" : "Mode gelap");
+const label = () => (toggle.textContent = isDark() ? "Light mode" : "Dark mode");
 toggle.addEventListener("click", () => {
   root.dataset.theme = isDark() ? "light" : "dark";
   try {
@@ -21,25 +21,25 @@ label();
 const OLD = "atalariq.github.io/personal-picks";
 const NEW = "atalariq-labs.github.io/ppw-personal-picks";
 // Which entry path each fix rescues: [profile, new message, old bookmark].
-const PATHS = ["Profil", "Pesan baru di grup", "Bookmark atau chat lama"];
+const PATHS = ["Profile", "New group message", "Old bookmark or chat"];
 const FIXES = {
   profile: {
     reach: [true, false, false],
     tone: "warning",
-    title: "Baru satu jalur yang tertolong",
-    body: "Orang yang mampir ke profil sampai. Chat dan bookmark lama masih menunjuk ke alamat yang kosong.",
+    title: "Only one route works",
+    body: "People who visit the profile get there. Old messages and bookmarks still point to a page that isn't there.",
   },
   message: {
     reach: [false, true, false],
     tone: "warning",
-    title: "Baru pembaca pesan itu yang tertolong",
-    body: "Yang membaca chat terbaru sampai. Link di profil dan bookmark lama belum berubah.",
+    title: "Only people who read the new message get there",
+    body: "The latest message gets people there. The profile link and old bookmarks haven't changed.",
   },
   signpost: {
     reach: [true, true, true],
     tone: "success",
-    title: "Semua jalur sampai",
-    body: "Semua link lama melewati alamat yang sama, jadi satu petunjuk di sana menolong semuanya. Syaratnya, kamu masih menguasai alamat lama itu.",
+    title: "All three routes work",
+    body: "All the old links point to the same address. One redirect there fixes them all. The catch? You still need control of that address.",
   },
 };
 
@@ -51,8 +51,8 @@ function browse() {
   const moved = applied === "signpost";
   $("address").textContent = moved ? NEW : OLD;
   $("screen").innerHTML = moved
-    ? "<p><strong>Personal Picks</strong><br />Kamu diantar dari alamat lama.</p>"
-    : "<p><strong>404</strong><br />Tidak ada halaman di alamat ini.</p>";
+    ? "<p><strong>Personal Picks</strong><br />The old address sent you here.</p>"
+    : "<p><strong>404</strong><br />There's no page at this address.</p>";
 }
 
 $("open").addEventListener("click", (event) => {
@@ -71,7 +71,7 @@ form.addEventListener("submit", (event) => {
     const ok = fix.reach[i];
     return `<tr><th scope="row">${path}</th><td><span class="verdict" data-ok="${ok}">
       <span class="wana-icon" data-icon="${ok ? "success" : "error"}" aria-hidden="true"></span>
-      ${ok ? "Sampai" : "404"}</span></td></tr>`;
+      ${ok ? "Got there" : "404"}</span></td></tr>`;
   }).join("");
   const verdict = $("verdict");
   verdict.dataset.tone = fix.tone;
@@ -90,8 +90,8 @@ form.addEventListener("reset", () => {
   $("result").hidden = true;
   $("again").hidden = true;
   $("try").disabled = true;
-  $("address").textContent = "Browser simulasi";
-  $("screen").innerHTML = "<p>Buka tautan di chat.</p>";
+  $("address").textContent = "Simulated browser";
+  $("screen").innerHTML = "<p>Open the link in the chat.</p>";
   form.elements.fix[0].focus();
 });
 

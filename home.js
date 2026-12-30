@@ -23,8 +23,8 @@ const windows = install.querySelector(".windows");
 const ENDINGS = {
   // Shrinks Windows to make room, stops, and then does not stop.
   beside: {
-    title: "Windows tetap hilang.",
-    text: "Padahal kamu pilih yang aman. Aku dulu juga tidak berniat menghapusnya.",
+    title: "Windows is gone anyway.",
+    text: "Even though you picked the safe one. I didn't mean to delete mine either.",
     duration: 5000,
     frames: [
       { clipPath: "inset(0 0% 0 0)" },
@@ -34,20 +34,20 @@ const ENDINGS = {
     ],
     says: (t) =>
       t < 0.3
-        ? "mengecilkan"
+        ? "shrinking"
         : t < 0.5
-          ? "cukup untuk Linux"
-          : "masih mengecil",
+          ? "enough room for Linux"
+          : "still shrinking",
   },
   erase: {
-    title: "Windows hilang.",
-    text: "Kamu sengaja. Aku dulu tidak.",
+    title: "Windows is gone.",
+    text: "You did it on purpose. I didn't.",
     duration: 2600,
     frames: [
       { clipPath: "inset(0 0 0 0%)" },
       { clipPath: "inset(0 0 0 100%)" },
     ],
-    says: () => "menghapus",
+    says: () => "erasing",
   },
 };
 
@@ -57,11 +57,11 @@ async function wipe({ frames, duration, says }) {
     if (run.playState !== "running") return;
     const gone = getComputedStyle(windows).clipPath.match(/([\d.]+)%/)?.[1] ?? 0;
     const t = run.effect.getComputedTiming().progress;
-    progress.textContent = `${says(t)}, sisa ${Math.round(100 - gone)}%`;
+    progress.textContent = `${says(t)}, ${Math.round(100 - gone)}% left`;
     requestAnimationFrame(tick);
   })();
   await run.finished;
-  progress.textContent = "kosong";
+  progress.textContent = "empty";
   await wait(700);
   run.cancel();
 }
@@ -79,7 +79,7 @@ form.addEventListener("submit", async (event) => {
   windows.hidden = form.hidden = true;
   const table = map.cloneNode(true);
   table.className = "parts";
-  table.setAttribute("aria-label", "Partisi baru");
+  table.setAttribute("aria-label", "New partitions");
   disk.append(table);
   if (!still.matches)
     [...table.children].forEach((part, i) =>
@@ -88,7 +88,7 @@ form.addEventListener("submit", async (event) => {
         { delay: 600 + i * 200, duration: 400, fill: "backwards" },
       ),
     );
-  progress.textContent = "terisi sambil kamu baca";
+  progress.textContent = "fills up as you read";
   question.textContent = ending.title;
   after.querySelector("p").textContent = ending.text;
   after.hidden = false;
@@ -99,7 +99,7 @@ after.querySelector("button").addEventListener("click", () => {
   delete install.dataset.theme;
   disk.querySelector(".parts").remove();
   progress.textContent = "";
-  question.textContent = "Mau diapakan disk ini?";
+  question.textContent = "What do you want to do with this disk?";
   windows.hidden = form.hidden = form.inert = false;
   after.hidden = true;
   question.focus({ preventScroll: true });

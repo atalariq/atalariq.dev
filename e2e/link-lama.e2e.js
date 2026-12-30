@@ -3,24 +3,24 @@ import { test, expect } from "@playwright/test";
 
 const OLD = "atalariq.github.io/personal-picks";
 const NEW = "atalariq-labs.github.io/ppw-personal-picks";
-const PATHS = ["Profil", "Pesan baru di grup", "Bookmark atau chat lama"];
+const PATHS = ["Profile", "New group message", "Old bookmark or chat"];
 
 // Mirrors FIXES in lab/link-lama/scene.js, written out so a change there fails.
 const FIXES = [
   {
-    choice: /Ganti link di profil/,
-    reach: ["Sampai", "404", "404"],
-    title: "Baru satu jalur yang tertolong",
+    choice: /Change the profile link/,
+    reach: ["Got there", "404", "404"],
+    title: "Only one route works",
   },
   {
-    choice: /Kirim pesan baru ke grup/,
-    reach: ["404", "Sampai", "404"],
-    title: "Baru pembaca pesan itu yang tertolong",
+    choice: /Send a new message to the group/,
+    reach: ["404", "Got there", "404"],
+    title: "Only people who read the new message get there",
   },
   {
-    choice: /Pasang petunjuk pindah di alamat lama/,
-    reach: ["Sampai", "Sampai", "Sampai"],
-    title: "Semua jalur sampai",
+    choice: /Add a redirect at the old address/,
+    reach: ["Got there", "Got there", "Got there"],
+    title: "All three routes work",
   },
 ];
 
@@ -38,8 +38,8 @@ async function expectStart(page) {
   await expect(page.locator("#result")).toBeHidden();
   await expect(page.locator("#again")).toBeHidden();
   await expect(page.locator("#try")).toBeDisabled();
-  await expect(page.locator("#address")).toHaveText("Browser simulasi");
-  await expect(page.locator("#screen")).toHaveText("Buka tautan di chat.");
+  await expect(page.locator("#address")).toHaveText("Simulated browser");
+  await expect(page.locator("#screen")).toHaveText("Open the link in the chat.");
   await expect(page.locator('input[name="fix"]:checked')).toHaveCount(0);
 }
 
@@ -48,17 +48,17 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const fix of FIXES) {
-  test(`fix ${fix.choice.source}: result, then Ulangi resets`, async ({
+  test(`fix ${fix.choice.source}: result, then Try again resets`, async ({
     page,
   }) => {
     await expectStart(page);
     await page.getByRole("radio", { name: fix.choice }).check();
-    await page.getByRole("button", { name: "Coba perbaikan ini" }).click();
+    await page.getByRole("button", { name: "Try this fix" }).click();
     await expectResult(page, fix);
     await expect(page.locator("#address")).toHaveText(
-      fix.reach[2] === "Sampai" ? NEW : OLD,
+      fix.reach[2] === "Got there" ? NEW : OLD,
     );
-    await page.getByRole("button", { name: "Ulangi" }).click();
+    await page.getByRole("button", { name: "Try again" }).click();
     await expectStart(page);
   });
 }
@@ -78,7 +78,7 @@ test("can be played with the keyboard alone", async ({ page }) => {
   await expect(page.locator("#screen")).toContainText("404");
 
   for (const [i, fix] of FIXES.entries()) {
-    // First round tabs into the group; after Ulangi the first radio has focus.
+    // First round tabs into the group; after Try again the first radio has focus.
     if (i === 0) await tabTo(radios.first());
     await expect(radios.first()).toBeFocused();
     await page.keyboard.press("Space");
@@ -99,7 +99,7 @@ test("can be played with the keyboard alone", async ({ page }) => {
       await expect(page.locator("#dialog")).toBeHidden();
     }
 
-    // Ulangi sits before the result, so walk backwards to it.
+    // Try again sits before the result, so walk backwards to it.
     const again = page.locator("#again");
     for (let n = 0; n < 20; n++) {
       if (await again.evaluate((el) => el === document.activeElement)) break;

@@ -28,15 +28,15 @@ test.describe("without JavaScript", () => {
   });
 });
 
-const PARTS = ["terminal", "alat", "link lama", "belum dipartisi"];
+const PARTS = ["terminal", "tools", "old links", "unallocated"];
 const install = (page) =>
-  page.getByRole("button", { name: "Pasang sekarang" }).click();
+  page.getByRole("button", { name: "Install now" }).click();
 
 for (const [answer, title] of [
-  [/Pasang Linux di sebelah Windows/, "Windows tetap hilang."],
-  [/Hapus disk, lalu pasang Linux/, "Windows hilang."],
+  [/Install Linux next to Windows/, "Windows is gone anyway."],
+  [/Erase the disk and install Linux/, "Windows is gone."],
 ]) {
-  test(`${answer.source}: Windows is lost, then Ulangi resets`, async ({
+  test(`${answer.source}: Windows is lost, then Try again resets`, async ({
     page,
   }) => {
     await page.goto("/");
@@ -48,8 +48,8 @@ for (const [answer, title] of [
     await expect(page.locator(".windows")).toBeHidden();
     await expect(page.locator(".disk .part")).toHaveText(PARTS);
 
-    await page.getByRole("button", { name: "Ulangi" }).click();
-    await expect(question).toHaveText("Mau diapakan disk ini?");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(question).toHaveText("What do you want to do with this disk?");
     await expect(page.locator(".windows")).toBeVisible();
     await expect(page.locator(".disk .part")).toHaveCount(0);
     await expect(page.getByRole("radio", { name: answer })).toBeEnabled();
@@ -70,7 +70,7 @@ test("reduced motion skips straight to the result", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await install(page);
-  await expect(page.locator("#question")).toHaveText("Windows tetap hilang.", {
+  await expect(page.locator("#question")).toHaveText("Windows is gone anyway.", {
     timeout: 500,
   });
 });
@@ -96,8 +96,8 @@ test("the prompt answers typed and suggested commands", async ({ page }) => {
     await input.fill(command);
     await input.press("Enter");
   };
-  await type("halo");
-  await expect(log).toContainText("command not found: halo");
+  await type("hello");
+  await expect(log).toContainText("command not found: hello");
   await type("cd projects");
   await expect(page.locator(".shell label")).toContainText("~/projects");
   await input.press("ArrowUp");
