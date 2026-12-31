@@ -22,9 +22,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
   },
-  // Serve the static site for the duration of the run.
+  // Serve the built site for the duration of the run: `bun run build` first.
   webServer: {
-    command: `python3 -m http.server ${PORT}`,
+    command: `python3 -m http.server ${PORT} -d dist`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
     stdout: "ignore",

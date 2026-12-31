@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { normalizeHash } from "../terminal/terminal.js";
+import { normalizeHash } from "../public/terminal/terminal.js";
 
 const tabs = ["about", "linktree", "projects", "vision", "contact"];
 

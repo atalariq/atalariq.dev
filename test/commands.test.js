@@ -1,8 +1,8 @@
 // test/commands.test.js
 import { test, expect } from "bun:test";
-import { tokenize, runCommand } from "../terminal/commands.js";
-import { tree } from "../terminal/content.js";
-import { profile, systemInfo, helpText } from "../terminal/data.js";
+import { tokenize, runCommand } from "../public/terminal/commands.js";
+import { tree } from "../public/terminal/content.js";
+import { profile, systemInfo, helpText } from "../public/terminal/data.js";
 
 function env(cwd = []) {
   return {

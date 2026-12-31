@@ -1,0 +1,646 @@
+/* The homepage. Colours come from tokens/base.css (Wana). Coloured blocks carry
+   data-theme="dark" so both modes get the bright Dune Dark tones with dark text. */
+:root {
+  --display: "Archivo Variable", var(--font-sans);
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --bar: 2.75rem;
+  --hatch: repeating-linear-gradient(-45deg, var(--border) 0 1px, transparent 1px 10px);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--bar);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem / 1.5 var(--display);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.skip {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  padding: 0.75rem 1rem;
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-110%);
+}
+.skip:focus {
+  transform: none;
+}
+
+/* ── Partitions ─────────────────────────────────────────────────── */
+.part,
+.block {
+  --tone: var(--bg);
+}
+.warning {
+  --tone: var(--warning);
+}
+.accent {
+  --tone: var(--accent);
+}
+.success {
+  --tone: var(--success);
+}
+.error {
+  --tone: var(--error);
+}
+.info {
+  --tone: var(--info);
+}
+
+/* The disk doubles as the navigation. */
+.bar {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  height: var(--bar);
+  background: var(--bg-dim);
+  visibility: hidden;
+}
+.bar.on {
+  visibility: visible;
+}
+.bar .part {
+  display: grid;
+  align-items: center;
+  flex: var(--size) 1 0;
+  min-width: 0;
+  padding-inline: 0.75rem;
+  overflow: hidden;
+  background: var(--tone);
+  color: var(--bg-dim);
+  font-weight: 650;
+  font-stretch: 100%;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    flex-grow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    font-stretch 0.35s;
+}
+.bar .part:focus-visible {
+  outline: 3px solid var(--bg-dim);
+  outline-offset: -5px;
+}
+.bar .part.free,
+.new .part.free {
+  background: var(--hatch), var(--bg-dim);
+  color: var(--text);
+}
+.bar .part:hover {
+  text-decoration: underline;
+}
+.bar .part[aria-current] {
+  flex-grow: 44;
+  font-stretch: 125%;
+  font-weight: 800;
+}
+
+/* ── The story ──────────────────────────────────────────────────── */
+.disk,
+.windows,
+.new {
+  display: none;
+}
+.stage {
+  padding: calc(var(--bar) + 3rem) var(--gutter) 4rem;
+}
+.line {
+  max-width: 24ch;
+  margin-bottom: 0.4em;
+  font-size: clamp(1.6rem, 4.6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.intro {
+  max-width: none;
+}
+h1 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.intro p {
+  max-width: 46ch;
+  margin-top: 0.75rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.quick {
+  display: flex;
+  gap: 1.5rem;
+}
+.quick a {
+  padding-block: 0.4rem;
+}
+
+.play .stage {
+  height: 720svh;
+  padding: 0;
+}
+/* The first block slides over the disk while it folds into the navigation. */
+.play .stage {
+  margin-bottom: -100svh;
+}
+.play #about {
+  position: relative;
+  z-index: 1;
+}
+.play .stage .pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: calc((100% - 17rem) * (1 - var(--fold, 0)) + var(--bar) * var(--fold, 0)) 1fr;
+  height: 100svh;
+  overflow: clip;
+}
+.play .disk {
+  position: relative;
+  display: block;
+  overflow: clip;
+  background: var(--hatch), var(--bg-dim);
+}
+.play .windows {
+  --width: calc(var(--left, 1) * 100%);
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  align-items: end;
+  width: var(--width);
+  overflow: clip;
+  background: var(--info);
+  color: var(--bg-dim);
+}
+.play .windows[hidden] {
+  display: none;
+}
+/* The word always fits its partition. Archivo narrows down to 62%, which fills a
+   partition 54% wide. Below that the letters themselves are crushed. */
+.windows b {
+  padding: 0 0 0.06em 0.14em;
+  font-size: min(17.4vw, 58svh);
+  font-stretch: calc(62% + 63% * clamp(0, 2.336 * var(--left, 1) - 1.264, 1));
+  transform: scaleX(min(1, var(--left, 1) / 0.541));
+  transform-origin: left;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+.play .new {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.new .part {
+  display: grid;
+  align-items: end;
+  flex: calc(var(--size) * var(--in, 0)) 1 0;
+  min-width: 0;
+  overflow: clip;
+  background: var(--tone);
+  color: var(--bg-dim);
+}
+.new .part b {
+  padding: 0.6rem 0.75rem;
+  font-size: clamp(0.9rem, 2.1vw, 2.25rem);
+  font-stretch: 75%;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+.play .says {
+  position: relative;
+}
+.play .line {
+  position: absolute;
+  inset: 1.75rem var(--gutter) auto;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.35em);
+  transition:
+    opacity 0.25s,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.25s;
+}
+.play .line.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ── Blocks ─────────────────────────────────────────────────────── */
+.block {
+  min-height: 100svh;
+  padding: calc(var(--bar) + 1.5rem) var(--gutter) 5rem;
+  background: var(--tone);
+  color: var(--bg-dim);
+}
+.block h2 {
+  /* --em: how wide the word is at full stretch, in ems. */
+  --set: calc((100vw - 2 * var(--gutter)) / var(--em));
+  margin: 0 0 0.28em -0.04em;
+  font-size: min(var(--set), 38svh, 22rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+.play .block h2 {
+  font-stretch: calc(62% + 63% * var(--in, 1));
+}
+.lead {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.about {
+  display: grid;
+  gap: 2.5rem;
+}
+.about .lead {
+  max-width: 21ch;
+}
+dt {
+  font-weight: 750;
+}
+dl > div {
+  padding-block: 0.8rem;
+  border-top: 2px solid;
+}
+.works > li {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.25rem 2.25rem;
+  border-top: 3px solid;
+}
+.works h3 {
+  font-size: clamp(2.25rem, 6vw, 5.5rem);
+  font-stretch: 100%;
+  font-weight: 750;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.works h3 a,
+.posts a {
+  text-decoration: none;
+}
+.works h3 a:hover,
+.posts a:hover h3 {
+  text-decoration: underline;
+}
+.works p,
+.posts a p {
+  max-width: 40ch;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
+}
+.swatches > div {
+  display: flex;
+  height: 3.5rem;
+}
+.swatches i {
+  flex: 1;
+}
+.works .skills,
+.works .front {
+  max-width: none;
+  font: 500 0.875rem / 1.55 var(--font-mono);
+  font-variant-ligatures: none;
+}
+.works .skills {
+  word-spacing: 0.6em;
+}
+.works .front {
+  font-size: 1.125rem;
+}
+.lately {
+  margin-top: 2rem;
+}
+.lately h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.lately li {
+  display: grid;
+  gap: 0 1.5rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid;
+}
+.lately span {
+  font-weight: 700;
+}
+.lately a {
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.lately a:hover {
+  text-decoration: underline;
+}
+.lately time,
+.meta {
+  font-variant-numeric: tabular-nums;
+}
+.posts li {
+  display: grid;
+  gap: 0.5rem 2rem;
+  padding-block: 1.5rem 2rem;
+  border-top: 3px solid;
+}
+.posts h3 {
+  max-width: 20ch;
+  font-size: clamp(1.75rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.posts a p {
+  margin-top: 0.75rem;
+}
+.meta abbr {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  background: var(--bg-dim);
+  color: var(--tone);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Film. The strip follows the scroll on wide screens and swipes on phones. */
+.films {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  scroll-snap-type: x proximity;
+}
+.films li {
+  flex: 0 0 min(58vw, 34svh);
+  scroll-snap-align: start;
+}
+.films a {
+  display: grid;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.films a:hover b {
+  text-decoration: underline;
+}
+.films img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.6rem;
+  background: var(--bg-dim);
+}
+.films em {
+  font-style: normal;
+  font-weight: 700;
+}
+.pair {
+  display: grid;
+}
+.pair .block {
+  min-height: 70svh;
+}
+
+/* What is left of the disk. */
+.free {
+  background: var(--hatch), var(--bg);
+  color: var(--text);
+}
+.free-grid {
+  display: grid;
+  gap: 1rem;
+}
+.solid,
+.shell {
+  padding: 1.5rem;
+  background: var(--bg);
+  border: 2px solid var(--text);
+}
+.solid p + p {
+  margin-top: 1rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 1.25rem;
+}
+.links a,
+.shell p a {
+  padding-block: 0.4rem;
+}
+.shell {
+  display: grid;
+  align-content: start;
+  max-height: 60svh;
+  min-height: 9rem;
+  overflow: auto;
+  border-color: var(--bg);
+  color: var(--text);
+  font: 400 0.9375rem / 1.6 var(--font-mono);
+}
+.shell form {
+  display: flex;
+  gap: 1ch;
+}
+.shell label,
+.shell .err,
+.shell .green {
+  color: var(--accent);
+}
+.shell .path {
+  color: var(--info);
+}
+.shell .dim {
+  color: var(--muted);
+}
+.shell input {
+  flex: 1;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.shell input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.shell input:focus-visible {
+  outline: 0;
+}
+.shell:focus-within {
+  border-color: var(--accent);
+}
+.shell > p {
+  margin-top: 1rem;
+}
+.shell [role="log"] > div {
+  overflow-x: auto;
+}
+
+@media (min-width: 48rem) {
+  .about {
+    grid-template-columns: 7fr 6fr;
+    gap: 4rem;
+  }
+  .works > li {
+    grid-template-columns: 5fr 7fr;
+    column-gap: 3rem;
+  }
+  .works > li > :last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .lately li {
+    grid-template-columns: 13rem 1fr auto;
+  }
+  .posts li {
+    grid-template-columns: 1fr auto;
+  }
+  .play .reel {
+    height: calc(100svh + var(--films) * 18vw);
+    min-height: 0;
+    padding: 0;
+  }
+  .play .reel .pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: space-between;
+    height: 100svh;
+    padding: calc(var(--bar) + 1.5rem) var(--gutter) 1.5rem;
+    overflow: clip;
+  }
+  .play .reel h2 {
+    font-size: min(var(--set), 30svh);
+  }
+  .play .films {
+    width: max-content;
+    overflow: visible;
+  }
+  .play .films li {
+    flex-basis: 32svh;
+  }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pair h2 {
+    --set: calc((50vw - 2 * var(--gutter)) / var(--em));
+  }
+  .free-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shell {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* A phone is tall: Windows loses height, and the partitions stack. */
+  .play .windows {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--width);
+  }
+  .windows b {
+    font-size: 17.4vw;
+    font-stretch: 125%;
+    transform-origin: left bottom;
+    transform: scaleY(calc(0.2 + 2.3 * var(--left, 1)));
+  }
+  .play .new {
+    flex-direction: column;
+  }
+  .new .part {
+    min-height: 0;
+    align-items: center;
+  }
+  .new .part b {
+    padding-block: 0;
+    font-size: 1.25rem;
+    font-stretch: 100%;
+  }
+  /* Seven rows cannot fold into one: here the first block just covers the disk. */
+  .play .stage .pin {
+    --fold: 0 !important;
+  }
+  .bar .part {
+    padding-inline: 0;
+    justify-items: center;
+  }
+  /* Too narrow to read, but still the link's name for screen readers. */
+  .bar .part:not([aria-current], :focus-visible) span {
+    opacity: 0;
+  }
+  .bar .part[aria-current] {
+    flex-grow: 60;
+  }
+  .pair .block {
+    min-height: 50svh;
+  }
+  .reel {
+    min-height: 0;
+  }
+  .films {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  .bar .part {
+    transition: none;
+  }
+}

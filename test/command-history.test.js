@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { CommandHistory } from "../terminal/terminal.js";
+import { CommandHistory } from "../public/terminal/terminal.js";
 
 test("prev() on empty history returns null", () => {
   const h = new CommandHistory();

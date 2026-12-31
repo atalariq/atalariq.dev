@@ -1,6 +1,6 @@
-// Writes assets/og.png, the card that chat apps show for a link: the opening of
-// the homepage without its form. Serve the site first, then run
-//   bun scripts/og.mjs http://localhost:3000/
+// Writes public/assets/og.png, the card that chat apps show for a link: the disk
+// after it is partitioned, with the name under it. Run `bun run dev` first, then
+//   bun scripts/og.mjs http://localhost:4321/
 import { chromium } from "@playwright/test";
 
 const browser = await chromium.launch(
@@ -15,8 +15,20 @@ const page = await browser.newPage({
   colorScheme: "light",
 });
 await page.goto(process.argv[2]);
-await page.addStyleTag({
-  content: ".install :is(form, nav) { display: none }",
+await page.evaluate(() => {
+  const stage = document.querySelector(".stage");
+  scrollTo({ top: 0.82 * (stage.offsetHeight - innerHeight), behavior: "instant" });
 });
-await page.screenshot({ path: "assets/og.png" });
+await page.addStyleTag({
+  content: `
+    .stage .pin { grid-template-rows: 1fr 8.5rem !important }
+    .line { display: none }
+    .line.intro { display: block; opacity: 1 !important; visibility: visible !important; transform: none !important; transition: none !important }
+    .quick { display: none }`,
+});
+await page.evaluate(() => {
+  document.querySelector(".intro p").textContent = "Software engineering student at UGM, Yogyakarta.";
+});
+await page.waitForTimeout(500);
+await page.screenshot({ path: "public/assets/og.png" });
 await browser.close();

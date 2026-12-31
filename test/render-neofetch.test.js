@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
-import { renderNeofetch } from "../terminal/commands.js";
-import { profile, systemInfo } from "../terminal/data.js";
+import { renderNeofetch } from "../public/terminal/commands.js";
+import { profile, systemInfo } from "../public/terminal/data.js";
 
 test("output contains the user@host title", () => {
   const html = renderNeofetch(profile, systemInfo);

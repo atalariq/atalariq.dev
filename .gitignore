@@ -23,7 +23,6 @@ docs/superpowers/
 # JS dev tooling (test runner only — not shipped)
 node_modules/
 bun.lockb
-bun.lock
 
 # Playwright E2E artifacts
 test-results/
@@ -33,3 +32,9 @@ blob-report/
 
 # original brainstorm note (not part of the site)
 TODO.md
+
+# Astro build, and the private Grimoire vault the build reads through symlinks
+dist/
+.astro/
+.wrangler/
+src/content/

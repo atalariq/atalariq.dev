@@ -1,6 +1,6 @@
 import { test, expect, beforeEach } from "bun:test";
-import { executeCommand, CommandHistory } from "../terminal/terminal.js";
-import { systemInfo, helpText } from "../terminal/data.js";
+import { executeCommand, CommandHistory } from "../public/terminal/terminal.js";
+import { systemInfo, helpText } from "../public/terminal/data.js";
 
 function makeCtx() {
   document.body.innerHTML = `

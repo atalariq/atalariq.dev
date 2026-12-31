@@ -1,0 +1,177 @@
+{
+  "films": [
+    {
+      "title": "Club Kid",
+      "year": "2026",
+      "watched": "2026-12-25",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/club-kid/",
+      "poster": "/posters/club-kid.jpg"
+    },
+    {
+      "title": "Dune: Part Three",
+      "year": "2026",
+      "watched": "2026-12-23",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/dune-part-three/1/",
+      "poster": "/posters/dune-part-three.jpg"
+    },
+    {
+      "title": "GROTESQQQUE",
+      "year": "2026",
+      "watched": "2026-12-03",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/grotesqqque/",
+      "poster": "/posters/grotesqqque.jpg"
+    },
+    {
+      "title": "BURN",
+      "year": "2026",
+      "watched": "2026-11-29",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/burn-2026/",
+      "poster": "/posters/burn-2026.jpg"
+    },
+    {
+      "title": "Kuldesak",
+      "year": "1998",
+      "watched": "2026-11-23",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/kuldesak/",
+      "poster": "/posters/kuldesak.jpg"
+    },
+    {
+      "title": "Godzilla Minus Zero",
+      "year": "2026",
+      "watched": "2026-11-14",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/godzilla-minus-zero/",
+      "poster": "/posters/godzilla-minus-zero.jpg"
+    },
+    {
+      "title": "Linda Linda Linda",
+      "year": "2005",
+      "watched": "2026-11-10",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/linda-linda-linda/",
+      "poster": "/posters/linda-linda-linda.jpg"
+    },
+    {
+      "title": "The Sea Speaks His Name",
+      "year": "2026",
+      "watched": "2026-10-29",
+      "liked": false,
+      "url": "https://letterboxd.com/atalariq/film/the-sea-speaks-his-name-2026/",
+      "poster": "/posters/the-sea-speaks-his-name-2026.jpg"
+    },
+    {
+      "title": "Uncut Gems",
+      "year": "2019",
+      "watched": "2026-09-25",
+      "liked": false,
+      "url": "https://letterboxd.com/atalariq/film/uncut-gems/",
+      "poster": "/posters/uncut-gems.jpg"
+    },
+    {
+      "title": "Reservoir Dogs",
+      "year": "1992",
+      "watched": "2026-09-11",
+      "liked": true,
+      "url": "https://letterboxd.com/atalariq/film/reservoir-dogs/",
+      "poster": "/posters/reservoir-dogs.jpg"
+    }
+  ],
+  "commits": [
+    {
+      "repo": "atalariq.github.io",
+      "sha": "c8342dd",
+      "url": "https://github.com/atalariq/atalariq.github.io/commit/c8342dd8a93cc3773abb9d466c6af233451486dd",
+      "message": "feat(site): tell the owner's story on the homepage",
+      "date": "2026-12-31T00:13:29Z"
+    },
+    {
+      "repo": "atalariq.github.io",
+      "sha": "0933d10",
+      "url": "https://github.com/atalariq/atalariq.github.io/commit/0933d102ad20a97f2755ba9e427d8b03fc05023e",
+      "message": "feat(site): translate the homepage and old links lab into English",
+      "date": "2026-12-30T07:27:49Z"
+    },
+    {
+      "repo": "wana",
+      "sha": "6cbe25a",
+      "url": "https://github.com/atalariq/wana/commit/6cbe25ac2cad09bf1c80d5299d71fbba3509f1da",
+      "message": "fix(stylebot): correct Letterboxd, Linear and Notion, drop npm and Gemini",
+      "date": "2026-12-30T04:45:21Z"
+    },
+    {
+      "repo": "wana",
+      "sha": "8c33b0e",
+      "url": "https://github.com/atalariq/wana/commit/8c33b0ec4facdf6362becaed95261e898de4dca3",
+      "message": "feat(stylebot): add seven site styles across eight domains",
+      "date": "2026-12-30T04:28:51Z"
+    },
+    {
+      "repo": "wana",
+      "sha": "bb9ba66",
+      "url": "https://github.com/atalariq/wana/commit/bb9ba667da8a809d20f8d9f7c32e3be05a476138",
+      "message": "fix(themes): restore message contrast and use supported port colours",
+      "date": "2026-12-30T04:17:46Z"
+    },
+    {
+      "repo": "agents.fn",
+      "sha": "ab98242",
+      "url": "https://github.com/atalariq/agents.fn/commit/ab982421088e38c73d65d0a2c95f900e67754f57",
+      "message": "feat(mcp): add Penpot, signed in with OAuth",
+      "date": "2026-12-30T03:48:34Z"
+    },
+    {
+      "repo": "agents.fn",
+      "sha": "c5e78d0",
+      "url": "https://github.com/atalariq/agents.fn/commit/c5e78d0b1543f74e1ff03e8c130ae8d8429a6d78",
+      "message": "feat(config): stop the Codex update check",
+      "date": "2026-12-30T03:48:34Z"
+    }
+  ],
+  "updated": "2026-12-31T01:32:15.953Z",
+  "skills": [
+    "adopt-skill",
+    "architect",
+    "benchmark-models",
+    "card",
+    "card-approve",
+    "decide",
+    "design-ui",
+    "deslop",
+    "diagnose",
+    "distill",
+    "explain",
+    "grilling",
+    "handoff-read",
+    "handoff-write",
+    "implement",
+    "make-pr-easy-to-review",
+    "orchestrate",
+    "pre-mortem",
+    "product-brief",
+    "product-discovery",
+    "propose",
+    "prose-edit",
+    "prose-id",
+    "read-pdf",
+    "research",
+    "retro",
+    "review-diff",
+    "review-plan",
+    "ship",
+    "source-audit",
+    "standup",
+    "tdd",
+    "to-spec",
+    "to-wa",
+    "triage",
+    "ux-design",
+    "verify",
+    "writing-plans",
+    "writing-skills"
+  ]
+}

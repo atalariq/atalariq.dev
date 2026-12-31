@@ -1,7 +1,7 @@
 // test/complete.test.js
 import { test, expect } from "bun:test";
-import { complete, commandNames } from "../terminal/commands.js";
-import { tree } from "../terminal/content.js";
+import { complete, commandNames } from "../public/terminal/commands.js";
+import { tree } from "../public/terminal/content.js";
 
 const env = (cwd = []) => ({ root: tree, cwd });
 

@@ -1,8 +1,8 @@
 // test/commands-extra.test.js
 import { test, expect } from "bun:test";
-import { runCommand, renderNeofetch } from "../terminal/commands.js";
-import { tree } from "../terminal/content.js";
-import { profile, systemInfo, helpText } from "../terminal/data.js";
+import { runCommand, renderNeofetch } from "../public/terminal/commands.js";
+import { tree } from "../public/terminal/content.js";
+import { profile, systemInfo, helpText } from "../public/terminal/data.js";
 
 function env(cwd = []) {
   return {

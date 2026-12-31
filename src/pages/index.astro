@@ -1,0 +1,278 @@
+---
+import { getCollection } from "astro:content";
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/home.css";
+import live from "../data/live.json";
+import { onlyPublished, sortByDateDesc } from "../lib/collections";
+
+const LINE =
+  "More than five years on Linux, comfortable in the terminal, and yes, I can use Vim. I work with AI agents and keep sharpening my fundamentals.";
+const DESCRIPTION = `Software engineering student at UGM. ${LINE}`;
+
+const log = onlyPublished(await getCollection("log")).map((entry) => ({ entry, kind: "log" }));
+const notes = onlyPublished(await getCollection("notes")).map((entry) => ({ entry, kind: "notes" }));
+const writing = sortByDateDesc(
+  [...log, ...notes].map(({ entry, kind }) => ({
+    data: { date: entry.data.date },
+    title: entry.data.title,
+    summary: "summary" in entry.data ? entry.data.summary : entry.data.description,
+    url: `https://journey.atalariq.dev/${kind}/${entry.id}/`,
+  })),
+);
+
+const day = (date: string | Date) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(
+    new Date(date),
+  );
+
+// The disk. `size` is its share of the bar, `tone` a Wana colour.
+const parts = [
+  { id: "about", name: "About", size: 12, tone: "warning" },
+  { id: "work", name: "Work", size: 24, tone: "accent" },
+  { id: "writing", name: "Writing", size: 18, tone: "success" },
+  { id: "film", name: "Film", size: 17, tone: "error" },
+  { id: "music", name: "Music", size: 11, tone: "info" },
+  { id: "books", name: "Books", size: 10, tone: "warning" },
+  { id: "contact", name: "Free", size: 8, tone: "free" },
+];
+const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning", "success", "info", "error"];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Old links such as atalariq.dev/#linktree pointed into the terminal.
+      if (["#linktree", "#vision"].includes(location.hash)) location.replace("/terminal/" + location.hash);
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+      // The scroll story needs JavaScript and motion. Without either, it reads as plain text.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("play");
+    </script>
+    <title>Atalariq Barra Hadinugraha</title>
+    <meta name="author" content="Atalariq Barra Hadinugraha" />
+    <meta name="description" content={DESCRIPTION} />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Atalariq Barra Hadinugraha" />
+    <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:url" content="https://www.atalariq.dev" />
+    <meta property="og:image" content="https://www.atalariq.dev/assets/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://www.atalariq.dev/" />
+    <link rel="stylesheet" href="/tokens/base.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <script is:inline type="module" src="/home-shell.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+
+    <nav class="bar" aria-label="Sections" data-theme="dark">
+      {
+        parts.map((part) => (
+          <a href={`#${part.id}`} class:list={["part", part.tone]} style={`--size:${part.size}`}>
+            <span>{part.name}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <main>
+      <section class="stage" aria-label="How I lost Windows">
+        <div class="pin">
+          <div class="disk" data-theme="dark" aria-hidden="true">
+            <div class="windows"><b>Windows</b></div>
+            <div class="new">
+              {
+                parts.map((part) => (
+                  <div class:list={["part", part.tone]} style={`--size:${part.size}`}>
+                    <b>{part.name}</b>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="says">
+            <div class="line intro">
+              <h1>Atalariq Barra Hadinugraha</h1>
+              <p>Software engineering student at UGM, Yogyakarta. Scroll to install Linux.</p>
+              <p class="quick">
+                <a href="#work">Work</a>
+                <a href="#writing">Writing</a>
+                <a href="#contact">Contact</a>
+              </p>
+            </div>
+            <p class="line">It was during Covid. I was following a tutorial from belajarlinux.org.</p>
+            <p class="line">I wanted Linux Mint next to Windows. A dual boot.</p>
+            <p class="line">I knew nothing about partitions.</p>
+            <p class="line">Windows was gone.</p>
+            <p class="line">I had no choice but to use Linux.</p>
+            <p class="line">More than five years later, this is what's on the disk.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="block warning" data-theme="dark">
+        <h2 style="--em:3.6">About</h2>
+        <div class="about">
+          <p class="lead">{LINE}</p>
+          <dl>
+            <div><dt>Studying</dt><dd>Software engineering at UGM</dd></div>
+            <div><dt>Mostly doing</dt><dd>Backend and DevOps</dd></div>
+            <div><dt>Learning</dt><dd>Rust, and competitive programming again</dd></div>
+            <div>
+              <dt>Started with</dt>
+              <dd>
+                Ricing, every day, from <a href="https://github.com/owl4ce/dotfiles">owl4ce's dotfiles</a>.
+                <a href="https://github.com/atalariq/dotfiles-old">My old setup</a> is archived.
+              </dd>
+            </div>
+            <div>
+              <dt>Thanks to</dt>
+              <dd>
+                <a href="https://github.com/elianiva/dotfiles">elianiva</a>,
+                <a href="https://github.com/elenapan/dotfiles">elenapan</a>,
+                <a href="https://github.com/eromatiya/the-glorious-dotfiles">eromatiya</a>,
+                <a href="https://github.com/adi1090x">adi1090x</a>,
+                <a href="https://github.com/raexera/yoru">raexera</a>, Dotfiles ID and Vim ID
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="work" class="block accent" data-theme="dark">
+        <h2 style="--em:3.05">Work</h2>
+        <ul class="works">
+          <li>
+            <h3><a href="https://www.atalariq.dev/wana/">wana</a></h3>
+            <p>One palette for my terminal, editor, websites and this page.</p>
+            <div class="swatches" role="img" aria-label="The Wana palette in light and dark">
+              {["light", "dark"].map((theme) => (
+                <div data-theme={theme}>{swatches.map((name) => <i style={`background:var(--${name})`} />)}</div>
+              ))}
+            </div>
+          </li>
+          <li>
+            <h3><a href="https://github.com/atalariq/agents.fn">agents.fn</a></h3>
+            <p>The skills, settings and pinned tools that my coding agents share. {live.skills.length} skills so far.</p>
+            <p class="skills" aria-hidden="true">{live.skills.join("  ")}</p>
+          </li>
+          <li>
+            <h3><a href="https://journey.atalariq.dev">dev-journey</a></h3>
+            <p>My notes and journal. I write in a private vault, and only what I mark gets published.</p>
+            <p class="front" aria-hidden="true">---<br />publish: <b>true</b><br />---</p>
+          </li>
+        </ul>
+        <div class="lately">
+          <h3>Lately on GitHub</h3>
+          <ul>
+            {
+              live.commits.map((commit) => (
+                <li>
+                  <span>{commit.repo}</span>
+                  <a href={commit.url}>{commit.message}</a>
+                  <time datetime={commit.date}>{day(commit.date)}</time>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section id="writing" class="block success" data-theme="dark">
+        <h2 style="--em:4.1">Writing</h2>
+        <ul class="posts">
+          {
+            writing.map((post) => (
+              <li>
+                <a href={post.url} hreflang="id">
+                  <h3 lang="id">{post.title}</h3>
+                  <p lang="id">{post.summary}</p>
+                </a>
+                <p class="meta">
+                  <time datetime={post.data.date.toISOString()}>{day(post.data.date)}</time> <abbr title="In Indonesian">ID</abbr>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="film" class="block error reel" data-theme="dark" style={`--films:${live.films.length}`}>
+        <div class="pin">
+          <h2 style="--em:2.5">Film</h2>
+          <ul class="films" tabindex="0" aria-label="Recently watched">
+            {
+              live.films.map((film) => (
+                <li>
+                  <a href={film.url}>
+                    <img src={film.poster} alt="" width="600" height="900" loading="lazy" />
+                    <b>{film.title}</b>
+                    <span>
+                      {day(film.watched)}{film.liked && <em>, liked</em>}
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <div class="pair">
+        <section id="music" class="block info" data-theme="dark">
+          <h2 style="--em:3.75">Music</h2>
+          <p class="lead">Not mounted yet. Until then, it's all on <a href="https://www.last.fm/user/atalariq">Last.fm</a>.</p>
+        </section>
+        <section id="books" class="block warning" data-theme="dark">
+          <h2 style="--em:3.75">Books</h2>
+          <p class="lead">Not mounted yet. My shelf is moving in from Hardcover.</p>
+        </section>
+      </div>
+
+      <section id="contact" class="block free">
+        <h2 style="--em:7.1">Unallocated</h2>
+        <div class="free-grid">
+          <div class="solid">
+            <p class="lead">There's still a lot I don't understand. I've left some room for it.</p>
+            <p>Hiking, concerts and camping will move in here too.</p>
+          </div>
+          <div class="solid">
+            <p class="lead">Got a problem that would fit here?</p>
+            <p class="links">
+              <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
+              <a href="https://github.com/atalariq">GitHub</a>
+              <a href="https://linkedin.com/in/atalariq">LinkedIn</a>
+            </p>
+          </div>
+          <div class="shell" data-theme="dark">
+            <div role="log" aria-label="Terminal output"></div>
+            <form autocomplete="off">
+              <label for="cmd"><span class="path">~</span> ❯</label>
+              <input
+                id="cmd"
+                name="cmd"
+                placeholder="type help, or neofetch"
+                aria-label="Terminal command"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="go"
+              />
+            </form>
+            <p><a href="/terminal/">Open the terminal full screen</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="../scripts/home.js"></script>
+  </body>
+</html>

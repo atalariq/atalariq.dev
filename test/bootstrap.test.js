@@ -1,5 +1,5 @@
 import { test, expect, beforeEach } from "bun:test";
-import { bootstrap } from "../terminal/terminal.js";
+import { bootstrap } from "../public/terminal/terminal.js";
 
 const FIXTURE = `
   <main id="terminal">

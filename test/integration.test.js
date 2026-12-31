@@ -2,13 +2,13 @@
 // Catches wiring mismatches between markup DOM hooks and terminal.js that
 // fixture-based unit tests can't (e.g. a renamed id, a missing pane).
 import { test, expect, beforeEach } from "bun:test";
-import { bootstrap } from "../terminal/terminal.js";
+import { bootstrap } from "../public/terminal/terminal.js";
 
 let html;
 
 async function loadRealIndex() {
   if (!html) {
-    html = await Bun.file(new URL("../terminal/index.html", import.meta.url)).text();
+    html = await Bun.file(new URL("../public/terminal/index.html", import.meta.url)).text();
   }
   document.documentElement.innerHTML = html
     .replace(/<!DOCTYPE html>/i, "")
