@@ -6,7 +6,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import { MODES, type Mode, mode, setTheme } from "../scripts/theme";
-import { cells, common, keysOf, Line, unquote, wordAt } from "./line";
+import { cells, common, keysOf, Line, unquote, wordAt, wrap } from "./line";
 import { Shell } from "./shell";
 import { Vim } from "./vim";
 
@@ -142,7 +142,8 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
         code = result.code;
         // eslint-disable-next-line no-control-regex
         if (page) return show(new Vim("(pipe)", result.out.replace(/\x1b\[[\d;]*m/g, ""), true));
-        await write(result.out && !result.out.endsWith("\n") && !/\n\x1b\[0m$/.test(result.out) ? `${result.out}\x1b[7m%\x1b[0m\n` : result.out);
+        const out = wrap(result.out, term.cols);
+        await write(out && !out.endsWith("\n") && !/\n\x1b\[0m$/.test(out) ? `${out}\x1b[7m%\x1b[0m\n` : out);
       }
     } catch (error) {
       code = 1;

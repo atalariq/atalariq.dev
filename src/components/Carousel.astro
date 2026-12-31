@@ -32,8 +32,10 @@ const { label, class: name } = Astro.props;
       on.ariaDisabled = String(track.scrollLeft > room - 2);
     };
     const step = (way: number) => {
-      const card = track.firstElementChild!.getBoundingClientRect().width;
-      const cards = Math.max(1, Math.floor(track.clientWidth / card));
+      // As many cards as are fully visible, so none is skipped.
+      const { columnGap, paddingLeft } = getComputedStyle(track);
+      const card = track.firstElementChild!.getBoundingClientRect().width + parseFloat(columnGap);
+      const cards = Math.max(1, Math.floor((track.clientWidth - 2 * parseFloat(paddingLeft) + parseFloat(columnGap)) / card));
       track.scrollBy({ left: way * cards * card, behavior: calm.matches ? "instant" : "smooth" });
     };
     back.addEventListener("click", () => step(-1));
@@ -60,6 +62,7 @@ const { label, class: name } = Astro.props;
     const drop = () => {
       from = null;
       track.classList.remove("dragging");
+      setTimeout(() => (dragged = false)); // after the click that ends a drag
     };
     addEventListener("pointerup", drop);
     addEventListener("pointercancel", drop);

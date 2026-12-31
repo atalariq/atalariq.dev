@@ -159,10 +159,7 @@ export function stand(disk, parts) {
   let eyeY = 0;
   let ready = false;
   size();
-  addEventListener("resize", () => {
-    // Folded into the navigation, the disk is too low to measure.
-    if (disk.clientHeight > innerHeight / 4) size();
-  });
+  addEventListener("resize", size);
   canvas.addEventListener("webglcontextlost", () => {
     disk.classList.remove("standing");
     ready = false;
@@ -173,7 +170,9 @@ export function stand(disk, parts) {
 
   /** Draws one frame. `look` is the pointer, from -1 to 1 on both axes. */
   return function draw(look, room, seen) {
-    if (!ready || !width) return;
+    if (!ready) return;
+    // The disk may have been folded into the navigation when it was measured.
+    if (disk.clientHeight > height || disk.clientWidth !== width) size();
     eyeX += (look.x * 900 - eyeX) * 0.06;
     eyeY += (-look.y * 420 - eyeY) * 0.06;
     // The disk stays exactly on the page while the eye moves around it.

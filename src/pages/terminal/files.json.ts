@@ -12,6 +12,7 @@ const slug = (text: string) =>
   text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "");
 /** Columns that line up. Numbers go to the right, so `sort -rn` stays tidy. */
 const table = (rows: (string | number)[][]) => {
+  if (!rows.length) return "";
   const wide = rows[0].map((_, i) => Math.max(...rows.map((row) => cells(String(row[i])))));
   const pad = (value: string | number, i: number) => {
     const space = " ".repeat(wide[i] - cells(String(value)));

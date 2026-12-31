@@ -52,7 +52,8 @@ first Rust version was 212 KB, and it has grown since.
 ### OKLCH is the source, hex is output
 
 Lightness in OKLCH matches what people see, so a colour can be made readable by
-moving one number. Hex codes are written at the end and never edited.
+moving one number. You can type a hex code, but it's turned into OKLCH first, and
+every hex code that comes out is computed.
 
 ### A warning must come with a fix
 

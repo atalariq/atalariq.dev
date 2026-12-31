@@ -37,7 +37,6 @@ const lines = [...stage.querySelectorAll(".line")];
 // Where each line takes over, as a share of the story.
 const CUES = [-1, -0.05, 0.17, 0.31, 0.47, 0.56, 0.65];
 const narrow = matchMedia("(max-width: 47.99rem)");
-let named = true; // the letters are on screen
 const seen = parts.map(() => 1); // how much of each letter shows
 
 function play() {
@@ -58,11 +57,12 @@ function play() {
   const fold = clamp((innerHeight - top) / (innerHeight - bar.offsetHeight));
   stage.style.setProperty("--fold", fold.toFixed(4));
   // The same as the flat letters in home.css. A phone doesn't fold the disk.
-  parts.forEach((_, i) => (seen[i] = clamp(((seen[i] - 0.4) / 0.6) * (1 - 1.6 * (narrow.matches ? 0 : fold)))));
+  // Once the first block covers it, nothing shows.
+  const folded = fold === 1 ? 1 : narrow.matches ? 0 : fold;
+  parts.forEach((_, i) => (seen[i] = clamp(((seen[i] - 0.4) / 0.6) * (1 - 1.6 * folded))));
   const cue = CUES.findLastIndex((at) => p >= at);
   lines.forEach((line, i) => line.classList.toggle("on", i === cue));
   bar.classList.toggle("on", top <= bar.offsetHeight + 1);
-  named = p < 0.03 || (p > 0.64 && fold < 1);
 
   for (const block of blocks) {
     const { top } = block.getBoundingClientRect();
@@ -71,10 +71,19 @@ function play() {
 }
 
 const moving = root.classList.contains("play");
+let lenis = null;
 if (!moving) bar.classList.add("on");
 // Smooth wheel scrolling, and anchors that stop under the navigation. Touch
-// keeps the phone's own scrolling.
-else new Lenis({ autoRaf: true, anchors: true });
+// keeps the phone's own scrolling, and a sideways wheel belongs to a carousel.
+else {
+  const virtualScroll = ({ deltaX, deltaY }) => Math.abs(deltaY) >= Math.abs(deltaX);
+  lenis = new Lenis({ autoRaf: true, anchors: true, virtualScroll });
+}
+/** Goes somewhere at once, and ends any scroll that is still under way. */
+function jump(top) {
+  if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+  else scrollTo({ top, behavior: "instant" });
+}
 let queued = false;
 function update() {
   queued = false;
@@ -107,9 +116,13 @@ if (moving) {
   });
   root.addEventListener("pointerleave", () => (pointer = null));
   addEventListener("touchend", () => (pointer = null), { passive: true });
+  let blank = false;
   const breathe = (time) => {
     requestAnimationFrame(breathe);
-    if (!named) return;
+    // Out of sight, one last frame clears the letters. Then this rests.
+    const showing = seen.some((share) => share > 0.01);
+    if (!showing && blank) return;
+    blank = !showing;
     const at = pointer ?? 3.5 - 4.2 * Math.cos(time / 2600);
     parts.forEach((part, i) => {
       const goal = 1 + (pointer === null ? 1.1 : 2.2) * Math.exp(-(((i - at) / 0.95) ** 2));
@@ -153,7 +166,11 @@ function pick(at, { focus = false } = {}) {
   if (focus) tabs[at].focus({ preventScroll: true });
   // Deep in a long tab, the next one starts at its top.
   const top = panels[at].getBoundingClientRect().top - list.getBoundingClientRect().bottom;
-  if (top < 0) scrollBy({ top, behavior: "instant" });
+  if (top < 0) jump(scrollY + top);
+}
+function choose(at, options) {
+  history.replaceState(null, "", tabs[at].hash);
+  pick(at, options);
 }
 list.setAttribute("role", "tablist");
 tabs.forEach((tab, i) => {
@@ -163,23 +180,23 @@ tabs.forEach((tab, i) => {
   panels[i].setAttribute("role", "tabpanel");
   panels[i].setAttribute("aria-labelledby", tab.id);
   tab.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // a new tab or window
     event.preventDefault();
     event.stopPropagation(); // Lenis would scroll to the panel
-    history.replaceState(null, "", tab.hash);
-    pick(i);
+    choose(i);
   });
   tab.addEventListener("keydown", (event) => {
     const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
     if (to === undefined && event.key !== " ") return;
     event.preventDefault();
-    pick(to === undefined ? i : (to + tabs.length) % tabs.length, { focus: true });
+    choose(to === undefined ? i : (to + tabs.length) % tabs.length, { focus: true });
   });
 });
 function follow() {
   const at = tabs.findIndex((tab) => tab.hash === location.hash);
   if (at < 0) return false;
   pick(at);
-  document.querySelector("#hobby").scrollIntoView({ behavior: "instant" });
+  jump(document.querySelector("#hobby").getBoundingClientRect().top + scrollY - bar.offsetHeight);
   return true;
 }
 if (!follow()) pick(0);

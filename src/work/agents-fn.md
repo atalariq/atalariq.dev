@@ -53,7 +53,8 @@ the app survive.
 ### A person starts a release
 
 An agent can plan, build and review by itself. Releasing and publishing are
-skills that only a person can start.
+skills that only a person can start. Antigravity has no way to hide a skill from
+the model, so it doesn't get them at all.
 
 ## What was left out
 

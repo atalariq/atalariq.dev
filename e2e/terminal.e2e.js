@@ -122,3 +122,12 @@ test("the full screen terminal follows the theme", async ({ page }) => {
   await type(page, "theme dark");
   await expect.poll(colour).not.toBe(light);
 });
+
+test("a pager keeps the lines as they are", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const rows = await open(page);
+  await type(page, "echo this line has enough filler for a search test | less");
+  await expect(rows).toContainText("(pipe)");
+  await type(page, "/for a");
+  await expect(rows).not.toContainText("E486");
+});

@@ -15,6 +15,8 @@ const stageTo = (page, share) =>
   page.evaluate((share) => {
     const stage = document.querySelector(".stage");
     scrollTo({ top: share * (stage.offsetHeight - innerHeight), behavior: "instant" });
+    // The page answers a scroll in the next frame.
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   }, share);
 
 for (const [name, options] of [
@@ -315,6 +317,37 @@ test("dragging a carousel doesn't open the card under the mouse", async ({ page,
   await page.mouse.up();
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(100);
   await expect(page).toHaveURL(/\/#writing$/);
+  // The drag is over: Enter opens a card again.
+  await track.locator('a[href^="/log/"]').first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/log\//);
+});
+
+test("a sideways wheel moves the carousel, not the page", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/#writing");
+  const track = page.getByRole("list", { name: "Writing", exact: true });
+  await track.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const box = await track.boundingBox();
+  await page.mouse.move(box.x + 300, box.y + 100);
+  const before = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(90, 2);
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(100);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(30);
+});
+
+test("a tab chosen while the page still glides stays on screen", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/#music");
+  await page.mouse.move(600, 500);
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(80);
+  await page.getByRole("tab", { name: "@film" }).click();
+  await page.waitForTimeout(900);
+  await expect(page.locator("#film h3")).toBeInViewport();
+  await page.getByRole("tab", { name: "@film" }).press("ArrowRight");
+  await expect(page).toHaveURL(/#music$/);
 });
 
 test("the social links are at the bottom", async ({ page }) => {
@@ -337,4 +370,14 @@ test("the letters stand up, or stay flat without WebGL", async ({ page, browserN
   await page.goto("/");
   await expect(page.locator(".standing canvas.letters")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".new svg").first()).toBeHidden();
+});
+
+test("letters measured while the disk was folded still fill it later", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "no WebGL in this test browser");
+  await page.goto("/#work");
+  await expect(page.locator("canvas.letters")).toBeAttached({ timeout: 15_000 });
+  await stageTo(page, 0);
+  await expect
+    .poll(() => page.evaluate(() => document.querySelector("canvas.letters").clientHeight - document.querySelector(".disk").clientHeight))
+    .toBeGreaterThanOrEqual(0);
 });
