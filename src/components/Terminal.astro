@@ -157,6 +157,7 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
     if (drawer) {
       // Keys typed before the terminal is there to take them.
       let early = "";
+      let opening = 0;
       screen.tabIndex = -1;
       screen.addEventListener("keydown", (event) => {
         if (event.target !== screen || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -165,9 +166,14 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
       });
       // The frame opens the drawer, for a search or for anything.
       box.addEventListener("shell", async (event) => {
+        const turn = ++opening;
+        early = "";
         screen.focus();
         const terminal = await start();
-        if (!terminal || !box.getClientRects().length) return; // closed again
+        if (turn !== opening || !terminal || !box.getClientRects().length) {
+          if (turn === opening) early = "";
+          return; // closed or opened again
+        }
         screen.removeAttribute("tabindex");
         terminal.focus();
         if ((event as CustomEvent<boolean>).detail) await terminal.search();

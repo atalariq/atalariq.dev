@@ -60,8 +60,11 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
   let send = (data: string): unknown => waiting.push(data);
   const waiting: string[] = [];
   let touched = false; // someone has used it, so the demo stops
+  let clearDemo = () => {
+    line.set("");
+  };
   term.onData((data) => {
-    if (!touched) line.set(""); // what the demo was typing
+    if (!touched) clearDemo(); // what the demo was typing
     touched = true;
     send(data);
   });
@@ -115,6 +118,11 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
     above = 0;
     draw();
   }
+  clearDemo = () => {
+    if (!line.text) return;
+    line.set("");
+    if (!app) draw();
+  };
 
   function show(vim: Vim) {
     app = vim;
@@ -293,7 +301,7 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
   for (const data of waiting.splice(0)) await type(data);
   element.dataset.ready = "";
   const used = <T extends unknown[]>(act: (...args: T) => unknown) => (...args: T) => {
-    if (!touched) line.set("");
+    if (!touched) clearDemo();
     touched = true;
     return act(...args);
   };

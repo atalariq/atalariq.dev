@@ -118,6 +118,7 @@ function openShell(search = false) {
 }
 function closeShell() {
   if (drawer.hidden) return;
+  if (drawer.contains(document.activeElement)) document.activeElement.blur();
   drawer.hidden = true;
   before?.focus?.({ preventScroll: true });
 }

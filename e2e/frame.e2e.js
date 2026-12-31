@@ -149,6 +149,23 @@ test.describe("on a wide screen", () => {
     expect(new URL(page.url()).hash).toBe("");
   });
 
+  test("closing and reopening while the drawer loads drops stale search and early keys", async ({ page }) => {
+    await page.route("**/terminal/files.json", async (route) => {
+      await new Promise((done) => setTimeout(done, 1000));
+      await route.continue();
+    });
+    await page.goto("/writing/");
+    const drawer = page.locator(".drawer");
+    await page.keyboard.press("/");
+    await page.keyboard.type("stale");
+    await drawer.getByRole("button", { name: "Close" }).click();
+    await page.keyboard.press(":");
+    await drawer.locator("[data-ready]").waitFor({ timeout: 20_000 });
+    await page.waitForTimeout(300);
+    await expect(drawer.locator(".xterm-rows")).not.toContainText("stale");
+    await expect(drawer.locator(".xterm-rows")).not.toContainText("grep -ri");
+  });
+
   test("the drawer goes away when the keyboard moves on into the page", async ({ page }) => {
     await page.goto("/writing/");
     await page.keyboard.press(":");
@@ -249,5 +266,15 @@ test.describe("on a wide screen", () => {
     await expect(rows).toContainText("❯ echo minemine");
     await page.waitForTimeout(2500);
     await expect(rows).not.toContainText("uniq -c");
+  });
+
+  test("pressing Backspace during the demo clears the half-typed command visually", async ({ page }) => {
+    await page.goto("/#terminal");
+    const rows = page.locator("#terminal .xterm-rows");
+    await expect(rows).toContainText("NixOS, in a browser", { timeout: 20_000 });
+    await expect(rows).toContainText("❯ git l");
+    await page.locator("#terminal .xterm-screen").click();
+    await page.keyboard.press("Backspace");
+    await expect(rows).not.toContainText("❯ git l");
   });
 });
