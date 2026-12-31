@@ -1,0 +1,135 @@
+---
+// A terminal window. The emulator and the shell load when it comes into view.
+interface Props {
+  full?: boolean;
+}
+const { full = false } = Astro.props;
+const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby/artists.tsv | head -3", "neofetch"];
+---
+
+<div class:list={["term", { full }]} data-theme="dark">
+  <div class="screen"><p>Starting bash…</p></div>
+  <div class="keys" hidden>
+    {full && <a href="/">Home</a>}
+    <span class="touch">
+      <button type="button" data-send={"\x1b"}>Esc</button>
+      <button type="button" data-send={"\t"}>Tab</button>
+      <button type="button" data-send={"\x1b[A"} aria-label="Up">↑</button>
+      <button type="button" data-send={"\x1b[B"} aria-label="Down">↓</button>
+      <button type="button" data-send={"\x03"}>Ctrl+C</button>
+    </span>
+    <span class="tries">{tries.map((command) => <button type="button" data-run={command}>{command}</button>)}</span>
+  </div>
+  <noscript><p>The terminal needs JavaScript. Everything in it is also on the <a href="/">homepage</a>.</p></noscript>
+</div>
+
+<style is:global>
+  .term {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: min(76svh, 44rem);
+    background: var(--bg-dim);
+    color: var(--text);
+    font-family: "Fira Code Variable", ui-monospace, monospace;
+  }
+  .term.full {
+    height: 100dvh;
+  }
+  .term .screen {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .term .screen > p,
+  .term .xterm {
+    padding: 1rem 1rem 0.5rem;
+  }
+  .term .xterm-viewport {
+    background: none !important;
+  }
+  .term:focus-within {
+    outline: 3px solid var(--accent);
+  }
+  .term.full:focus-within {
+    outline: 0;
+  }
+  .keys {
+    display: flex;
+    gap: 0.5rem 1.5rem;
+    padding: 0.4rem 1rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .keys[hidden] {
+    display: none;
+  }
+  .keys span {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .keys a {
+    align-self: center;
+    font-size: 0.875rem;
+  }
+  .keys button {
+    min-height: 2.5rem;
+    padding: 0 0.7rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .keys button:hover {
+    background: var(--overlay);
+    color: var(--text);
+  }
+  .keys .touch button {
+    background: var(--surface);
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .keys .touch {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const ALIASES: Record<string, string> = {
+    "#about": "cat about.md",
+    "#linktree": "cat links.tsv",
+    "#projects": "ls work",
+    "#vision": "cat vision.md",
+    "#contact": "cat contact.md",
+  };
+  for (const box of document.querySelectorAll<HTMLElement>(".term")) {
+    const screen = box.querySelector<HTMLElement>(".screen")!;
+    const keys = box.querySelector<HTMLElement>(".keys")!;
+    const full = box.classList.contains("full");
+    new IntersectionObserver(
+      async ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        try {
+          const { mount } = await import("../terminal/view");
+          const terminal = await mount(screen, { first: full ? (ALIASES[location.hash] ?? "neofetch") : "", focus: full });
+          keys.hidden = false;
+          keys.addEventListener("click", (event) => {
+            const button = (event.target as Element).closest<HTMLButtonElement>("button");
+            if (!button) return;
+            if (button.dataset.run) terminal.run(button.dataset.run);
+            else terminal.type(button.dataset.send!);
+            // Keep the phone's keyboard as it was: only the key buttons need it.
+            if (button.closest(".touch") || matchMedia("(pointer: fine)").matches) terminal.focus();
+          });
+        } catch (error) {
+          console.error(error);
+          screen.innerHTML = "<p>The terminal didn't load. Check your connection and reload the page.</p>";
+        }
+      },
+      { rootMargin: "100% 0px" },
+    ).observe(box);
+  }
+</script>

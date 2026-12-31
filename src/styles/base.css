@@ -1,0 +1,178 @@
+/* Shared by every page of the site. Colours come from /tokens/base.css. */
+:root {
+  --display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --bar: 2.75rem;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  /* One small tile: Firefox drops most lines of a repeating gradient this wide. */
+  --hatch: linear-gradient(
+      -45deg,
+      var(--border) 0.5px,
+      transparent 0.5px calc(50% - 0.5px),
+      var(--border) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px) calc(100% - 0.5px),
+      var(--border) calc(100% - 0.5px)
+    )
+    0 0 / 14px 14px;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--bar);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem / 1.5 var(--display);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.skip {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  padding: 0.75rem 1rem;
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-110%);
+}
+.skip:focus {
+  transform: none;
+}
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover {
+  text-decoration: underline;
+}
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.theme[hidden] {
+  display: none;
+}
+.theme g {
+  display: none;
+}
+.theme[data-mode="system"] .system,
+.theme[data-mode="light"] .light,
+.theme[data-mode="dark"] .dark {
+  display: block;
+}
+.theme:hover {
+  text-decoration: underline;
+}
+
+/* Colours of a partition. */
+.part,
+.block,
+.sub {
+  --tone: var(--bg);
+}
+.warning {
+  --tone: var(--warning);
+}
+.accent {
+  --tone: var(--accent);
+}
+.success {
+  --tone: var(--success);
+}
+.error {
+  --tone: var(--error);
+}
+.info {
+  --tone: var(--info);
+}
+.text {
+  --tone: var(--text);
+}
+.block {
+  min-height: 100svh;
+  padding: calc(var(--bar) + 1.5rem) var(--gutter) 5rem;
+  background: var(--tone);
+  color: var(--bg-dim);
+}
+.block > :is(h1, h2) {
+  /* --em: how wide the word is at full stretch, in ems. */
+  --set: calc((100vw - 2 * var(--gutter)) / var(--em));
+  margin: 0 0 0.28em -0.04em;
+  font-size: min(var(--set), 38svh, 22rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+.play .block > h2 {
+  font-stretch: calc(62% + 63% * var(--in, 1));
+}
+.lead {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.links a {
+  padding-block: 0.4rem;
+}
+.free {
+  background: var(--hatch), var(--bg);
+  color: var(--text);
+}

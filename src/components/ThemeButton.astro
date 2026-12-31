@@ -1,0 +1,38 @@
+---
+// Cycles through system, light and dark. Hidden until its script runs.
+interface Props {
+  label?: boolean;
+}
+const { label = false } = Astro.props;
+---
+
+<button type="button" class="theme" data-mode="system" aria-label="Theme: system" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+    <g class="system"><path d="M3 4H21V16H3ZM8 21H16M12 16V21"></path></g>
+    <g class="light">
+      <circle cx="12" cy="12" r="4.5"></circle>
+      <path d="M12 1V4M12 20V23M1 12H4M20 12H23M4.2 4.2L6.3 6.3M17.7 17.7L19.8 19.8M4.2 19.8L6.3 17.7M17.7 6.3L19.8 4.2"></path>
+    </g>
+    <g class="dark"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z"></path></g>
+  </svg>
+  {label && <span aria-hidden="true">System</span>}
+</button>
+
+<script>
+  import { mode, next, onTheme, setTheme } from "../scripts/theme";
+  const buttons = document.querySelectorAll<HTMLButtonElement>("button.theme");
+  const show = () => {
+    for (const button of buttons) {
+      button.dataset.mode = mode();
+      button.ariaLabel = `Theme: ${mode()}`;
+      const text = button.querySelector("span");
+      if (text) text.textContent = mode()[0].toUpperCase() + mode().slice(1);
+    }
+  };
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", () => setTheme(next()));
+  }
+  onTheme(show);
+  show();
+</script>

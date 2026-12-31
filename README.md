@@ -9,11 +9,13 @@ homepage. The older pages are plain HTML in `public/` and ship unchanged.
 
 | Path | What it holds |
 | --- | --- |
-| `src/pages/index.astro` | Homepage: scrolling erases Windows and partitions the disk; each partition opens as a section. Readable without JavaScript. |
-| `src/styles/home.css`, `src/scripts/home.js` | The script turns scroll positions into CSS custom properties. The stylesheet decides what they look like. |
-| `src/data/live.json`, `public/posters/` | Snapshot of films, commits and skill names, written by `bun run data` |
+| `src/data/site.ts` | What the site says: partitions, works, experience, links, gallery. Edit this first. |
+| `src/pages/index.astro` | Homepage. The letters of the name are the partitions; scrolling erases Windows and brings them back as sections. Readable without JavaScript. |
+| `src/styles/home.css`, `src/scripts/home.js` | The script turns scroll and pointer positions into CSS custom properties. The stylesheet decides what they look like. |
+| `src/terminal/` | The terminal: `line.ts` (typing), `shell.ts` (bash and its own commands), `vim.ts`, and `view.ts`, which puts them on an xterm.js screen |
+| `src/pages/terminal/files.json.ts` | The terminal's home directory, built from the same data as the homepage |
+| `src/data/live.json`, `public/posters/`, `public/covers/` | Snapshot of films, music, articles, commits and skill names, written by `bun run data` |
 | `src/content/` | Links to the private Grimoire vault. Ignored by git: never commit it. |
-| `public/terminal/` | The terminal-UI portfolio, served at `/terminal/` |
 | `public/lab/<name>/` | One interactive scene per folder |
 | `public/tokens/`, `public/components/`, `public/assets/` | The files that pages share |
 | `public/personal-picks/`, `public/PPW1/` | Redirects for sites that moved |
@@ -29,7 +31,7 @@ repository that has its own Pages site.
 
 - First run: `bun install`, then `bun run setup:content` to link the vault
 - Serve locally: `bun run dev`
-- Refresh the films, commits and skill names: `bun run data`. It reads public
+- Refresh the films, music, articles, commits and skill names: `bun run data`. It reads public
   sources only. A source that fails keeps its last snapshot.
 - Unit tests: `bun test`
 - `bun run build` also fails when the build holds an image or a sentence from a
@@ -40,8 +42,9 @@ repository that has its own Pages site.
 - Redraw the link preview after changing the homepage's opening:
   `bun scripts/og.mjs http://localhost:4321/` while `bun run dev` runs
 
-Terminal content lives in `public/terminal/content.js`: the virtual filesystem
-and the prose. The homepage prompt runs the same commands.
+The terminal is a real shell ([just-bash](https://github.com/vercel-labs/just-bash))
+on a real emulator ([xterm.js](https://xtermjs.org)). Both load only when the
+terminal is about to be seen. Nothing typed there leaves the browser.
 
 ## Add a scene
 

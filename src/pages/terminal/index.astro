@@ -1,0 +1,17 @@
+---
+import Head from "../../components/Head.astro";
+import Terminal from "../../components/Terminal.astro";
+import { NAME } from "../../data/site";
+import "../../styles/base.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={`Terminal · ${NAME}`} description="A real bash with my work, writing and hobbies in its home directory." path="/terminal/" />
+  </head>
+  <body>
+    <h1 class="skip">Terminal</h1>
+    <main><Terminal full /></main>
+  </body>
+</html>

@@ -4,7 +4,13 @@ import { readFile } from "node:fs/promises";
 
 const NAME = "Atalariq Barra Hadinugraha";
 
-const SECTIONS = ["About", "Work", "Writing", "Film", "Music", "Books", "Free"];
+const SECTIONS = ["About", "Work", "Experience", "Writing", "Gallery", "Hobby", "Terminal", "Free"];
+
+// Tests must not depend on what is playing right now.
+test.beforeEach(({ page }) =>
+  page.route("https://api.listenbrainz.org/**", (route) => route.fulfill({ json: { payload: { listens: [] } } })),
+);
+
 const stageTo = (page, share) =>
   page.evaluate((share) => {
     const stage = document.querySelector(".stage");
@@ -25,41 +31,58 @@ for (const [name, options] of [
       await expect(works).toHaveCount(3);
       for (const [i, work] of ["wana", "agents.fn", "dev-journey"].entries())
         await expect(works.nth(i)).toContainText(work);
-      await expect(page.getByRole("link", { name: "hi@atalariq.dev" })).toHaveAttribute(
+      await expect(page.getByRole("link", { name: "hi@atalariq.dev" }).last()).toHaveAttribute(
         "href",
         "mailto:hi@atalariq.dev",
       );
-      if (options.javaScriptEnabled === false) await expect(page.locator("#cmd")).toBeHidden();
+      await expect(page.locator(".new svg").first()).toBeVisible();
     });
   });
 }
 
-test("scrolling erases Windows, then fills the disk", async ({ page }) => {
+test("the name comes first, then Windows takes the disk and loses it", async ({ page }) => {
   await page.goto("/");
   const windows = page.locator(".windows");
-  const size = async () => {
-    const { width, height } = await windows.boundingBox();
+  const letters = page.locator(".new .part");
+  await expect(windows).toBeHidden();
+  await expect(letters).toHaveCount(8);
+  for (const letter of await letters.all()) expect((await letter.boundingBox()).width).toBeGreaterThan(20);
+  const area = async (locator) => {
+    const { width, height } = await locator.boundingBox();
     return width * height;
   };
-  const full = await size();
-  await stageTo(page, 0.25);
+  await stageTo(page, 0.15);
+  await expect(page.locator(".line.on")).toContainText("belajarlinux.org");
+  expect(await area(windows)).toBeCloseTo(await area(page.locator(".disk")), -4);
+  await stageTo(page, 0.34);
   await expect(page.locator(".line.on")).toContainText("dual boot");
-  expect(await size()).toBeCloseTo(full * 0.6, -4);
-  await stageTo(page, 0.52);
+  expect(await area(windows)).toBeLessThan((await area(page.locator(".disk"))) * 0.7);
+  await stageTo(page, 0.57);
   await expect(page.locator(".line.on")).toHaveText("Windows was gone.");
   await expect(windows).toBeHidden();
-  await stageTo(page, 0.82);
-  for (const part of await page.locator(".new .part").all())
-    expect((await part.boundingBox()).width).toBeGreaterThan(20);
+  await stageTo(page, 0.84);
+  for (const letter of await letters.all()) expect((await letter.boundingBox()).width).toBeGreaterThan(20);
   await stageTo(page, 0);
-  await expect(windows).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".line.on h1")).toBeVisible();
+});
+
+test("the partition under the pointer grows", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/");
+  const letter = page.locator(".new .part").nth(5);
+  const width = async () => (await letter.boundingBox()).width;
+  await page.mouse.move(40, 100);
+  await page.waitForTimeout(700);
+  const small = await width();
+  const { x, y } = await letter.boundingBox();
+  await page.mouse.move(x + 20, y + 100);
+  await expect.poll(width).toBeGreaterThan(small * 1.5);
 });
 
 test("the word Windows never leaves its partition", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  for (const share of [0, 0.12, 0.15, 0.25, 0.36, 0.42]) {
+  for (const share of [0.1, 0.13, 0.2, 0.25, 0.34, 0.42, 0.48]) {
     await stageTo(page, share);
     await page.waitForTimeout(100);
     const [box, word] = await Promise.all(
@@ -75,52 +98,21 @@ test("the disk becomes the navigation", async ({ page }) => {
   await expect(bar).toBeHidden();
   await stageTo(page, 1.02);
   await expect(bar.getByRole("link")).toHaveText(SECTIONS);
-  for (const name of ["Work", "Film", "Free", "About"]) {
+  for (const name of ["Work", "Hobby", "Free", "About"]) {
     await bar.getByRole("link", { name }).click();
     await expect(bar.locator("[aria-current]")).toHaveText(name, { timeout: 10_000 });
     await expect(bar).toBeVisible();
   }
 });
 
-test("the film strip can reach the last film", async ({ page, isMobile }) => {
-  await page.goto("/");
-  const last = page.locator(".films li").last();
-  if (isMobile) await page.locator(".films").evaluate((strip) => (strip.scrollLeft = strip.scrollWidth));
-  else
-    await page.evaluate(() => {
-      const reel = document.querySelector(".reel");
-      scrollTo({ top: reel.offsetTop + reel.offsetHeight - innerHeight, behavior: "instant" });
-    });
-  await page.waitForTimeout(200);
-  const { x, width } = await last.boundingBox();
-  expect(x + width).toBeLessThanOrEqual(page.viewportSize().width);
-});
-
-test("the prompt runs the terminal's commands", async ({ page }) => {
-  await page.goto("/#contact");
-  const input = page.locator("#cmd");
-  const log = page.getByRole("log");
-  const type = async (command) => {
-    await input.fill(command);
-    await input.press("Enter");
-  };
-  await type("hello");
-  await expect(log).toContainText("command not found: hello");
-  await type("cd projects");
-  await expect(page.locator(".shell label")).toContainText("~/projects");
-  await input.press("ArrowUp");
-  await expect(input).toHaveValue("cd projects");
-  await type("ls");
-  await expect(log).toContainText("agents.fn");
-  await type("clear");
-  await expect(log).toBeEmpty();
-});
-
-for (const tab of ["linktree", "vision"]) {
-  test(`/#${tab} ends up in the terminal on that tab`, async ({ page }) => {
+for (const [tab, command] of [
+  ["linktree", "cat links.tsv"],
+  ["vision", "cat vision.md"],
+]) {
+  test(`/#${tab} ends up in the terminal`, async ({ page }) => {
     await page.goto(`/#${tab}`);
     await expect(page).toHaveURL(new RegExp(`/terminal/#${tab}$`));
-    await expect(page.locator(`[data-tab="${tab}"]`)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".xterm-rows")).toContainText(command, { timeout: 15_000 });
   });
 }
 
@@ -207,7 +199,6 @@ test("the 404 page leads home", async ({ page }) => {
 
 for (const [old, now] of [
   ["/#projects", /\/#work$/],
-  ["/#terminal", /\/#contact$/],
   ["/#link-lama", /\/lab\/link-lama\/$/],
 ]) {
   test(`the old address ${old} still leads somewhere`, async ({ page }) => {
@@ -216,36 +207,38 @@ for (const [old, now] of [
   });
 }
 
-for (const [width, height] of [
-  [1280, 720],
-  [1024, 600],
-  [844, 390],
-]) {
-  test(`film captions fit a ${width}x${height} screen`, async ({ page, isMobile }) => {
-    test.skip(isMobile);
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    const strip = page.locator(".films");
-    if (height >= 576)
-      await page.evaluate(() => scrollTo({ top: document.querySelector(".reel").offsetTop, behavior: "instant" }));
-    else await strip.evaluate((el) => scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight, behavior: "instant" }));
-    await page.waitForTimeout(300);
-    const lowest = await page.locator(".films li").evaluateAll((films) => Math.max(...films.map((li) => li.getBoundingClientRect().bottom)));
-    expect(lowest).toBeLessThanOrEqual(height + 1);
-  });
-}
-
-test("clicking Books marks Books", async ({ page }) => {
-  await page.goto("/");
-  await stageTo(page, 1.02);
-  await page.locator(".bar").getByRole("link", { name: "Books" }).click();
-  await expect(page.locator(".bar [aria-current]")).toHaveText("Books", { timeout: 10_000 });
-});
-
 test("the story stays in the accessibility tree while it plays", async ({ page }) => {
   await page.goto("/");
   await stageTo(page, 1.02);
   await expect(page.getByRole("heading", { level: 1, name: NAME })).toHaveCount(1);
   expect(await page.locator("main").ariaSnapshot()).toContain("I knew nothing about partitions.");
+});
+
+test("the theme button cycles, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/");
+  const button = page.locator(".intro .theme");
+  const root = page.locator("html");
+  await expect(button).toHaveAccessibleName("Theme: system");
+  await button.click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await button.click();
+  await expect(button).toHaveAccessibleName("Theme: dark");
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.locator(".intro .theme").click();
+  await expect(root).not.toHaveAttribute("data-theme");
+});
+
+test("the music section shows what is playing", async ({ page }) => {
+  await page.route("https://api.listenbrainz.org/**/playing-now", (route) =>
+    route.fulfill({ json: { payload: { listens: [{ track_metadata: { track_name: "Alison", artist_name: "Slowdive" } }] } } }),
+  );
+  await page.goto("/#music");
+  await expect(page.locator(".playing")).toHaveText(/Playing now\s*Alison\s*Slowdive/);
+});
+
+test("the music section survives without ListenBrainz", async ({ page }) => {
+  await page.route("https://api.listenbrainz.org/**", (route) => route.abort());
+  await page.goto("/#music");
+  await expect(page.locator(".playing")).toContainText("Last played");
 });

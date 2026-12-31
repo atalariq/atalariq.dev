@@ -1,0 +1,42 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+}
+const { title, description, path } = Astro.props;
+const url = path && `https://www.atalariq.dev${path}`;
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script is:inline>
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<title>{title}</title>
+<meta name="author" content="Atalariq Barra Hadinugraha" />
+<meta name="color-scheme" content="dark light" />
+{
+  description ? (
+    <>
+      <meta name="description" content={description} />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={url} />
+      <meta property="og:image" content="https://www.atalariq.dev/assets/og.png" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <link rel="canonical" href={url} />
+    </>
+  ) : (
+    <meta name="robots" content="noindex" />
+  )
+}
+<link rel="stylesheet" href="/tokens/base.css" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />

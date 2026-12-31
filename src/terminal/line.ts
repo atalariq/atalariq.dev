@@ -1,0 +1,187 @@
+// The input line: what readline does in bash. No DOM and no terminal in here.
+export type Key =
+  | { type: "change" }
+  | { type: "submit"; line: string }
+  | { type: "interrupt" }
+  | { type: "clear" }
+  | { type: "complete" }
+  | { type: "leave" };
+
+const WORD = /\s*\S+\s*$/;
+
+export class Line {
+  text = "";
+  at = 0;
+  history: string[] = [];
+  #back = -1; // steps back in the history, -1 when typing something new
+  #typed = "";
+  #cut = "";
+
+  /** The rest of the newest command that starts with this text. */
+  get suggestion() {
+    if (!this.text || this.at < this.text.length) return "";
+    const match = this.history.findLast((line) => line.startsWith(this.text) && line !== this.text);
+    return match?.slice(this.text.length) ?? "";
+  }
+
+  set(text: string, at = text.length) {
+    this.text = text;
+    this.at = at;
+  }
+
+  insert(text: string) {
+    this.set(this.text.slice(0, this.at) + text + this.text.slice(this.at), this.at + text.length);
+    this.#back = -1;
+  }
+
+  /** Up looks for older commands that start with what was typed, as fish does. */
+  #recall(step: 1 | -1) {
+    if (this.#back === -1) this.#typed = this.text;
+    const matches = this.history
+      .filter((line, i, all) => line.startsWith(this.#typed) && line !== this.#typed && all.lastIndexOf(line) === i)
+      .reverse();
+    const to = this.#back + step;
+    if (to >= matches.length || to < -1) return;
+    this.set(to === -1 ? this.#typed : matches[to]);
+    this.#back = to;
+  }
+
+  #cutTo(from: number, to: number) {
+    this.#cut = this.text.slice(from, to);
+    this.set(this.text.slice(0, from) + this.text.slice(to), from);
+    this.#back = -1;
+  }
+  #wordLeft() {
+    return this.at - (this.text.slice(0, this.at).match(WORD)?.[0].trimStart().length ?? this.at);
+  }
+  #wordRight() {
+    return this.at + (this.text.slice(this.at).match(/^\s*\S+/)?.[0].length ?? this.text.length - this.at);
+  }
+  #right(to: number) {
+    // At the end of the line, moving right accepts the suggestion.
+    if (this.at === this.text.length) this.insert(this.suggestion);
+    else this.at = to;
+  }
+
+  #submit(): Key {
+    const line = this.text;
+    if (line.trim() && this.history.at(-1) !== line) this.history.push(line);
+    this.set("");
+    this.#back = -1;
+    return { type: "submit", line };
+  }
+
+  /** Takes what the terminal sends for a key press or a paste, one key at a time. */
+  *feed(data: string): Generator<Key> {
+    // eslint-disable-next-line no-control-regex
+    for (const [part] of data.matchAll(/\x1b(?:\[[0-9;]*[ -/]*[@-~]|O[A-Z]|[\s\S])|\r\n?|\n|[\x00-\x1f\x7f]|[^\x00-\x1f\x7f]+/g)) {
+      const key = this.#press(part);
+      if (key) yield key;
+    }
+  }
+
+  #press(key: string): Key | undefined {
+    const change: Key = { type: "change" };
+    const { text, at } = this;
+    switch (key) {
+      case "\r":
+      case "\r\n":
+      case "\n":
+        return this.#submit();
+      case "\x03": // Ctrl+C
+        this.set("");
+        this.#back = -1;
+        return { type: "interrupt" };
+      case "\x04": // Ctrl+D
+        if (!text) return { type: "leave" };
+        this.#cutTo(at, at + 1);
+        return change;
+      case "\x0c": // Ctrl+L
+        return { type: "clear" };
+      case "\t":
+        return { type: "complete" };
+      case "\x7f":
+      case "\b":
+        if (at) this.set(text.slice(0, at - 1) + text.slice(at), at - 1);
+        this.#back = -1;
+        return change;
+      case "\x1b[3~":
+        this.set(text.slice(0, at) + text.slice(at + 1), at);
+        return change;
+      case "\x01":
+      case "\x1b[H":
+      case "\x1bOH":
+        this.at = 0;
+        return change;
+      case "\x05":
+      case "\x1b[F":
+      case "\x1bOF":
+        this.#right(text.length);
+        return change;
+      case "\x02":
+      case "\x1b[D":
+      case "\x1bOD":
+        this.at = Math.max(0, at - 1);
+        return change;
+      case "\x06":
+      case "\x1b[C":
+      case "\x1bOC":
+        this.#right(at + 1);
+        return change;
+      case "\x10":
+      case "\x1b[A":
+      case "\x1bOA":
+        this.#recall(1);
+        return change;
+      case "\x0e":
+      case "\x1b[B":
+      case "\x1bOB":
+        if (this.#back >= 0) this.#recall(-1);
+        return change;
+      case "\x1bb":
+      case "\x1b[1;5D":
+      case "\x1b[1;3D":
+        this.at = this.#wordLeft();
+        return change;
+      case "\x1bf":
+      case "\x1b[1;5C":
+      case "\x1b[1;3C":
+        this.#right(this.#wordRight());
+        return change;
+      case "\x17": // Ctrl+W
+      case "\x1b\x7f":
+        this.#cutTo(this.#wordLeft(), at);
+        return change;
+      case "\x1bd":
+        this.#cutTo(at, this.#wordRight());
+        return change;
+      case "\x15": // Ctrl+U
+        this.#cutTo(0, at);
+        return change;
+      case "\x0b": // Ctrl+K
+        this.#cutTo(at, text.length);
+        return change;
+      case "\x19": // Ctrl+Y
+        this.insert(this.#cut);
+        return change;
+    }
+    if (key < " " || key.startsWith("\x1b")) return;
+    this.insert(key);
+    return change;
+  }
+}
+
+/** The word being typed, and whether it stands where a command goes. */
+export function wordAt(line: Line) {
+  const before = line.text.slice(0, line.at);
+  const word = before.match(/[^\s|;&<>]*$/)![0];
+  const rest = before.slice(0, before.length - word.length).trimEnd();
+  return { word, first: !rest || /[|;&]$/.test(rest) };
+}
+
+/** Longest start that all the names share. */
+export function common(names: string[]) {
+  let start = names[0] ?? "";
+  for (const name of names) while (!name.startsWith(start)) start = start.slice(0, -1);
+  return start;
+}

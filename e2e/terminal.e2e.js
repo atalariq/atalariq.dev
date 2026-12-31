@@ -1,178 +1,79 @@
-// End-to-end: drive the real site in a real browser. Runs at desktop and
-// mobile viewports (see playwright.config.js) so the same assertions double as
-// responsiveness checks.
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const NAME = "Atalariq Barra Hadinugraha";
-
-/** Type a command into the live prompt and submit it. */
-async function run(page, cmd) {
-  const input = page.locator("#prompt-input");
-  await input.click();
-  await input.fill(cmd);
-  await input.press("Enter");
-}
-
-test.beforeEach(async ({ page }) => {
-  await page.goto("/terminal/");
-  // Boot runs `whoami`; wait for its output before asserting anything.
-  await expect(page.locator("#output")).toContainText(NAME);
-});
-
-test("there is exactly one prompt, and it lives inside the scroll log", async ({
-  page,
-}) => {
-  await expect(page.locator("#prompt-input")).toHaveCount(1);
-  await expect(page.locator("#screen #prompt-form")).toHaveCount(1);
-});
-
-test("the prompt follows the output instead of being pinned to the bottom", async ({
-  page,
-}) => {
-  const outputBox = await page.locator("#output").boundingBox();
-  const promptBox = await page.locator("#prompt-form").boundingBox();
-  // The prompt sits just below the output, not floating far beneath it.
-  const gap = promptBox.y - (outputBox.y + outputBox.height);
-  expect(gap).toBeGreaterThanOrEqual(0);
-  expect(gap).toBeLessThan(40);
-});
-
-test("running a command appends output and the prompt drops below it", async ({
-  page,
-}) => {
-  const before = (await page.locator("#prompt-form").boundingBox()).y;
-  await run(page, "help");
-  await expect(page.locator("#output")).toContainText("available commands");
-  const after = (await page.locator("#prompt-form").boundingBox()).y;
-  expect(after).toBeGreaterThan(before);
-});
-
-test("linktree renders a tree with clickable links", async ({ page }) => {
-  await run(page, "linktree");
-  const tree = page.locator("pre.tree");
-  await expect(tree).toBeVisible();
-  await expect(tree).toContainText("├──");
-  await expect(tree).toContainText("└──");
-  const gh = tree.locator('a[href="https://github.com/atalariq"]');
-  await expect(gh).toBeVisible();
-  await expect(gh).toHaveText("github.com/atalariq");
-  await expect(page.locator('[data-tab="linktree"]')).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-});
-
-test("projects renders a long listing with descriptions", async ({ page }) => {
-  await run(page, "projects");
-  const long = page.locator("pre.long");
-  await expect(long).toBeVisible();
-  await expect(long).toContainText("-rw-r--r--");
-  await expect(long).toContainText("dotfiles");
-  await expect(long).toContainText("symlink script");
-});
-
-test("clicking a tab prints its section and highlights it", async ({
-  page,
-}) => {
-  await page.locator('[data-tab="vision"]').click();
-  await expect(page.locator("#output")).toContainText("vision");
-  await expect(page.locator('[data-tab="vision"]')).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-});
-
-test("wide output never forces horizontal page scroll", async ({ page }) => {
-  // Exercise the widest views, then assert the page itself doesn't scroll
-  // sideways at whatever viewport this project runs.
-  for (const cmd of ["linktree", "projects", "neofetch"]) {
-    await run(page, cmd);
+const open = async (page, path = "/terminal/") => {
+  await page.goto(path);
+  await page.locator("[data-ready]").waitFor({ timeout: 20_000 });
+  return page.locator(".xterm-rows");
+};
+const type = async (page, ...lines) => {
+  for (const line of lines) {
+    await page.keyboard.type(line);
+    await page.keyboard.press("Enter");
   }
-  const overflow = await page.evaluate(() => {
-    const el = document.scrollingElement;
-    return el.scrollWidth - el.clientWidth;
-  });
-  expect(overflow).toBeLessThanOrEqual(1);
+};
+
+test("runs what you type, as bash would", async ({ page }) => {
+  const rows = await open(page);
+  await type(page, "clear", "sort -rn hobby/artists.tsv | head -2 | wc -l", "cd work && pwd", "nope");
+  await expect(rows).toContainText("/home/guest/work");
+  await expect(rows).toContainText("~/work ❯");
+  await expect(rows).toContainText("bash: nope: command not found");
 });
 
-test("the prompt is a two-line starship prompt that tracks cwd", async ({
-  page,
-}) => {
-  await expect(page.locator("#prompt-char")).toHaveText("❯");
-  await expect(page.locator("#prompt-info")).toContainText("atalariq");
-  await expect(page.locator("#prompt-info")).toContainText("main");
-  await run(page, "cd projects");
-  await expect(page.locator("#prompt-info .seg-dir")).toHaveText("~/projects");
+test("Tab completes, even while a command still runs", async ({ page }) => {
+  const rows = await open(page);
+  await type(page, "clear", "ls");
+  await page.keyboard.type("cat hobby/ar");
+  await page.keyboard.press("Tab");
+  await expect(rows).toContainText("cat hobby/artists.tsv");
+  expect(new URL(page.url()).pathname).toBe("/terminal/");
 });
 
-test("the prompt caret turns red after an error, green after success", async ({
-  page,
-}) => {
-  await run(page, "definitely-not-a-command");
-  await expect(page.locator("#prompt-char")).toHaveClass(/is-error/);
-  await run(page, "help");
-  await expect(page.locator("#prompt-char")).not.toHaveClass(/is-error/);
-});
-
-for (const scheme of ["light", "dark"]) {
-  test(`the first theme click leaves a ${scheme} system theme`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: scheme });
-    const toggle = page.locator("#theme-toggle");
-    await expect(toggle).toHaveAttribute(
-      "aria-pressed",
-      String(scheme === "dark"),
-    );
-    const background = () =>
-      page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    const before = await background();
-    await toggle.click();
-    await expect.poll(background).not.toBe(before);
-    await expect(toggle).toHaveAttribute(
-      "aria-pressed",
-      String(scheme === "light"),
-    );
-  });
-}
-
-test("the theme toggle flips and persists across reload", async ({ page }) => {
-  await page.locator("#theme-toggle").click();
-  const after = await page.evaluate(() =>
-    document.documentElement.getAttribute("data-theme"),
-  );
-  await page.reload();
-  await expect(page.locator("#output")).toContainText("Atalariq");
-  const persisted = await page.evaluate(() =>
-    document.documentElement.getAttribute("data-theme"),
-  );
-  expect(persisted).toBe(after);
-});
-
-test("man, cheat, and resume produce output", async ({ page }) => {
-  await run(page, "man ls");
-  await expect(page.locator("#output")).toContainText(
-    "list directory contents",
-  );
-  await run(page, "cheat git");
-  await expect(page.locator("#output")).toContainText("git status");
-  await run(page, "resume");
-  await expect(page.locator("#output")).toContainText("UGM Sekolah Vokasi");
-});
-
-test("the shortcut overlay opens from the ? button and closes on Escape", async ({
-  page,
-}) => {
-  const overlay = page.locator("#shortcut-overlay");
-  await expect(overlay).toBeHidden();
-  await page.locator("#help-toggle").click();
-  await expect(overlay).toBeVisible();
-  await expect(overlay).toContainText("keyboard shortcuts");
+test("Vim edits a file, and bash sees the change", async ({ page }) => {
+  const rows = await open(page);
+  await type(page, "vim about.md");
+  await expect(rows).toContainText("NORMAL");
+  await page.keyboard.type("Gohello from vim");
+  await expect(rows).toContainText("INSERT");
   await page.keyboard.press("Escape");
-  await expect(overlay).toBeHidden();
+  await type(page, ":wq", "clear", "tail -1 about.md");
+  await expect(rows).toContainText("hello from vim");
 });
 
-test("the keys command opens the overlay", async ({ page }) => {
-  await run(page, "keys");
-  await expect(page.locator("#shortcut-overlay")).toBeVisible();
+test("the keyboard can always leave the terminal", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await open(page);
+  const inside = () => page.evaluate(() => !!document.activeElement.closest(".xterm"));
+  expect(await inside()).toBe(true);
+  await page.keyboard.press("Tab");
+  expect(await inside()).toBe(false);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.type("ls wo");
+  await page.keyboard.press("Shift+Tab");
+  expect(await inside()).toBe(false);
+});
+
+test("the homepage terminal runs its suggestions, and doesn't take the focus", async ({ page }) => {
+  const rows = await open(page, "/#terminal");
+  expect(await page.evaluate(() => !!document.activeElement.closest(".xterm"))).toBe(false);
+  await page.getByRole("button", { name: "sort -rn" }).click();
+  await expect(rows).toContainText("❯ sort -rn hobby/artists.tsv | head -3");
+  await expect(rows).toContainText("1");
+});
+
+test("the theme command changes the page", async ({ page }) => {
+  await open(page);
+  await type(page, "theme light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("text stays inside the window, and nothing logs an error", async ({ page }) => {
+  const errors = [];
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  page.on("pageerror", (error) => errors.push(error.message));
+  await open(page);
+  await type(page, "echo $(seq 200)");
+  const [screen, box] = await Promise.all([page.locator(".xterm-screen").boundingBox(), page.locator(".term .screen").boundingBox()]);
+  expect(screen.x + screen.width).toBeLessThanOrEqual(box.x + box.width);
+  expect(errors).toEqual([]);
 });

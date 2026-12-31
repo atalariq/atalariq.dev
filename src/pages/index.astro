@@ -1,17 +1,17 @@
 ---
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import "@fontsource-variable/archivo/wdth.css";
-import "../styles/home.css";
+import Head from "../components/Head.astro";
+import Terminal from "../components/Terminal.astro";
+import ThemeButton from "../components/ThemeButton.astro";
 import live from "../data/live.json";
+import { LINE, NAME, OPEN_TO, PITCH, experience, gallery, links, parts, works } from "../data/site";
 import { onlyPublished, sortByDateDesc } from "../lib/collections";
-
-const LINE =
-  "More than five years on Linux, comfortable in the terminal, and yes, I can use Vim. I work with AI agents and keep sharpening my fundamentals.";
-const DESCRIPTION = `Software engineering student at UGM. ${LINE}`;
+import "../styles/home.css";
 
 const log = onlyPublished(await getCollection("log")).map((entry) => ({ entry, kind: "log" }));
 const notes = onlyPublished(await getCollection("notes")).map((entry) => ({ entry, kind: "notes" }));
-const writing = sortByDateDesc(
+const shorts = sortByDateDesc(
   [...log, ...notes].map(({ entry, kind }) => ({
     data: { date: entry.data.date },
     title: entry.data.title,
@@ -20,100 +20,81 @@ const writing = sortByDateDesc(
   })),
 );
 
-const day = (date: string | Date) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(
-    new Date(date),
-  );
+const format = (options: Intl.DateTimeFormatOptions) => (date: string | Date) =>
+  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Asia/Jakarta" }).format(new Date(date));
+const day = format({ day: "numeric", month: "short", year: "numeric" });
+const number = new Intl.NumberFormat("en-GB").format;
 
-// The disk. `size` is its share of the bar, `tone` a Wana colour.
-const parts = [
-  { id: "about", name: "About", size: 12, tone: "warning" },
-  { id: "work", name: "Work", size: 24, tone: "accent" },
-  { id: "writing", name: "Writing", size: 18, tone: "success" },
-  { id: "film", name: "Film", size: 17, tone: "error" },
-  { id: "music", name: "Music", size: 11, tone: "info" },
-  { id: "books", name: "Books", size: 10, tone: "warning" },
-  { id: "contact", name: "Free", size: 8, tone: "free" },
-];
+// Two halves: phones stack the disk in two rows.
+const rows = [parts.slice(0, 4), parts.slice(4)];
 const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning", "success", "info", "error"];
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
-      // Old links such as atalariq.dev/#linktree pointed into the terminal.
+      // Old links, such as atalariq.dev/#linktree, still lead somewhere.
       if (["#linktree", "#vision"].includes(location.hash)) location.replace("/terminal/" + location.hash);
       if (location.hash === "#link-lama") location.replace("/lab/link-lama/");
       if (location.hash === "#projects") location.replace("#work");
-      if (location.hash === "#terminal") location.replace("#contact");
-      try {
-        var t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-      } catch (e) {}
       // The scroll story needs JavaScript and motion. Without either, it reads as plain text.
       var still = matchMedia("(prefers-reduced-motion: reduce)");
       if (!still.matches) document.documentElement.classList.add("play");
       still.addEventListener("change", () => location.reload());
     </script>
-    <title>Atalariq Barra Hadinugraha</title>
-    <meta name="author" content="Atalariq Barra Hadinugraha" />
-    <meta name="description" content={DESCRIPTION} />
-    <meta name="color-scheme" content="dark light" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Atalariq Barra Hadinugraha" />
-    <meta property="og:description" content={DESCRIPTION} />
-    <meta property="og:url" content="https://www.atalariq.dev" />
-    <meta property="og:image" content="https://www.atalariq.dev/assets/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="canonical" href="https://www.atalariq.dev/" />
-    <link rel="stylesheet" href="/tokens/base.css" />
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-    <script is:inline type="module" src="/home-shell.js"></script>
+    <Head title={NAME} description={`Software engineering student at UGM. ${PITCH} ${OPEN_TO}`} path="/" />
   </head>
   <body>
     <a class="skip" href="#work">Skip to work</a>
 
-    <nav class="bar" aria-label="Sections" data-theme="dark">
-      {
-        parts.map((part) => (
-          <a href={`#${part.id}`} class:list={["part", part.tone]} style={`--size:${part.size}`}>
-            <span>{part.name}</span>
-          </a>
-        ))
-      }
-    </nav>
+    <header class="bar" data-theme="dark">
+      <nav aria-label="Sections">
+        {
+          parts.map((part) => (
+            <a href={`#${part.id}`} class:list={["part", part.tone]} style={`--size:${part.size}`}>
+              <span>{part.name}</span>
+            </a>
+          ))
+        }
+      </nav>
+      <ThemeButton />
+    </header>
 
     <main>
-      <section class="stage" aria-label="How I lost Windows">
+      <section class="stage" aria-label="Introduction">
         <div class="pin">
           <div class="disk" data-theme="dark" aria-hidden="true">
-            <div class="windows"><b>Windows</b></div>
             <div class="new">
               {
-                parts.map((part) => (
-                  <div class:list={["part", part.tone]} style={`--size:${part.size}`}>
-                    <b>{part.name}</b>
+                rows.map((row) => (
+                  <div class="row">
+                    {row.map((part) => (
+                      <div class:list={["part", part.tone]} style={`--size:${part.size}`}>
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                          <path d={part.path} />
+                        </svg>
+                        <b>{part.name}</b>
+                      </div>
+                    ))}
                   </div>
                 ))
               }
             </div>
+            <div class="windows"><b>Windows</b></div>
           </div>
           <div class="says">
-            <div class="line intro">
-              <h1>Atalariq Barra Hadinugraha</h1>
-              <p>Software engineering student at UGM, Yogyakarta. Scroll to install Linux.</p>
+            <div class="line intro on">
+              <h1>{NAME}</h1>
+              <p>Software engineering student at UGM, Yogyakarta. {PITCH}</p>
               <p class="quick">
-                <a href="#work">Work</a>
-                <a href="#writing">Writing</a>
-                <a href="#contact">Contact</a>
+                <a class="button" href="#work">See my work</a>
+                <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
+                <a href={links.GitHub}>GitHub</a>
+                <ThemeButton label />
               </p>
             </div>
-            <p class="line">It was during Covid. I was following a tutorial from belajarlinux.org.</p>
+            <p class="line">It started during Covid, with a tutorial from belajarlinux.org.</p>
             <p class="line">I wanted Linux Mint next to Windows. A dual boot.</p>
             <p class="line">I knew nothing about partitions.</p>
             <p class="line">Windows was gone.</p>
@@ -153,27 +134,29 @@ const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning
       </section>
 
       <section id="work" class="block accent" data-theme="dark">
-        <h2 style="--em:3.05">Work</h2>
+        <h2 style="--em:3.1">Work</h2>
         <ul class="works">
-          <li>
-            <h3><a href="https://www.atalariq.dev/wana/">wana</a></h3>
-            <p>One palette for my terminal, editor, websites and this page.</p>
-            <div class="swatches" role="img" aria-label="The Wana palette in light and dark">
-              {["light", "dark"].map((theme) => (
-                <div data-theme={theme}>{swatches.map((name) => <i style={`background:var(--${name})`} />)}</div>
-              ))}
-            </div>
-          </li>
-          <li>
-            <h3><a href="https://github.com/atalariq/agents.fn">agents.fn</a></h3>
-            <p>The skills, settings and pinned tools that my coding agents share. {live.skills.length} skills so far.</p>
-            <p class="skills" aria-hidden="true">{live.skills.join("  ")}</p>
-          </li>
-          <li>
-            <h3><a href="https://journey.atalariq.dev">dev-journey</a></h3>
-            <p>My notes and journal. I write in a private vault, and only what I mark gets published.</p>
-            <p class="front" aria-hidden="true">---<br />publish: <b>true</b><br />---</p>
-          </li>
+          {
+            works.map((work) => (
+              <li>
+                <h3><a href={work.url}>{work.name}</a></h3>
+                <p>{work.text}{work.name === "agents.fn" && ` ${live.skills.length} skills so far.`}</p>
+                {work.name === "wana" && (
+                  <div class="swatches" role="img" aria-label="The Wana palette in light and dark">
+                    {["light", "dark"].map((theme) => (
+                      <div data-theme={theme}>{swatches.map((name) => <i style={`background:var(--${name})`} />)}</div>
+                    ))}
+                  </div>
+                )}
+                {work.name === "agents.fn" && (
+                  <p class="skills" aria-hidden="true">{live.skills.join("  ")}</p>
+                )}
+                {work.name === "dev-journey" && (
+                  <p class="front" aria-hidden="true">---<br />publish: <b>true</b><br />---</p>
+                )}
+              </li>
+            ))
+          }
         </ul>
         <div class="lately">
           <h3>Lately on GitHub</h3>
@@ -191,28 +174,103 @@ const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning
         </div>
       </section>
 
+      <section id="experience" class="block error" data-theme="dark">
+        <h2 style="--em:6.7">Experience</h2>
+        <ol class="jobs">
+          {
+            experience.map((job) => (
+              <li>
+                <p class="when">{job.when}</p>
+                <div>
+                  <h3>{job.what}</h3>
+                  <p class="role">{job.role}</p>
+                </div>
+                <div>
+                  <p>{job.text}</p>
+                  {Object.keys(job.links).length > 0 && (
+                    <p class="links">
+                      {Object.entries(job.links).map(([name, url]) => <a href={url}>{name}</a>)}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
       <section id="writing" class="block success" data-theme="dark">
         <h2 style="--em:4.1">Writing</h2>
-        <ul class="posts">
+        <div class="writing">
+          <div class="articles">
+            <h3 class="shelf">Articles</h3>
+            <ul>
+              {
+                live.articles.map((post) => (
+                  <li>
+                    <a href={post.url} hreflang="id" lang="id">
+                      <h4>{post.title}</h4>
+                      <p>{post.summary}</p>
+                    </a>
+                    <p class="meta"><time datetime={post.date}>{day(post.date)}</time> on Medium <abbr title="In Indonesian">ID</abbr></p>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="notes">
+            <h3 class="shelf">Notes</h3>
+            <ul>
+              {
+                shorts.map((post) => (
+                  <li>
+                    <a href={post.url} hreflang="id" lang="id">
+                      <h4>{post.title}</h4>
+                      <p>{post.summary}</p>
+                    </a>
+                    <p class="meta"><time datetime={post.data.date.toISOString()}>{day(post.data.date)}</time> <abbr title="In Indonesian">ID</abbr></p>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="links">
+              <a href={links.Medium}>Medium</a>
+              <a href={links.Threads}>Threads</a>
+              <a href="https://journey.atalariq.dev">Journey</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="gallery" class="block info" data-theme="dark">
+        <h2 style="--em:4.15">Gallery</h2>
+        <ul class="frames">
           {
-            writing.map((post) => (
-              <li>
-                <a href={post.url} hreflang="id">
-                  <h3 lang="id">{post.title}</h3>
-                  <p lang="id">{post.summary}</p>
-                </a>
-                <p class="meta">
-                  <time datetime={post.data.date.toISOString()}>{day(post.data.date)}</time> <abbr title="In Indonesian">ID</abbr>
-                </p>
+            gallery.map((frame) => (
+              <li class={frame.shape}>
+                {frame.photo ? (
+                  <Image src={frame.photo} alt={frame.title} widths={[480, 960, 1600]} sizes="(min-width: 48rem) 50vw, 100vw" />
+                ) : (
+                  <div class="empty" />
+                )}
+                <p>{frame.title}</p>
               </li>
             ))
           }
         </ul>
       </section>
 
-      <section id="film" class="block error reel" data-theme="dark" style={`--films:${live.films.length}`}>
-        <div class="pin">
-          <h2 style="--em:2.5">Film</h2>
+      <section id="hobby" class="block warning hobby" data-theme="dark">
+        <h2 style="--em:3.85">Hobby</h2>
+        <nav class="subvolumes" aria-label="Hobbies">
+          <a class="part error" href="#film">@film</a>
+          <a class="part info" href="#music">@music</a>
+          <a class="part success" href="#books">@books</a>
+          <a class="part free" href="#others">@others</a>
+        </nav>
+
+        <section id="film" class="sub error">
+          <h3>Film</h3>
           <ul class="films" tabindex="0" aria-label="Recently watched">
             {
               live.films.map((film) => (
@@ -220,61 +278,64 @@ const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning
                   <a href={film.url}>
                     <img src={film.poster} alt="" width="600" height="900" loading="lazy" />
                     <b>{film.title}</b>
-                    <span>
-                      {day(film.watched)}{film.liked && <em>, liked</em>}
-                    </span>
+                    <span>{day(film.watched)}{film.liked && <em>, liked</em>}</span>
                   </a>
                 </li>
               ))
             }
           </ul>
-        </div>
+          <p class="more"><a href={links.Letterboxd}>Everything I watch is on Letterboxd</a></p>
+        </section>
+
+        <section id="music" class="sub info">
+          <h3>Music</h3>
+          <p class="playing" aria-live="off">
+            <span>Last played</span>
+            <b>{live.music.recent[0].title}</b>
+            <i>{live.music.recent[0].artist}</i>
+          </p>
+          <ul class="albums" aria-label="Most played albums last month">
+            {
+              live.music.albums.map((album) => (
+                <li>
+                  <img src={album.cover} alt="" width="500" height="500" loading="lazy" />
+                  <b>{album.title}</b>
+                  <span>{album.artist}, {album.plays} plays</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="more">
+            <a href={links.ListenBrainz}>{number(live.music.total)} plays on ListenBrainz</a>. Most of them
+            {live.music.artists.slice(0, 3).map(({ name }) => name).join(", ").replace(/, ([^,]*)$/, " and $1")}.
+          </p>
+        </section>
+
+        <section id="books" class="sub success">
+          <h3>Books</h3>
+          <p class="lead">My shelf is on <a href={links.Hardcover}>Hardcover</a>.</p>
+        </section>
+
+        <section id="others" class="sub free">
+          <h3>Others</h3>
+          <p class="lead">Hiking, concerts and camping go here.</p>
+        </section>
       </section>
 
-      <div class="pair">
-        <section id="music" class="block info" data-theme="dark">
-          <h2 style="--em:3.75">Music</h2>
-          <p class="lead">Not mounted yet. Until then, it's all on <a href="https://www.last.fm/user/atalariq">Last.fm</a>.</p>
-        </section>
-        <section id="books" class="block warning" data-theme="dark">
-          <h2 style="--em:3.75">Books</h2>
-          <p class="lead">Not mounted yet. My shelf is moving in from Hardcover.</p>
-        </section>
-      </div>
+      <section id="terminal" class="block text" data-theme="dark">
+        <h2 style="--em:5.15">Terminal</h2>
+        <Terminal />
+        <p class="more"><a href="/terminal/">Open it full screen</a></p>
+      </section>
 
       <section id="contact" class="block free">
         <h2 style="--em:7.1">Unallocated</h2>
-        <div class="free-grid">
-          <div class="solid">
-            <p class="lead">There's still a lot I don't understand. I've left some room for it.</p>
-            <p>Hiking, concerts and camping will move in here too.</p>
-          </div>
-          <div class="solid">
-            <p class="lead">Got a problem that would fit here?</p>
-            <p class="links">
-              <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
-              <a href="https://github.com/atalariq">GitHub</a>
-              <a href="https://linkedin.com/in/atalariq">LinkedIn</a>
-            </p>
-          </div>
-          <div class="shell" data-theme="dark">
-            <div role="log" aria-label="Terminal output"></div>
-            <form autocomplete="off" hidden>
-              <label for="cmd"><span class="path">~</span> ❯</label>
-              <input
-                id="cmd"
-                name="cmd"
-                placeholder="type help, or neofetch"
-                aria-label="Terminal command"
-                autocapitalize="off"
-                autocorrect="off"
-                spellcheck="false"
-                enterkeyhint="go"
-              />
-            </form>
-            <p><a href="/terminal/">Open the terminal full screen</a></p>
-          </div>
-        </div>
+        <p class="lead">There's free space here for your problem. {OPEN_TO}</p>
+        <p class="links big">
+          <a class="button" href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
+          <a href={links.GitHub}>GitHub</a>
+          <a href={links.LinkedIn}>LinkedIn</a>
+        </p>
       </section>
     </main>
 

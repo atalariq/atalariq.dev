@@ -17,14 +17,14 @@ const page = await browser.newPage({
 await page.goto(process.argv[2]);
 await page.evaluate(() => {
   const stage = document.querySelector(".stage");
-  scrollTo({ top: 0.82 * (stage.offsetHeight - innerHeight), behavior: "instant" });
+  scrollTo({ top: 0.86 * (stage.offsetHeight - innerHeight), behavior: "instant" });
 });
 await page.addStyleTag({
   content: `
     .stage .pin { grid-template-rows: 1fr 8.5rem !important }
     .line { display: none }
     .line.intro { display: block; opacity: 1 !important; visibility: visible !important; transform: none !important; transition: none !important }
-    .quick { display: none }`,
+    .quick, .intro .quick { display: none !important }`,
 });
 await page.evaluate(() => {
   document.querySelector(".intro p").textContent = "Software engineering student at UGM, Yogyakarta.";

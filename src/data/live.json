@@ -39,46 +39,6 @@
       "liked": true,
       "url": "https://letterboxd.com/atalariq/film/kuldesak/",
       "poster": "/posters/kuldesak.jpg"
-    },
-    {
-      "title": "Godzilla Minus Zero",
-      "year": "2026",
-      "watched": "2026-11-14",
-      "liked": true,
-      "url": "https://letterboxd.com/atalariq/film/godzilla-minus-zero/",
-      "poster": "/posters/godzilla-minus-zero.jpg"
-    },
-    {
-      "title": "Linda Linda Linda",
-      "year": "2005",
-      "watched": "2026-11-10",
-      "liked": true,
-      "url": "https://letterboxd.com/atalariq/film/linda-linda-linda/",
-      "poster": "/posters/linda-linda-linda.jpg"
-    },
-    {
-      "title": "The Sea Speaks His Name",
-      "year": "2026",
-      "watched": "2026-10-29",
-      "liked": false,
-      "url": "https://letterboxd.com/atalariq/film/the-sea-speaks-his-name-2026/",
-      "poster": "/posters/the-sea-speaks-his-name-2026.jpg"
-    },
-    {
-      "title": "Uncut Gems",
-      "year": "2019",
-      "watched": "2026-09-25",
-      "liked": false,
-      "url": "https://letterboxd.com/atalariq/film/uncut-gems/",
-      "poster": "/posters/uncut-gems.jpg"
-    },
-    {
-      "title": "Reservoir Dogs",
-      "year": "1992",
-      "watched": "2026-09-11",
-      "liked": true,
-      "url": "https://letterboxd.com/atalariq/film/reservoir-dogs/",
-      "poster": "/posters/reservoir-dogs.jpg"
     }
   ],
   "commits": [
@@ -132,7 +92,7 @@
       "date": "2026-12-30T03:52:59Z"
     }
   ],
-  "updated": "2026-12-31T01:56:03.220Z",
+  "updated": "2026-12-31T02:37:29.550Z",
   "skills": [
     "adopt-skill",
     "architect",
@@ -173,5 +133,126 @@
     "verify",
     "writing-plans",
     "writing-skills"
+  ],
+  "music": {
+    "total": 18412,
+    "albums": [
+      {
+        "title": "Melankolia Radikal",
+        "artist": "Dongker",
+        "plays": 137,
+        "cover": "/covers/1d169eee-32ea-401e-a73d-7a679b4faa42.jpg"
+      },
+      {
+        "title": "Timeless",
+        "artist": "Rumahsakit",
+        "plays": 76,
+        "cover": "/covers/de0f347a-40bc-47d6-9931-e41e5d230ec1.jpg"
+      },
+      {
+        "title": "Nol Derajat",
+        "artist": "Rumahsakit",
+        "plays": 59,
+        "cover": "/covers/32e04c6c-2542-4303-a33c-4f328a859c86.jpg"
+      },
+      {
+        "title": "Ego Death at a Bachelorette Party",
+        "artist": "Hayley Williams",
+        "plays": 52,
+        "cover": "/covers/15c3b397-9652-4537-a14b-7eb8489092ff.jpg"
+      }
+    ],
+    "artists": [
+      {
+        "name": "Rumahsakit",
+        "plays": 1043
+      },
+      {
+        "name": "Pink Floyd",
+        "plays": 892
+      },
+      {
+        "name": "Radiohead",
+        "plays": 611
+      },
+      {
+        "name": "My Bloody Valentine",
+        "plays": 538
+      },
+      {
+        "name": "Cocteau Twins",
+        "plays": 536
+      },
+      {
+        "name": "Nirvana",
+        "plays": 501
+      },
+      {
+        "name": "The Beatles",
+        "plays": 432
+      },
+      {
+        "name": "Hayley Williams",
+        "plays": 400
+      }
+    ],
+    "recent": [
+      {
+        "title": "Untuk Semua",
+        "artist": "Rumahsakit",
+        "at": "2026-12-30T02:38:28.000Z"
+      },
+      {
+        "title": "Star",
+        "artist": "Rumahsakit",
+        "at": "2026-12-30T02:35:13.000Z"
+      },
+      {
+        "title": "Petir, Kilat & Halilintar",
+        "artist": "Rumahsakit",
+        "at": "2026-12-30T02:32:05.000Z"
+      },
+      {
+        "title": "Anomali",
+        "artist": "Rumahsakit",
+        "at": "2026-12-30T02:26:56.000Z"
+      },
+      {
+        "title": "Nol Derajat",
+        "artist": "Rumahsakit",
+        "at": "2026-12-30T02:20:54.000Z"
+      },
+      {
+        "title": "ruang",
+        "artist": "Rumahsakit",
+        "at": "2026-12-30T02:16:11.000Z"
+      }
+    ]
+  },
+  "articles": [
+    {
+      "title": "Menulis Itu Susah",
+      "summary": "Mengubah mindset soal menulis",
+      "url": "https://atalariq.medium.com/menulis-itu-susah-5d28b8dc5590",
+      "date": "2025-06-01T22:57:15.000Z"
+    },
+    {
+      "title": "Bahaya Media Sosial yang Mungkin Belum Kamu Sadari: Information Overload",
+      "summary": "Ketika kemudahan akses informasi di media sosial justru menjadi bumerang bagi penggunanya.",
+      "url": "https://atalariq.medium.com/bahaya-media-sosial-yang-mungkin-belum-kamu-sadari-information-overload-82d48390dd75",
+      "date": "2025-05-23T12:44:31.000Z"
+    },
+    {
+      "title": "Kenapa Kamu Harus Membaca Buku?",
+      "summary": "Bagaimana coretan huruf bisa mengubah peradaban manusia",
+      "url": "https://atalariq.medium.com/kenapa-kamu-harus-membaca-buku-b821b0d2e949",
+      "date": "2025-04-13T17:00:52.000Z"
+    },
+    {
+      "title": "Kenapa Menulis?",
+      "summary": "Suatu cara untuk seseorang bisa terus hidup dan abadi",
+      "url": "https://atalariq.medium.com/kenapa-menulis-99a68606651c",
+      "date": "2025-04-12T10:22:07.000Z"
+    }
   ]
 }
