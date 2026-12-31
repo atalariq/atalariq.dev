@@ -23,6 +23,7 @@ export const collections = {
         numbers: z.array(z.tuple([z.number(), z.string()])).default([]),
         links: z.record(z.string(), z.url()),
         gallery: z.array(z.object({ src: image(), alt: z.string(), caption: z.string() })).default([]),
+        published: z.boolean().default(true),
       }),
   }),
   // The highest order comes first. `when` stays out until the date is certain.
@@ -38,6 +39,7 @@ export const collections = {
         links: z.record(z.string(), z.url()).default({}),
         photo: image().optional(),
         alt: z.string().default(""),
+        published: z.boolean().default(true),
       }),
   }),
   // The gallery. An empty frame waits for its photo.
@@ -51,6 +53,7 @@ export const collections = {
         photo: image().optional(),
         alt: z.string().default(""),
         url: z.string().optional(),
+        published: z.boolean().default(true),
       }),
   }),
   writing: defineCollection({
@@ -66,6 +69,7 @@ export const collections = {
       tags: z.array(z.string()).default([]),
       // Other places that carry the same text.
       also: z.record(z.string(), z.url()).default({}),
+      published: z.boolean().default(true),
     }),
   }),
 };

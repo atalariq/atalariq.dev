@@ -26,6 +26,14 @@ func TestMigrationsAndRecordHooks(t *testing.T) {
 		t.Fatalf("RunAppMigrations: %v", err)
 	}
 
+	// Verify default users collection is locked to superusers-only.
+	if usersCol, err := app.FindCollectionByNameOrId("users"); err == nil && usersCol != nil {
+		if usersCol.ListRule != nil || usersCol.CreateRule != nil || usersCol.ViewRule != nil {
+			t.Fatalf("expected users collection rules to be nil (superusers-only), got list=%v create=%v view=%v",
+				usersCol.ListRule, usersCol.CreateRule, usersCol.ViewRule)
+		}
+	}
+
 	// Verify journal hook renders sanitized HTML + headings on save.
 	journalCol, err := app.FindCollectionByNameOrId("journal")
 	if err != nil {

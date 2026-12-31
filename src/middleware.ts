@@ -29,7 +29,7 @@ async function buildCsp(html: string, assetsOrigin: string): Promise<string> {
       hashes.add(`'sha256-${await sha256Base64(code)}'`);
     }
   }
-  const scriptSources = ["'self'", ...[...hashes].sort()].join(" ");
+  const scriptSources = ["'self'", ...[...hashes].sort(), "https://static.cloudflareinsights.com"].join(" ");
   const imgSources = ["'self'", "data:", assetsOrigin].filter(Boolean).join(" ");
   return [
     "default-src 'self'",
@@ -37,7 +37,7 @@ async function buildCsp(html: string, assetsOrigin: string): Promise<string> {
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSources}`,
     "font-src 'self' data:",
-    "connect-src 'self' https://api.listenbrainz.org",
+    "connect-src 'self' https://api.listenbrainz.org https://cloudflareinsights.com",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

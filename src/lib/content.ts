@@ -13,6 +13,7 @@ export async function works(cmsUrl?: string): Promise<WorkItem[]> {
   if (cms) return cms.data;
 
   return (await getCollection("works"))
+    .filter((entry) => entry.data.published !== false)
     .sort((a, b) => a.data.order - b.data.order)
     .map((entry) => {
       const body = entry.body?.trim() ?? "";
@@ -40,6 +41,7 @@ export async function journey(cmsUrl?: string): Promise<JourneyItem[]> {
   if (cms) return cms.data;
 
   return (await getCollection("experiences"))
+    .filter((entry) => entry.data.published !== false)
     .sort((a, b) => b.data.order - a.data.order)
     .map((entry) => ({
       id: entry.id,
@@ -63,6 +65,7 @@ export async function frames(cmsUrl?: string): Promise<AlbumItem[]> {
   if (cms.source === "cms" && cms.data.length > 0) return cms.data;
 
   return (await getCollection("creations"))
+    .filter((entry) => entry.data.published !== false)
     .sort((a, b) => a.data.order - b.data.order)
     .map((entry) => ({
       id: entry.id,

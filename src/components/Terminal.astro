@@ -124,7 +124,7 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
         const { mount } = await import("../terminal/view");
         const terminal = await mount(screen, {
           first: full ? (ALIASES[location.hash] ?? "neofetch") : "",
-          focus: full || drawer,
+          focus: full,
           leave: drawer ? () => box.dispatchEvent(new Event("leave")) : undefined,
         });
         keys.hidden = false;

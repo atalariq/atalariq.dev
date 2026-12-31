@@ -14,12 +14,12 @@ for (const page of pages)
 
 const policy = [
   "default-src 'self'",
-  `script-src 'self' ${[...hashes].sort().join(" ")}`.trim(),
+  `script-src 'self' ${[...hashes].sort().join(" ")} https://static.cloudflareinsights.com`.replace(/\s+/g, " ").trim(),
   // xterm.js and the partitions set styles from scripts and attributes.
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://assets.atalariq.dev",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.listenbrainz.org",
+  "connect-src 'self' https://api.listenbrainz.org https://cloudflareinsights.com",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

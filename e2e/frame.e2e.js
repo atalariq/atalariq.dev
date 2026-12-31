@@ -150,6 +150,32 @@ test.describe("on a wide screen", () => {
     expect(new URL(page.url()).hash).toBe("");
   });
 
+  test("keys keep their order while the terminal loads, also after a slash", async ({ page }) => {
+    await page.route("**/terminal/files.json", async (route) => {
+      await new Promise((done) => setTimeout(done, 900));
+      await route.continue();
+    });
+    await page.goto("/journal/");
+    await page.keyboard.press("/");
+    await page.keyboard.type("abcdefghijklmnopqrstuvwxyz0123456789", { delay: 50 });
+    await expect(page.locator(".drawer .xterm-rows")).toContainText('grep -ri "abcdefghijklmnopqrstuvwxyz0123456789" ~', { timeout: 20_000 });
+  });
+
+  test("a search looks everywhere, wherever the shell is", async ({ page }) => {
+    await page.goto("/journal/");
+    await page.keyboard.press(":");
+    const drawer = page.locator(".drawer");
+    await drawer.locator("[data-ready]").waitFor({ timeout: 20_000 });
+    await page.keyboard.type("cd works");
+    await page.keyboard.press("Enter");
+    await expect(drawer.locator(".xterm-rows")).toContainText("~/works ❯");
+    await drawer.getByRole("button", { name: "Close" }).click();
+    await page.keyboard.press("/");
+    await page.keyboard.type("Menulislah untuk");
+    await page.keyboard.press("Enter");
+    await expect(drawer.locator(".xterm-rows")).toContainText("journal/menulis-itu-susah.md");
+  });
+
   test("closing and reopening while the drawer loads drops stale search and early keys", async ({ page }) => {
     await page.route("**/terminal/files.json", async (route) => {
       await new Promise((done) => setTimeout(done, 1000));

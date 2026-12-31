@@ -12,6 +12,7 @@ export async function journal(cmsUrl?: string): Promise<JournalEntry[]> {
 
   const all = await getCollection("writing");
   return all
+    .filter((entry) => entry.data.published !== false)
     .map((entry) => ({
       slug: entry.id,
       title: entry.data.title,
