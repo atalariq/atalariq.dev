@@ -57,6 +57,17 @@ describe("vim", () => {
     expect(vim.message).toContain("Pattern not found");
   });
 
+  test("n and N stop at every match, also on one line", () => {
+    const vim = new Vim("a", "a fox, a fox\nnone\nfox\n");
+    const at = () => [vim.row, vim.col];
+    type(vim, "/fox");
+    press(vim, "\r");
+    expect(at()).toEqual([0, 2]);
+    const went = (key: string) => (press(vim, key), at());
+    expect([went("n"), went("n"), went("n")]).toEqual([[0, 9], [2, 0], [0, 2]]);
+    expect([went("N"), went("N"), went("N")]).toEqual([[2, 0], [0, 9], [0, 2]]);
+  });
+
   test("less is Vim that only reads", () => {
     const vim = new Vim("a", "one\n", true);
     type(vim, "xoiA");

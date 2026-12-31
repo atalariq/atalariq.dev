@@ -350,6 +350,59 @@ test("a tab chosen while the page still glides stays on screen", async ({ page, 
   await expect(page).toHaveURL(/#music$/);
 });
 
+/** Waits until the page has stopped scrolling. */
+const settled = (page) =>
+  page.evaluate(async () => {
+    for (let still = 0, last = -1; still < 20; last = scrollY) {
+      await new Promise(requestAnimationFrame);
+      still = scrollY === last ? still + 1 : 0;
+    }
+  });
+
+test("a tab chosen just before the page glides past it stays on screen", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/#hobby");
+  await settled(page);
+  await page.mouse.move(600, 500);
+  const wheel = page.mouse.wheel(0, 1000); // more moves past the tabs in one frame
+  // As soon as the page moves, while the tabs are still where they were.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        addEventListener("scroll", () => (document.querySelector("#tab-film").click(), done()), { once: true }),
+      ),
+  );
+  await wheel;
+  await page.waitForTimeout(1200);
+  await expect(page.locator("#film h3")).toBeInViewport();
+});
+
+test("a link to one tab shows its heading below the tabs", async ({ page }) => {
+  await page.goto("/#music");
+  await settled(page);
+  const gap = await page.evaluate(
+    () =>
+      document.querySelector("#music h3").getBoundingClientRect().top -
+      document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
+  );
+  expect(gap).toBeGreaterThan(0);
+});
+
+test("a link opened in a new tab leaves this page where it is", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/#hobby");
+  await settled(page);
+  const before = await page.evaluate(() => scrollY);
+  await page.evaluate(() => {
+    addEventListener("click", (event) => event.preventDefault(), true); // no real new tab in the test
+    for (const link of [document.querySelector("#tab-books"), document.querySelector('header a[href$="#work"], nav a[href$="#work"]')]) {
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, ctrlKey: true }));
+    }
+  });
+  await page.waitForTimeout(900);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+});
+
 test("the social links are at the bottom", async ({ page }) => {
   await page.goto("/#contact");
   await expect(page.locator(".social a")).toHaveText(["GitHub", "LinkedIn", "Instagram", "YouTube", "Threads", "GitLab", "Codeberg"]);

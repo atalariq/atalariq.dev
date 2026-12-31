@@ -127,9 +127,14 @@ export class Vim {
   }
 
   #find(step: 1 | -1) {
-    for (let i = 1; i <= this.lines.length; i++) {
+    const word = this.#search.toLowerCase();
+    // The rest of this line first, and the whole of it again at the very end.
+    for (let i = 0; i <= this.lines.length; i++) {
       const row = (this.row + step * i + this.lines.length * 2) % this.lines.length;
-      const col = this.lines[row].toLowerCase().indexOf(this.#search.toLowerCase());
+      const line = this.lines[row].toLowerCase();
+      let col = -1;
+      if (step === 1) col = line.indexOf(word, i ? 0 : this.col + 1);
+      else if (i || this.col) col = line.lastIndexOf(word, i ? Infinity : this.col - 1);
       if (col >= 0) {
         this.row = row;
         this.col = col;

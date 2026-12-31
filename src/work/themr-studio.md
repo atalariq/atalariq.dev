@@ -2,7 +2,7 @@
 name: themr studio
 order: 1
 tone: accent
-summary: A workbench for colour themes. Edit a palette, see where it fails, fix it with one click, and take it to any app.
+summary: A workbench for colour themes. Edit a palette, see where it fails, fix it with one click, and export it.
 stack: [Rust, Leptos, WebAssembly, clap, MCP]
 since: December 2026, now at v0.8
 numbers:
@@ -31,11 +31,11 @@ gallery:
 ## The problem
 
 Colour tools are either pickers or platforms. A picker knows one colour at a
-time. A theme generator gives you a palette but no reason to trust it. The tools
-that write themes for terminals and editors start from hex codes and check
-nothing.
+time. A theme generator gives you a palette but no reason to trust it. The usual
+templates for terminals and editors start from hex codes and check nothing.
 
-Nothing covered the whole loop: edit, verify, export, hand off.
+None of the tools compared for this project covered the whole loop: edit,
+verify, export, hand off.
 
 ## Decisions
 
@@ -46,39 +46,41 @@ easy to test. It lives in its own crate that knows no framework, no network and
 no files. The web app, the command line tool and the server for AI agents all
 read that one crate, so they can't disagree about a colour.
 
-It has a price. The first version of the interface, in Svelte, was 33 KB. The
-first Rust version was 212 KB, and it has grown since.
+It has a price. The first version of the interface, in Svelte, was a 33 KB
+download. The first Rust version was 218 KB, and it has grown since.
 
 ### OKLCH is the source, hex is output
 
 Lightness in OKLCH matches what people see, so a colour can be made readable by
-moving one number. You can type a hex code, but it's turned into OKLCH first, and
-every hex code that comes out is computed.
+moving one number. You can type a hex code for a colour in the palette, but it's
+turned into OKLCH first, and its hex code is computed from there.
 
 ### A warning must come with a fix
 
 "Contrast too low" leaves you guessing. Each failed check shows the number and
-the nearest colour that passes, and one click applies it. When no lightness can
-fix a pair, it says that too.
+a lightness that passes, and one click applies it. When no lightness can fix a
+pair, it says that too.
 
-### Six exports instead of twenty
+### Six exports instead of fourteen
 
 Earlier versions wrote config files for kitty, Alacritty, Ghostty, WezTerm,
 Neovim, CSS and shadcn. Each was one more format to keep correct. They were all
 removed. What's left are the formats other tools already read, plus a brief for
 a person or an AI agent to finish the job.
 
-### No accounts, no server
+### No account, nothing uploaded
 
 Palettes stay in the browser. A share link carries the whole palette in the part
-of the address that is never sent to a server.
+of the address that is never sent to a server. Working on one palette together
+with an AI agent does need a server, so that one is optional and runs on your
+own computer.
 
 ## What went differently
 
-There was a hard limit on the download size: 230 KB, checked on every push.
-Then every useful feature failed it. A limit that always fails becomes a reason
-not to ship, so it was removed. The size is still printed on every build, where
-growth can be seen and argued about.
+There was a hard limit on the download size: 230 KB, checked automatically. Then
+the preview scenes and one more feature outgrew it. A limit that fails on every
+feature becomes a reason not to ship, so it was removed. The automatic checks
+still print the size, where growth can be seen and argued about.
 
 ## Still open
 

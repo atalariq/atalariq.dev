@@ -79,6 +79,9 @@ else {
   const virtualScroll = ({ deltaX, deltaY }) => Math.abs(deltaY) >= Math.abs(deltaX);
   lenis = new Lenis({ autoRaf: true, anchors: true, virtualScroll });
 }
+/** A click that opens a new tab or window. This page stays where it is. */
+const elsewhere = (event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+document.addEventListener("click", (event) => elsewhere(event) && event.stopPropagation()); // Lenis listens on window
 /** Goes somewhere at once, and ends any scroll that is still under way. */
 function jump(top) {
   if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
@@ -170,6 +173,7 @@ function pick(at, { focus = false } = {}) {
 }
 function choose(at, options) {
   history.replaceState(null, "", tabs[at].hash);
+  if (lenis?.isScrolling) jump(scrollY); // or the page glides past the new tab
   pick(at, options);
 }
 list.setAttribute("role", "tablist");
@@ -180,7 +184,7 @@ tabs.forEach((tab, i) => {
   panels[i].setAttribute("role", "tabpanel");
   panels[i].setAttribute("aria-labelledby", tab.id);
   tab.addEventListener("click", (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // a new tab or window
+    if (elsewhere(event)) return;
     event.preventDefault();
     event.stopPropagation(); // Lenis would scroll to the panel
     choose(i);

@@ -2,7 +2,7 @@
 name: journey
 order: 4
 tone: success
-summary: My notes and journal. I write in a private vault, and only what I mark gets published.
+summary: My notes and journal. I write in a private vault, and only the notes I mark get a page.
 stack: [Astro, TypeScript, Bun, Cloudflare Pages]
 since: June 2026
 links:
@@ -37,8 +37,8 @@ the same computer. The code can be public because no text is in it.
 
 ### Private unless marked
 
-A note is published only when it says `publish: true`. Forgetting a line keeps
-a note private, and nothing has to be remembered to stay safe.
+A note gets a page only when it says `publish: true`. Forgetting that line keeps
+the note off the site, so the easy mistake is the harmless one.
 
 ### Publish by hand
 

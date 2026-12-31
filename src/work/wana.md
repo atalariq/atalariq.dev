@@ -6,7 +6,7 @@ summary: One palette for my terminal, editor, websites and this page.
 stack: [OKLCH, Python, CSS, Lua, Nix]
 since: June 2026
 numbers:
-  - [13, colours in each theme]
+  - [13, colour roles in each theme]
   - [66, apps and formats]
   - [2, "themes, light and dark"]
 links:
@@ -32,11 +32,12 @@ Copying colours by hand works until the first time you change one.
 
 ## Decisions
 
-### One file is the palette, everything else is generated
+### Two files are the palette, everything else is generated
 
-Two JSON files hold the colours. A small Python program writes every theme from
-them. There was an existing tool for this, but a script in the same repository
-has nothing to install and can check its own work.
+Two JSON files hold the colours, one for each theme. themr studio checks them and
+writes the standard formats, and Python scripts write the rest. There was an
+existing tool for this, but scripts in the same repository can check their own
+work.
 
 ### Readable on every surface, not only on the page
 
@@ -61,5 +62,5 @@ filled in the format's 24 slots in their own way. One of them is gone.
 
 ## Still open
 
-Not every port has been opened in its app. The README lists which ones were
-looked at, and which were only checked as files.
+Not every port has been opened in its app. For the newest ones, the README lists
+which were loaded in the app and which were only checked as files.

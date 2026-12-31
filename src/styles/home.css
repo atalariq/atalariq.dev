@@ -483,6 +483,7 @@ time,
 .sub {
   display: grid;
   align-content: start;
+  scroll-margin-top: 3.75rem; /* the tabs stick above it */
   gap: 1.5rem;
   margin-inline: calc(-1 * var(--gutter));
   padding: 2.5rem var(--gutter) 3rem;
