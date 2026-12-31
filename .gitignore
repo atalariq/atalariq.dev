@@ -21,7 +21,7 @@ Gemfile.lock
 docs/superpowers/
 
 # JS dev tooling (test runner only — not shipped)
-node_modules/
+node_modules
 bun.lockb
 
 # Playwright E2E artifacts
