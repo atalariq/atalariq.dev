@@ -242,3 +242,19 @@ test("the music section survives without ListenBrainz", async ({ page }) => {
   await page.goto("/#music");
   await expect(page.locator(".playing")).toContainText("Last played");
 });
+
+for (const [width, height] of [
+  [320, 480],
+  [360, 640],
+  [844, 390],
+  [1024, 600],
+]) {
+  test(`the introduction fits a ${width}x${height} screen`, async ({ page, isMobile }) => {
+    test.skip(isMobile);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const { y, height: tall } = await page.locator(".quick").boundingBox();
+    expect(y + tall).toBeLessThanOrEqual(height);
+  });
+}

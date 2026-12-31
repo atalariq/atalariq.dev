@@ -18,6 +18,13 @@ beforeEach(async () => {
   await shell.start();
 });
 
+test("a commit message cannot control the terminal", async () => {
+  const evil = new Shell({ ".commits": "abc1234\t2026-12-30\twana\t\x1b[2Jgone\x07\n" }, { open() {}, theme: () => null });
+  const { out } = await evil.run("git log", 80);
+  expect(out).not.toContain("\x1b[2J");
+  expect(out).not.toContain("\x07");
+});
+
 describe("the shell", () => {
   test("keeps the folder and the variables between commands", async () => {
     await run("cd work; X=5");
@@ -76,6 +83,9 @@ describe("the shell", () => {
     expect(await shell.complete("work/w", false)).toEqual(["work/wana.md "]);
     expect(await shell.complete("~/ab", false)).toEqual(["~/about.md "]);
     expect(await shell.complete("missing/x", false)).toEqual([]);
+    expect(await shell.complete("about.md/", false)).toEqual([]);
+    await run("touch 'demo; echo second'");
+    expect(await shell.complete("dem", false)).toEqual(["demo\\;\\ echo\\ second "]);
   });
 
   test("reads and writes files for Vim", async () => {

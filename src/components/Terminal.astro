@@ -7,7 +7,7 @@ const { full = false } = Astro.props;
 const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby/artists.tsv | head -3", "neofetch"];
 ---
 
-<div class:list={["term", { full }]} data-theme="dark">
+<div class:list={["term", { full }]} data-theme={full ? undefined : "dark"}>
   <div class="screen"><p>Starting bash…</p></div>
   <div class="keys" hidden>
     {full && <a href="/">Home</a>}

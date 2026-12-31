@@ -1,5 +1,7 @@
 // A small Vim. It draws the whole screen on every key, and knows nothing about
 // the terminal except its size.
+import { before } from "./line";
+
 type Mode = "normal" | "insert" | "command";
 export type Outcome = { type: "stay" } | { type: "quit" } | { type: "save"; text: string; quit: boolean };
 
@@ -32,6 +34,9 @@ export class Vim {
 
   get text() {
     return this.lines.join("\n") + "\n";
+  }
+  get changed() {
+    return !this.readonly && this.text !== this.#saved;
   }
   get #line() {
     return this.lines[this.row];
@@ -68,7 +73,11 @@ export class Vim {
       this.row++;
       this.col = 0;
     } else if (key === "\x7f") {
-      if (this.col) this.#write(line.slice(0, --this.col) + line.slice(this.col + 1));
+      if (this.col) {
+        const size = before(line, this.col);
+        this.col -= size;
+        this.#write(line.slice(0, this.col) + line.slice(this.col + size));
+      }
       else if (this.row) {
         this.lines.splice(this.row--, 1);
         this.col = this.#line.length;
@@ -143,7 +152,8 @@ export class Vim {
       this.#pending = keys;
       return STAY;
     }
-    if (keys === "ZZ") return { type: "save", text: this.text, quit: true };
+    if (keys === "ZZ" && this.changed) return { type: "save", text: this.text, quit: true };
+    if (keys === "ZZ") return { type: "quit" };
     if (keys === "ZQ") return { type: "quit" };
     if (keys === "gg") this.row = 0;
     else if (keys === "n" || keys === "N") this.#search && this.#find(keys === "n" ? 1 : -1);
@@ -216,7 +226,7 @@ export class Vim {
       this.row = Number(name) - 1;
       this.#clamp();
     } else if (/^(q|quit|qa)$/.test(name)) {
-      if (this.text === this.#saved) return { type: "quit" };
+      if (!this.changed) return { type: "quit" };
       this.message = "E37: No write since last change (add ! to override)";
     } else if (/^(q|quit|qa)!$/.test(name)) return { type: "quit" };
     else if (/^(w|write|wq|x|wq!|w!|wqa)$/.test(name)) {
@@ -246,7 +256,7 @@ export class Vim {
         "\x1b[K\r\n",
       );
     }
-    const changed = this.text === this.#saved ? "" : " [+]";
+    const changed = this.changed ? " [+]" : "";
     const mode = this.readonly ? " VIEW " : ` ${this.mode.toUpperCase()} `;
     const place = `${this.row + 1}:${this.col + 1} `;
     const title = ` ${this.name}${changed}`.slice(0, Math.max(0, cols - mode.length - place.length));

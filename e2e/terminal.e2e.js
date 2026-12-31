@@ -47,8 +47,10 @@ test("the keyboard can always leave the terminal", async ({ page, isMobile }) =>
   expect(await inside()).toBe(true);
   await page.keyboard.press("Tab");
   expect(await inside()).toBe(false);
-  await page.keyboard.press("Shift+Tab");
+  await open(page, "/#terminal");
+  await page.locator(".xterm-screen").click();
   await page.keyboard.type("ls wo");
+  expect(await inside()).toBe(true);
   await page.keyboard.press("Shift+Tab");
   expect(await inside()).toBe(false);
 });
@@ -76,4 +78,43 @@ test("text stays inside the window, and nothing logs an error", async ({ page })
   const [screen, box] = await Promise.all([page.locator(".xterm-screen").boundingBox(), page.locator(".term .screen").boundingBox()]);
   expect(screen.x + screen.width).toBeLessThanOrEqual(box.x + box.width);
   expect(errors).toEqual([]);
+});
+
+test("a paste that opens Vim types the rest into Vim", async ({ page }) => {
+  const rows = await open(page);
+  await page.locator(".xterm-helper-textarea").evaluate((area) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", "vim new.md\ribroken > other.md");
+    area.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true }));
+  });
+  await expect(rows).toContainText("INSERT");
+  await expect(rows).toContainText("broken > other.md");
+});
+
+test("a button doesn't throw away what was typed in Vim", async ({ page }) => {
+  const rows = await open(page);
+  await type(page, "vim about.md");
+  await page.keyboard.type("ihello");
+  await page.getByRole("button", { name: "help" }).click();
+  await expect(rows).toContainText("Unsaved changes");
+  await expect(rows).toContainText("hello");
+});
+
+test("a strange Tab doesn't freeze the terminal", async ({ page }) => {
+  const rows = await open(page);
+  await page.keyboard.type("cat about.md/");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Control+c");
+  await type(page, "echo still here | tr a-z A-Z");
+  await expect(rows).toContainText("STILL HERE");
+});
+
+test("the full screen terminal follows the theme", async ({ page }) => {
+  await open(page);
+  const colour = () => page.locator(".term").evaluate((term) => getComputedStyle(term).backgroundColor);
+  await type(page, "theme light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const light = await colour();
+  await type(page, "theme dark");
+  await expect.poll(colour).not.toBe(light);
 });

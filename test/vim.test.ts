@@ -61,6 +61,7 @@ describe("vim", () => {
     const vim = new Vim("a", "one\n", true);
     type(vim, "xoiA");
     expect(vim.lines).toEqual(["one"]);
+    expect(type(vim, "ZZ").type).toBe("quit");
     expect(type(vim, "q").type).toBe("quit");
   });
 

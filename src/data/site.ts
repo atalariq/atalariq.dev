@@ -10,8 +10,8 @@ export const parts = [
   { id: "writing", name: "Writing", letter: "L", size: 14, tone: "success", path: "M0 0V100H100" },
   { id: "gallery", name: "Gallery", letter: "A", size: 12, tone: "info", path: "M0 100V30L50 6L100 30V100M0 64H100" },
   { id: "hobby", name: "Hobby", letter: "R", size: 13, tone: "warning", path: "M0 100V0H100V52H0M46 52L100 100" },
-  { id: "terminal", name: "Terminal", letter: "I", size: 9, tone: "text", path: "M0 0H100M50 0V100M0 100H100" },
-  { id: "contact", name: "Free", letter: "Q", size: 12, tone: "free", path: "M0 0H100V100H0ZM58 62L100 100" },
+  { id: "terminal", name: "Terminal", letter: "I", size: 11, tone: "text", path: "M0 0H100M50 0V100M0 100H100" },
+  { id: "contact", name: "Free", letter: "Q", size: 12, tone: "free", path: "M0 0H100V100H0ZM62 72L100 100" },
 ];
 
 export const NAME = "Atalariq Barra Hadinugraha";

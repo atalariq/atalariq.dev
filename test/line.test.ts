@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { common, Line, wordAt } from "../src/terminal/line";
+import { cells, common, Line, quote, unquote, wordAt } from "../src/terminal/line";
 
 const type = (line: Line, ...keys: string[]) => keys.flatMap((key) => [...line.feed(key)]);
 const UP = "\x1b[A";
@@ -69,7 +69,25 @@ describe("the input line", () => {
   });
 });
 
+test("an emoji is one character", () => {
+  const line = new Line();
+  type(line, "a😀b", LEFT, "\x7f");
+  expect(line.text).toBe("ab");
+  type(line, "😀", LEFT, "\x1b[3~");
+  expect(line.text).toBe("ab");
+});
+
+test("counts screen cells", () => expect(cells("a漢b")).toBe(4));
+
 describe("completion", () => {
+  test("a name with spaces is one word", () => {
+    const line = new Line();
+    line.set("cat my\\ no");
+    expect(wordAt(line).word).toBe("my\\ no");
+    expect(quote("a b;c")).toBe("a\\ b\\;c");
+    expect(unquote("a\\ b\\;c")).toBe("a b;c");
+  });
+
   test("knows where a command goes", () => {
     const line = new Line();
     line.set("cat ab");

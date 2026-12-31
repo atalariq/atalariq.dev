@@ -9,6 +9,19 @@ export type Key =
 
 const WORD = /\s*\S+\s*$/;
 
+/** Splits what the terminal sends into key presses and runs of plain text. */
+export const keysOf = (data: string) =>
+  // eslint-disable-next-line no-control-regex
+  data.match(/\x1b(?:\[[0-9;]*[ -/]*[@-~]|O[A-Z]|[\s\S])|\r\n?|\n|[\x00-\x1f\x7f]|[^\x00-\x1f\x7f]+|\x1b/g) ?? [];
+
+/** Length of the character before and after a place: an emoji takes two units. */
+export const before = (text: string, at: number) => [...text.slice(0, at)].at(-1)?.length ?? 0;
+export const after = (text: string, at: number) => [...text.slice(at)][0]?.length ?? 0;
+
+/** Cells that a text takes on the screen. xterm.js draws CJK twice as wide. */
+export const cells = (text: string) =>
+  [...text].reduce((sum, char) => sum + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60]/.test(char) ? 2 : 1), 0);
+
 export class Line {
   text = "";
   at = 0;
@@ -73,14 +86,13 @@ export class Line {
 
   /** Takes what the terminal sends for a key press or a paste, one key at a time. */
   *feed(data: string): Generator<Key> {
-    // eslint-disable-next-line no-control-regex
-    for (const [part] of data.matchAll(/\x1b(?:\[[0-9;]*[ -/]*[@-~]|O[A-Z]|[\s\S])|\r\n?|\n|[\x00-\x1f\x7f]|[^\x00-\x1f\x7f]+/g)) {
-      const key = this.#press(part);
+    for (const part of keysOf(data)) {
+      const key = this.press(part);
       if (key) yield key;
     }
   }
 
-  #press(key: string): Key | undefined {
+  press(key: string): Key | undefined {
     const change: Key = { type: "change" };
     const { text, at } = this;
     switch (key) {
@@ -94,7 +106,7 @@ export class Line {
         return { type: "interrupt" };
       case "\x04": // Ctrl+D
         if (!text) return { type: "leave" };
-        this.#cutTo(at, at + 1);
+        this.set(text.slice(0, at) + text.slice(at + after(text, at)), at);
         return change;
       case "\x0c": // Ctrl+L
         return { type: "clear" };
@@ -102,11 +114,11 @@ export class Line {
         return { type: "complete" };
       case "\x7f":
       case "\b":
-        if (at) this.set(text.slice(0, at - 1) + text.slice(at), at - 1);
+        if (at) this.set(text.slice(0, at - before(text, at)) + text.slice(at), at - before(text, at));
         this.#back = -1;
         return change;
       case "\x1b[3~":
-        this.set(text.slice(0, at) + text.slice(at + 1), at);
+        this.set(text.slice(0, at) + text.slice(at + after(text, at)), at);
         return change;
       case "\x01":
       case "\x1b[H":
@@ -121,12 +133,12 @@ export class Line {
       case "\x02":
       case "\x1b[D":
       case "\x1bOD":
-        this.at = Math.max(0, at - 1);
+        this.at = at - before(text, at);
         return change;
       case "\x06":
       case "\x1b[C":
       case "\x1bOC":
-        this.#right(at + 1);
+        this.#right(at + after(text, at));
         return change;
       case "\x10":
       case "\x1b[A":
@@ -173,11 +185,15 @@ export class Line {
 
 /** The word being typed, and whether it stands where a command goes. */
 export function wordAt(line: Line) {
-  const before = line.text.slice(0, line.at);
-  const word = before.match(/[^\s|;&<>]*$/)![0];
-  const rest = before.slice(0, before.length - word.length).trimEnd();
+  const typed = line.text.slice(0, line.at);
+  const word = typed.match(/(?:\\.|[^\s|;&<>\\])*$/)![0];
+  const rest = typed.slice(0, typed.length - word.length).trimEnd();
   return { word, first: !rest || /[|;&]$/.test(rest) };
 }
+
+/** A file name as you would have to type it in bash, and back. */
+export const quote = (name: string) => name.replace(/[^\w./~@%+=:,\u0080-\uffff-]/g, "\\$&");
+export const unquote = (word: string) => word.replace(/\\(.)/g, "$1");
 
 /** Longest start that all the names share. */
 export function common(names: string[]) {

@@ -6,7 +6,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import { MODES, type Mode, mode, setTheme } from "../scripts/theme";
-import { common, Line, wordAt } from "./line";
+import { cells, common, keysOf, Line, unquote, wordAt } from "./line";
 import { Shell } from "./shell";
 import { Vim } from "./vim";
 
@@ -56,11 +56,7 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
   // Keys pressed while the shell starts are not lost.
   let send = (data: string): unknown => waiting.push(data);
   const waiting: string[] = [];
-  let ahead = 0; // keys that wait for their turn
-  term.onData((data) => {
-    ahead++;
-    void Promise.resolve(send(data)).then(() => ahead--);
-  });
+  term.onData((data) => send(data));
   if (focus) term.focus();
 
   const shell = new Shell(files, {
@@ -89,10 +85,10 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
     const word = line.text.match(/^\s*[^\s;|&]+/)?.[0] ?? "";
     const known = shell.names.includes(word.trim()) || word.includes("/") || word.includes("=");
     const typed = `\x1b[${known ? 32 : 31}m${word}\x1b[0m${line.text.slice(word.length)}`;
-    const end = start + line.text.length;
+    const end = start + cells(line.text);
     const hint = !hints ? "" : line.suggestion.slice(0, Math.max(0, term.cols - (end % term.cols) - 1));
     const rows = Math.floor(end / term.cols);
-    const cursor = start + line.at;
+    const cursor = start + cells(line.text.slice(0, line.at));
     let out = `${above ? `\x1b[${above}A` : ""}\r\x1b[J${text}${sign}${typed}`;
     if (end % term.cols === 0) out += " \r"; // the cursor waits at the edge until something wraps it
     if (hint) out += `\x1b[90m${hint}\x1b[0m`;
@@ -161,73 +157,85 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
     const names = await shell.complete(word, first);
     if (!names.length) return;
     const start = common(names);
-    if (start.length > word.length) line.insert(start.slice(word.length));
+    if (start.length > word.length && start.startsWith(word)) line.insert(start.slice(word.length));
     else if (names.length > 1) {
-      term.write(`\r\n${names.map((name) => name.trim().replace(/^.*\/(?=.)/, "")).join("  ")}\r\n`);
+      term.write(`\r\n${names.map((name) => unquote(name.trim()).replace(/^.*\/(?=.)/, "")).join("  ")}\r\n`);
       above = 0;
     }
     draw();
   }
 
-  async function press(data: string) {
-    if (app) {
-      // One key at a time, except for escape sequences and pasted text.
-      const keys = data.startsWith("\x1b") ? [data] : [...data];
-      for (const key of keys) {
-        const vim: Vim = app;
-        const outcome = vim.press(key);
-        if (outcome.type === "save") await shell.write(vim.name, outcome.text);
-        if (outcome.type === "quit" || (outcome.type === "save" && outcome.quit)) return leave();
+  async function edit(vim: Vim, key: string) {
+    const outcome = vim.press(key);
+    if (outcome.type === "save") await shell.write(vim.name, outcome.text);
+    if (outcome.type === "quit" || (outcome.type === "save" && outcome.quit)) leave();
+    else if (!keys.length) term.write(vim.draw(term.cols, term.rows));
+  }
+
+  async function enter(part: string) {
+    const key = line.press(part);
+    if (key?.type === "change") draw();
+    else if (key?.type === "submit") await submit(key.line);
+    else if (key?.type === "complete") await complete();
+    else if (key?.type === "interrupt") {
+      term.write("\x1b[J^C\r\n");
+      code = 130;
+      fresh();
+    } else if (key?.type === "clear") {
+      term.write("\x1b[2J\x1b[H");
+      fresh();
+    } else if (key?.type === "leave") {
+      term.write("\r\nThere is no way out. Close the tab, or try :q in Vim.\r\n");
+      fresh();
+    }
+  }
+
+  // Every key goes through one queue, because a command decides who gets the
+  // next key: the prompt or Vim.
+  const keys: string[] = [];
+  let busy = false;
+  async function type(data: string) {
+    if (running && data === "\x03") {
+      keys.length = 0;
+      running.abort();
+      return;
+    }
+    keys.push(...keysOf(data));
+    if (busy) return;
+    busy = true;
+    while (keys.length) {
+      let key = keys.shift()!;
+      if (app && key[0] !== "\x1b") {
+        const [first, ...rest] = key;
+        if (rest.length) keys.unshift(rest.join(""));
+        key = first;
       }
+      try {
+        await (app ? edit(app, key) : enter(key));
+      } catch (error) {
+        term.write(`\r\n\x1b[31m${(error as Error).message}\x1b[0m\r\n`);
+        if (!app) fresh();
+      }
+    }
+    busy = false;
+  }
+  /** Runs a command as if someone had typed it. */
+  async function run(command: string) {
+    if (busy) return;
+    if (app?.changed) {
+      app.message = "Unsaved changes. Type :w to keep them, or :q! to drop them";
       term.write(app.draw(term.cols, term.rows));
       return;
     }
-    if (running) {
-      if (data === "\x03") running.abort();
-      else waiting.push(data);
-      return;
-    }
-    for (const key of line.feed(data)) {
-      if (key.type === "change") draw();
-      else if (key.type === "submit") await submit(key.line);
-      else if (key.type === "complete") await complete();
-      else if (key.type === "interrupt") {
-        term.write("\x1b[J^C\r\n");
-        code = 130;
-        fresh();
-      } else if (key.type === "clear") {
-        term.write("\x1b[2J\x1b[H");
-        fresh();
-      } else if (key.type === "leave") {
-        term.write("\r\nThere is no way out. Close the tab, or try :q in Vim.\r\n");
-        fresh();
-      }
-    }
-    const next = waiting.shift();
-    if (next) await press(next);
+    if (app) leave();
+    line.set("");
+    await type(`${command}\r`);
   }
-
-  // One thing at a time: a key waits for the command before it.
-  let queue = Promise.resolve();
-  const type = (data: string) => {
-    if (running) void press(data);
-    else queue = queue.then(() => press(data));
-    return queue;
-  };
-  /** Runs a command as if someone had typed it. */
-  const run = (command: string) => {
-    queue = queue.then(async () => {
-      if (app) leave();
-      line.set("");
-      await press(`${command}\r`);
-    });
-    return queue;
-  };
 
   term.attachCustomKeyEventHandler((event) => {
     // Tab completes a word. On an empty line it moves on, so a keyboard is
     // never stuck here. Keys that still wait may be about to fill that line.
-    if (event.key === "Tab") return !event.shiftKey && !event.ctrlKey && !event.altKey && (!!app || !!line.text || ahead > 0);
+    if (event.key === "Tab") return !event.shiftKey && !event.ctrlKey && !event.altKey && (!!app || !!line.text || busy);
     // Leave copying and the browser's own shortcuts alone.
     if (event.ctrlKey && event.key === "c" && term.hasSelection()) return false;
     return !event.metaKey && !(event.ctrlKey && event.shiftKey);

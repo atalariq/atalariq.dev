@@ -90,7 +90,7 @@
   color: var(--bg-dim);
 }
 .new svg {
-  --stroke: clamp(0.9rem, 2.5vw, 3rem);
+  --stroke: clamp(0.9rem, 2.1vw, 3rem);
   position: absolute;
   inset: calc(var(--stroke) * 1.05) calc(var(--stroke) * 1.05) calc(var(--stroke) * 1.05 + 2.25rem);
   width: calc(100% - var(--stroke) * 2.1);
@@ -656,9 +656,14 @@ time,
     text-align: center;
   }
 }
+@media (max-width: 22.5rem) {
+  .play .stage .pin {
+    --says: 20.5rem;
+  }
+}
 
 /* A phone on its side. */
-@media (max-height: 30rem) {
+@media (max-height: 30rem) and (orientation: landscape) {
   .play .stage .pin {
     --says: 13rem;
   }

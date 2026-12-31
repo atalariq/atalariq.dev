@@ -17,7 +17,7 @@ const page = await browser.newPage({
 await page.goto(process.argv[2]);
 await page.evaluate(() => {
   const stage = document.querySelector(".stage");
-  scrollTo({ top: 0.86 * (stage.offsetHeight - innerHeight), behavior: "instant" });
+  scrollTo({ top: 0.835 * (stage.offsetHeight - innerHeight), behavior: "instant" });
 });
 await page.addStyleTag({
   content: `

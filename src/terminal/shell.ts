@@ -1,6 +1,7 @@
 // A bash that runs in the browser (just-bash), with a home directory and a few
 // commands of its own. Returns text with ANSI colours; knows nothing about the DOM.
 import { Bash, type CustomCommand, defineCommand } from "just-bash/browser";
+import { quote, unquote } from "./line";
 
 export const HOME = "/home/guest";
 const HOST = "atalariq.dev";
@@ -10,6 +11,9 @@ const blue = (text: string) => `\x1b[34;1m${text}\x1b[0m`;
 const green = (text: string) => `\x1b[32m${text}\x1b[0m`;
 const orange = (text: string) => `\x1b[33m${text}\x1b[0m`;
 const dim = (text: string) => `\x1b[90m${text}\x1b[0m`;
+/** Commit messages and titles come from elsewhere: none may control the terminal. */
+// eslint-disable-next-line no-control-regex
+const plain = (text: string) => text.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, "");
 
 export interface Host {
   open(url: string): void;
@@ -43,7 +47,7 @@ export class Shell {
       cwd: HOME,
       env: this.#env,
       files: {
-        ...Object.fromEntries(Object.entries(files).map(([path, text]) => [`${HOME}/${path}`, text])),
+        ...Object.fromEntries(Object.entries(files).map(([path, text]) => [`${HOME}/${path}`, plain(text)])),
         "/tmp/.keep": "",
         "/etc/os-release": 'NAME=NixOS\nPRETTY_NAME="NixOS, in a browser"\n',
       },
@@ -150,15 +154,16 @@ export class Shell {
   }
 
   async complete(word: string, first: boolean) {
+    word = unquote(word);
     if (first && !word.includes("/")) return this.names.filter((name) => name.startsWith(word)).map((name) => `${name} `);
     const dir = word.slice(0, word.lastIndexOf("/") + 1);
     const base = word.slice(dir.length);
     const { fs } = this.#bash;
     const path = this.path(dir || ".");
-    if (!(await fs.exists(path))) return [];
+    if (!(await fs.exists(path)) || !(await fs.stat(path)).isDirectory) return [];
     const names = (await fs.readdir(path)).filter((name) => name.startsWith(base) && (base.startsWith(".") || !name.startsWith(".")));
     return Promise.all(
-      names.sort().map(async (name) => `${dir}${name}${(await fs.stat(`${path === "/" ? "" : path}/${name}`)).isDirectory ? "/" : " "}`),
+      names.sort().map(async (name) => `${quote(dir + name)}${(await fs.stat(`${path === "/" ? "" : path}/${name}`)).isDirectory ? "/" : " "}`),
     );
   }
 
