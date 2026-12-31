@@ -370,13 +370,6 @@ fieldset {
 .works p {
   color: var(--muted);
 }
-.asks {
-  display: grid;
-  gap: var(--space-m);
-  margin-block: 1.25rem;
-  padding: 0;
-  list-style: none;
-}
 .unallocated {
   min-height: calc(100svh - 3rem);
 }
@@ -387,21 +380,6 @@ fieldset {
   background: var(--bg);
 }
 
-/* Draft only: something the owner still has to write. */
-.gap {
-  max-width: 60ch;
-  padding: 0.75rem 1rem;
-  border: 1px dashed var(--accent);
-  border-radius: var(--radius);
-  background: var(--bg);
-  font-size: 0.9375rem;
-}
-.gap::before {
-  content: "Kamu yang tulis: ";
-  color: var(--accent);
-  font-weight: 600;
-}
-
 @media (min-width: 48rem) {
   fieldset {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -409,9 +387,6 @@ fieldset {
   .works li {
     grid-template-columns: 15rem 1fr;
     align-items: baseline;
-  }
-  .asks {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 @media (min-width: 64rem) {

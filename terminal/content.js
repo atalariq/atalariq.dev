@@ -165,7 +165,7 @@ export function renderVision() {
     `<p class="dim">## north star</p>`,
     `<p>I want to work in platform or infrastructure engineering — Go and TypeScript, close to deployment, reliability, and the developer experience. Long term I want to keep learning formally as well; graduate study is part of the plan.</p>`,
     `<p class="dim">## how i work</p>`,
-    `<p>I build with AI agents, but I do not outsource understanding. I use agents to explore and ship, then go back through the fundamentals until I can explain the mechanism without the tool. I learn by writing, teaching, and testing what I claim.</p>`,
+    `<p>I build with AI agents, and I'm working on understanding what they build. I use agents to explore and ship, then go back through the fundamentals until I can explain the mechanism without the tool. I learn by writing, teaching, and testing what I claim.</p>`,
     `<p class="dim">## learning in public</p>`,
     `<p>I write on Journey, keep a structured knowledge base, and share small notes as I learn. The goal is useful, honest explanations — not volume.</p>`,
     `<p class="dim">## the long game</p>`,
