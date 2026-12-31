@@ -394,3 +394,20 @@ for (const id of ["works", "hobby", "terminal"])
     const top = () => page.locator(`#${id}`).evaluate((section) => Math.abs(section.getBoundingClientRect().top - 44));
     await expect.poll(top).toBeLessThan(20);
   });
+
+// The browser glides to the section, and a font that arrives on the way moves it.
+for (const late of [60, 120, 200, 900])
+  test(`a link to a tab lands on it when the fonts come after ${late} ms`, async ({ page }) => {
+    await page.route("**/*.woff2", async (route) => {
+      await new Promise((done) => setTimeout(done, late));
+      await route.continue();
+    });
+    await page.goto("/#music");
+    await page.evaluate(() => document.fonts.ready);
+    await settled(page);
+    const gap = await page.evaluate(
+      () => document.querySelector("#music h3").getBoundingClientRect().top - document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
+    );
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(200);
+  });

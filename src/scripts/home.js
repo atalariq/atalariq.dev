@@ -210,14 +210,28 @@ function follow() {
   jump(document.querySelector("#hobby").getBoundingClientRect().top + scrollY - bar.offsetHeight);
   return true;
 }
-if (!follow()) {
-  pick(0);
-  // A link from elsewhere to a section: closing three tabs moved what is below
-  // them, and Firefox doesn't follow. A reload or Back restores its own place.
+/** A link from elsewhere to a section. Closing three tabs moved what is below them. */
+function land() {
+  if (follow()) return;
   const target = sections.find((section) => `#${section.id}` === location.hash);
-  if (target && performance.getEntriesByType("navigation")[0]?.type === "navigate")
-    jump(target.getBoundingClientRect().top + scrollY - bar.offsetHeight);
+  if (target) jump(target.getBoundingClientRect().top + scrollY - bar.offsetHeight);
 }
+if (!tabs.some((tab) => tab.hash === location.hash)) pick(0);
+// A reload or Back restores its own place.
+if (location.hash && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  land();
+  // The fonts change the height of everything above. Whoever has already moved stays put.
+  const hands = new AbortController();
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"])
+    addEventListener(type, () => hands.abort(), { once: true, passive: true, signal: hands.signal });
+  const settle = () => {
+    if (hands.signal.aborted) return;
+    land();
+    hands.abort();
+  };
+  const loaded = new Promise((done) => (document.readyState === "complete" ? done() : addEventListener("load", done, { once: true })));
+  Promise.all([loaded, document.fonts.ready]).then(settle);
+} else follow();
 addEventListener("hashchange", follow);
 
 // What I'm playing right now, straight from ListenBrainz. The page already
