@@ -6,6 +6,11 @@
 /notes/ /writing/#note 301
 /notes/* /writing/:splat 301
 
+# Case studies used to have a singular address. The one about Journey is gone.
+/work/journey /#works 301
+/work/journey/ /#works 301
+/work/* /works/:splat 301
+
 # Repositories with their own GitHub Pages site. They used to share this domain.
 # 302 until the move is proven: browsers never forget a 301. They may also still
 # remember GitHub's old 301 back to this domain, for the plain address. The query

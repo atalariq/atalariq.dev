@@ -118,57 +118,66 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
     const keys = box.querySelector<HTMLElement>(".keys")!;
     const full = box.classList.contains("full");
     const drawer = box.classList.contains("behind");
-    let ready: Promise<{ type(data: string): unknown; focus(): void }>;
-    new IntersectionObserver(
-      (entries, observer) => {
+    /** Loads the emulator and the shell, once. */
+    const load = async () => {
+      try {
+        const { mount } = await import("../terminal/view");
+        const terminal = await mount(screen, {
+          first: full ? (ALIASES[location.hash] ?? "neofetch") : "",
+          focus: full || drawer,
+          leave: drawer ? () => box.dispatchEvent(new Event("leave")) : undefined,
+        });
+        keys.hidden = false;
+        keys.addEventListener("click", (event) => {
+          const button = (event.target as Element).closest<HTMLButtonElement>("button");
+          if (!button) return;
+          if (button.dataset.run) terminal.run(button.dataset.run);
+          else terminal.type(button.dataset.send!);
+          // Keep the phone's keyboard as it was: only the key buttons need it.
+          if (button.closest(".touch") || matchMedia("(pointer: fine)").matches) terminal.focus();
+        });
+        return terminal;
+      } catch (error) {
+        console.error(error);
+        screen.innerHTML = "<p>The terminal didn't load. Check your connection and reload the page.</p>";
+        return null;
+      }
+    };
+    let ready: ReturnType<typeof load> | undefined;
+    const start = () => (ready ??= load());
+    /** Once, when enough of the window is in view. */
+    const seen = (act: () => void, options: IntersectionObserverInit) =>
+      new IntersectionObserver((entries, observer) => {
         // One call can report "hidden" and "visible" together, while a page loads.
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        ready = (async () => {
-        try {
-          const { mount } = await import("../terminal/view");
-          const terminal = await mount(screen, {
-            first: full ? (ALIASES[location.hash] ?? "neofetch") : "",
-            focus: full || drawer,
-            leave: drawer ? () => box.dispatchEvent(new Event("leave")) : undefined,
-          });
-          keys.hidden = false;
-          keys.addEventListener("click", (event) => {
-            const button = (event.target as Element).closest<HTMLButtonElement>("button");
-            if (!button) return;
-            if (button.dataset.run) terminal.run(button.dataset.run);
-            else terminal.type(button.dataset.send!);
-            // Keep the phone's keyboard as it was: only the key buttons need it.
-            if (button.closest(".touch") || matchMedia("(pointer: fine)").matches) terminal.focus();
-          });
-          if (!full && !drawer && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-            new IntersectionObserver(
-              (entries, observer) => {
-                if (!entries.some((entry) => entry.isIntersecting)) return;
-                observer.disconnect();
-                terminal.play(DEMO);
-              },
-              { threshold: 0.5 },
-            ).observe(box);
-          return terminal;
-        } catch (error) {
-          console.error(error);
-          screen.innerHTML = "<p>The terminal didn't load. Check your connection and reload the page.</p>";
-          throw error;
-        }
-        })();
-        ready.catch(() => {});
-      },
-      { rootMargin: "100% 0px" },
-    ).observe(box);
-    // The frame opens the drawer, sometimes with the start of a command.
-    box.addEventListener("shell", async (event) => {
-      await new Promise(requestAnimationFrame); // the drawer has to be on screen first
-      while (!ready) await new Promise((done) => setTimeout(done, 20));
-      const terminal = await ready.catch(() => null);
-      terminal?.focus();
-      const text = (event as CustomEvent<string>).detail;
-      if (text) terminal?.type(text);
-    });
+        act();
+      }, options).observe(box);
+
+    if (drawer) {
+      // Keys typed before the terminal is there to take them.
+      let early = "";
+      screen.tabIndex = -1;
+      screen.addEventListener("keydown", (event) => {
+        if (event.target !== screen || event.ctrlKey || event.metaKey || event.altKey) return;
+        const key = event.key === "Enter" ? "\r" : event.key === "Backspace" ? "\x7f" : event.key;
+        if (key.length === 1) early += key;
+      });
+      // The frame opens the drawer, for a search or for anything.
+      box.addEventListener("shell", async (event) => {
+        screen.focus();
+        const terminal = await start();
+        if (!terminal || !box.getClientRects().length) return; // closed again
+        screen.removeAttribute("tabindex");
+        terminal.focus();
+        if ((event as CustomEvent<boolean>).detail) await terminal.search();
+        if (early) terminal.type(early);
+        early = "";
+      });
+    } else {
+      seen(start, { rootMargin: "100% 0px" });
+      if (!full && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        seen(async () => (await start())?.play(DEMO), { threshold: 0.5 });
+    }
   }
 </script>

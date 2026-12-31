@@ -55,11 +55,13 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
   term.open(element);
   fit.fit();
   term.textarea?.setAttribute("aria-label", "Terminal. Shift+Tab leaves it.");
+  const line = new Line();
   // Keys pressed while the shell starts are not lost.
   let send = (data: string): unknown => waiting.push(data);
   const waiting: string[] = [];
   let touched = false; // someone has used it, so the demo stops
   term.onData((data) => {
+    if (!touched) line.set(""); // what the demo was typing
     touched = true;
     send(data);
   });
@@ -82,7 +84,6 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
   });
   await shell.start();
 
-  const line = new Line();
   let app: Vim | null = null;
   let running: AbortController | null = null;
   let code = 0;
@@ -296,5 +297,9 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
     touched = true;
     return act(...args);
   };
-  return { type: used(type), run: used(run), play, focus: () => term.focus() };
+  /** Starts a search with the cursor between the quotes. Work in progress stays as it is. */
+  const search = () => {
+    if (!app && !running && !line.text) return type(`grep -ri "" .${"\x1b[D".repeat(3)}`);
+  };
+  return { type: used(type), run: used(run), search: used(search), play, focus: () => term.focus() };
 }

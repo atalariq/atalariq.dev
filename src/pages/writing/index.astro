@@ -52,7 +52,8 @@ const kinds = (Object.keys(KINDS) as Kind[])
   const nav = document.querySelector<HTMLElement>(".kinds")!;
   const tabs = [...nav.querySelectorAll("a")];
   function filter() {
-    const kind = (tabs.find((tab) => tab.hash === location.hash) ?? tabs[0]).hash.slice(1);
+    // Another hash, such as that of the skip link, leaves the choice alone.
+    const kind = (tabs.find((tab) => tab.hash === location.hash) ?? tabs.find((tab) => tab.ariaCurrent) ?? tabs[0]).hash.slice(1);
     for (const tab of tabs) {
       if (tab.hash === `#${kind}`) tab.setAttribute("aria-current", "true");
       else tab.removeAttribute("aria-current");

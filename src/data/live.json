@@ -43,6 +43,27 @@
   ],
   "commits": [
     {
+      "repo": "agents.fn",
+      "sha": "98654e2",
+      "url": "https://github.com/atalariq/agents.fn/commit/98654e24cdb83647d74cf1c85f1b7b847df1610c",
+      "message": "feat(pi): add Claude subscription models through pi-claude-bridge",
+      "date": "2026-12-31T02:29:50Z"
+    },
+    {
+      "repo": "agents.fn",
+      "sha": "8810b5c",
+      "url": "https://github.com/atalariq/agents.fn/commit/8810b5ca85a45a4c787740502bac0308fab624c4",
+      "message": "docs: stop repeating the Pi version in the README",
+      "date": "2026-12-31T02:22:02Z"
+    },
+    {
+      "repo": "agents.fn",
+      "sha": "1078d44",
+      "url": "https://github.com/atalariq/agents.fn/commit/1078d44270fc0d9d8ef80a46084e51cd3e46d06b",
+      "message": "feat(xmsg): own pairing, launch and recovery for federation",
+      "date": "2026-12-31T02:21:28Z"
+    },
+    {
       "repo": "atalariq.github.io",
       "sha": "c8342dd",
       "url": "https://github.com/atalariq/atalariq.github.io/commit/c8342dd8a93cc3773abb9d466c6af233451486dd",
@@ -69,30 +90,9 @@
       "url": "https://github.com/atalariq/wana/commit/8c33b0ec4facdf6362becaed95261e898de4dca3",
       "message": "feat(stylebot): add seven site styles across eight domains",
       "date": "2026-12-30T04:28:51Z"
-    },
-    {
-      "repo": "wana",
-      "sha": "bb9ba66",
-      "url": "https://github.com/atalariq/wana/commit/bb9ba667da8a809d20f8d9f7c32e3be05a476138",
-      "message": "fix(themes): restore message contrast and use supported port colours",
-      "date": "2026-12-30T04:17:46Z"
-    },
-    {
-      "repo": "wana",
-      "sha": "763adbf",
-      "url": "https://github.com/atalariq/wana/commit/763adbfd77da9a201a130265ceaabde07c8b2289",
-      "message": "docs(docs): introduce both flavours and organise port and token guides",
-      "date": "2026-12-30T03:56:09Z"
-    },
-    {
-      "repo": "wana",
-      "sha": "3ededc1",
-      "url": "https://github.com/atalariq/wana/commit/3ededc10ce4084d51e00afcecb4fcc07fef51aff",
-      "message": "feat(themes): render fractional RGB for iTerm2 and Sioyek and validate exports",
-      "date": "2026-12-30T03:52:59Z"
     }
   ],
-  "updated": "2026-12-31T02:37:29.550Z",
+  "updated": "2026-12-31T06:15:31.505Z",
   "skills": [
     "adopt-skill",
     "architect",
@@ -135,7 +135,7 @@
     "writing-skills"
   ],
   "music": {
-    "total": 18412,
+    "total": 18418,
     "albums": [
       {
         "title": "Melankolia Radikal",
@@ -198,34 +198,34 @@
     ],
     "recent": [
       {
-        "title": "Untuk Semua",
-        "artist": "Rumahsakit",
-        "at": "2026-12-30T02:38:28.000Z"
+        "title": "Kuning",
+        "artist": "Efek Rumah Kaca",
+        "at": "2026-12-31T00:30:30.000Z"
       },
       {
-        "title": "Star",
-        "artist": "Rumahsakit",
-        "at": "2026-12-30T02:35:13.000Z"
+        "title": "Putih",
+        "artist": "Efek Rumah Kaca",
+        "at": "2026-12-31T00:20:44.000Z"
       },
       {
-        "title": "Petir, Kilat & Halilintar",
-        "artist": "Rumahsakit",
-        "at": "2026-12-30T02:32:05.000Z"
+        "title": "Hijau",
+        "artist": "Efek Rumah Kaca",
+        "at": "2026-12-31T00:12:58.000Z"
       },
       {
-        "title": "Anomali",
-        "artist": "Rumahsakit",
-        "at": "2026-12-30T02:26:56.000Z"
+        "title": "Jingga",
+        "artist": "Efek Rumah Kaca",
+        "at": "2026-12-30T23:59:29.000Z"
       },
       {
-        "title": "Nol Derajat",
-        "artist": "Rumahsakit",
-        "at": "2026-12-30T02:20:54.000Z"
+        "title": "Biru",
+        "artist": "Efek Rumah Kaca",
+        "at": "2026-12-30T23:49:36.000Z"
       },
       {
-        "title": "ruang",
-        "artist": "Rumahsakit",
-        "at": "2026-12-30T02:16:11.000Z"
+        "title": "Merah",
+        "artist": "Efek Rumah Kaca",
+        "at": "2026-12-30T23:38:15.000Z"
       }
     ]
   }

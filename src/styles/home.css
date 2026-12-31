@@ -384,7 +384,8 @@ time {
   background: var(--bg-dim);
   color: var(--tone);
 }
-.subvolumes .free[aria-selected="false"] {
+/* Its background is dark whether it is open or not. */
+.subvolumes .free[aria-selected] {
   color: var(--text);
 }
 .subvolumes a:hover {

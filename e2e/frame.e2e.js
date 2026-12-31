@@ -42,6 +42,28 @@ test("a script that isn't ours doesn't run", async ({ page }) => {
   expect(await page.evaluate(() => window.hacked)).toBeUndefined();
 });
 
+test("the menu of a small screen keeps the keyboard inside", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "Safari skips links with Tab by default");
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("header"))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator("main")).not.toHaveAttribute("inert");
+});
+
+test("the skip link doesn't change which kind of writing shows", async ({ page }) => {
+  await page.goto("/writing/#note");
+  await expect(page.locator(".shelves li:visible")).toHaveCount(1);
+  await page.locator(".skip").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#content:text$/);
+  await expect(page.locator(".shelves li:visible")).toHaveCount(1);
+});
+
 test.describe("on a wide screen", () => {
   test.beforeEach(({ isMobile }) => test.skip(isMobile));
 
@@ -92,7 +114,61 @@ test.describe("on a wide screen", () => {
     await expect(link).toBeFocused();
     // A slash searches: the start of the command is already there.
     await page.keyboard.press("/");
-    await expect(drawer.locator(".xterm-rows")).toContainText("grep -ri");
+    await expect(drawer.locator(".xterm-rows")).toContainText('grep -ri "" .');
+    await page.keyboard.type("tumbler");
+    await page.keyboard.press("Enter");
+    await expect(drawer.locator(".xterm-rows")).toContainText('grep -ri "tumbler" .');
+  });
+
+  test("a search never lands in a file that is open in Vim", async ({ page }) => {
+    await page.goto("/writing/");
+    await page.keyboard.press(":");
+    const drawer = page.locator(".drawer");
+    await drawer.locator("[data-ready]").waitFor({ timeout: 20_000 });
+    await page.keyboard.type("vim about.md");
+    await page.keyboard.press("Enter");
+    await expect(drawer.locator(".xterm-rows")).toContainText("NORMAL");
+    await page.keyboard.type("i");
+    await expect(drawer.locator(".xterm-rows")).toContainText("INSERT");
+    await drawer.getByRole("button", { name: "Close" }).click();
+    await page.keyboard.press("/");
+    await page.waitForTimeout(500);
+    await expect(drawer.locator(".xterm-rows")).not.toContainText("grep");
+  });
+
+  test("keys typed while the terminal loads go to the terminal", async ({ page }) => {
+    await page.route("**/terminal/files.json", async (route) => {
+      await new Promise((done) => setTimeout(done, 1200));
+      await route.continue();
+    });
+    await page.goto("/");
+    await page.keyboard.press(":");
+    await page.keyboard.type("echo 2 is not a section");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".drawer .xterm-rows")).toContainText("❯ echo 2 is not a section2 is not a section", { timeout: 20_000 });
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("the drawer goes away when the keyboard moves on into the page", async ({ page }) => {
+    await page.goto("/writing/");
+    await page.keyboard.press(":");
+    const drawer = page.locator(".drawer");
+    await drawer.locator("[data-ready]").waitFor({ timeout: 20_000 });
+    await drawer.getByRole("button").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(drawer).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+  });
+
+  test("a choice counts even when storage is blocked", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } }));
+    await page.goto("/writing/");
+    await page.keyboard.press("?");
+    await page.getByLabel("Use these keys").uncheck();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("G");
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 
   test("open takes this tab to a page of the site", async ({ page }) => {
@@ -166,11 +242,11 @@ test.describe("on a wide screen", () => {
     await page.goto("/#terminal");
     const rows = page.locator("#terminal .xterm-rows");
     await expect(rows).toContainText("NixOS, in a browser", { timeout: 20_000 });
+    await expect(rows).toContainText("❯ git l"); // half a command
     await page.locator("#terminal .xterm-screen").click();
-    await page.keyboard.press("Control+c");
     await page.keyboard.type("echo mine");
     await page.keyboard.press("Enter");
-    await expect(rows).toContainText("mine");
+    await expect(rows).toContainText("❯ echo minemine");
     await page.waitForTimeout(2500);
     await expect(rows).not.toContainText("uniq -c");
   });

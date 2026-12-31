@@ -45,6 +45,10 @@ const here = parts.find(({ id }) => id === current);
   // A link to a section of this page has to close the menu itself.
   const menu = document.querySelector<HTMLElement>("#menu")!;
   menu.addEventListener("click", (event) => (event.target as Element).closest("a") && menu.hidePopover());
+  // The menu covers the page, so the keyboard can't go under it either.
+  menu.addEventListener("beforetoggle", (event) => {
+    for (const element of document.body.children) if (!element.contains(menu)) element.toggleAttribute("inert", event.newState === "open");
+  });
   // The menu button goes away on a wide screen, and the menu with it.
   matchMedia("(min-width: 64rem)").addEventListener("change", () => menu.hidePopover());
 </script>

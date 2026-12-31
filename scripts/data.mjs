@@ -113,7 +113,7 @@ async function skills() {
 }
 
 const live = JSON.parse(await readFile(OUT, "utf8").catch(() => "{}"));
-for (const [name, load] of Object.entries({ films, music, articles, commits, skills })) {
+for (const [name, load] of Object.entries({ films, music, commits, skills })) {
   try {
     live[name] = await load();
     console.log(`${name}: ${live[name].length ?? "ok"}`);

@@ -10,8 +10,10 @@ const wide = matchMedia("(min-width: 64rem)");
 const CELL = { x: 12, y: 24 };
 
 /** A choice that is remembered. Everything is on until someone turns it off. */
+const chosen = {};
 const pref = {
   get(name) {
+    if (name in chosen) return chosen[name];
     try {
       return localStorage.getItem(`no-${name}`) === null;
     } catch {
@@ -19,6 +21,7 @@ const pref = {
     }
   },
   set(name, on) {
+    chosen[name] = on;
     try {
       if (on) localStorage.removeItem(`no-${name}`);
       else localStorage.setItem(`no-${name}`, "1");
@@ -63,13 +66,16 @@ const hex = (css) => {
   return `#${[...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
 };
 let shape = null;
+let painted = 0;
 async function paint(tone, awake = true) {
+  const turn = ++painted;
   if (!tone && awake) return void (icon.href = still);
   try {
     shape ??= (await (await fetch(still)).text()).match(/<path[\s\S]*<\/svg>/)[0].replace(/class="body"/, 'fill="BODY"').replace(/class="bar"/, 'fill="BAR"');
   } catch {
     return;
   }
+  if (turn !== painted) return; // the first drawing takes a moment, and the page has moved on
   const style = getComputedStyle(status);
   const [ink, text, grey] = ["--bg-dim", "--text", "--muted"].map((name) => hex(style.getPropertyValue(name)));
   const back = awake ? hex(tone) : ink;
@@ -102,13 +108,13 @@ document.addEventListener("visibilitychange", () => {
 const drawer = $(".drawer");
 const box = drawer.querySelector(".term");
 let before = null;
-function openShell(text = "") {
+function openShell(search = false) {
   const page = $("#terminal .term, .term.full");
   if (!wide.matches) return void (location.href = "/terminal/");
   if (page?.classList.contains("full")) return page.querySelector("textarea")?.focus();
   if (drawer.hidden) before = document.activeElement;
   drawer.hidden = false;
-  box.dispatchEvent(new CustomEvent("shell", { detail: text }));
+  box.dispatchEvent(new CustomEvent("shell", { detail: search }));
 }
 function closeShell() {
   if (drawer.hidden) return;
@@ -116,6 +122,10 @@ function closeShell() {
   before?.focus?.({ preventScroll: true });
 }
 box.addEventListener("leave", closeShell);
+// The keyboard goes on into the page, which must not stay covered.
+drawer.addEventListener("focusout", ({ relatedTarget }) => {
+  if (relatedTarget && !drawer.contains(relatedTarget)) drawer.hidden = true;
+});
 wide.addEventListener("change", closeShell);
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.("[data-shell]");
@@ -129,7 +139,7 @@ document.addEventListener("click", (event) => {
 const help = $("#keys");
 let pending = "";
 addEventListener("keydown", (event) => {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !pref.get("keys") || !wide.matches) return;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !pref.get("keys") || !wide.matches || !drawer.hidden) return;
   if (event.target.closest?.("input, textarea, select, [contenteditable], .xterm, .drawer")) return;
   const key = pending + event.key;
   pending = "";
@@ -144,7 +154,7 @@ addEventListener("keydown", (event) => {
     G: () => move(root.scrollHeight),
     ":": () => openShell(),
     "`": () => openShell(),
-    "/": () => openShell("grep -ri "),
+    "/": () => openShell(true),
     t: () => setTheme(next()),
     "?": () => help.togglePopover(),
   }[key];
