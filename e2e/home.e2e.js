@@ -288,7 +288,8 @@ test("the sound section shows what is playing", async ({ page }) => {
     route.fulfill({ json: { payload: { listens: [{ track_metadata: { track_name: "Alison", artist_name: "Slowdive" } }] } } }),
   );
   await page.goto("/#sound");
-  await expect(page.locator(".playing")).toHaveText(/Playing now\s*Alison\s*Slowdive/);
+  // The page asks at once. On a busy machine this answer can take 5 seconds.
+  await expect(page.locator(".playing")).toHaveText(/Playing now\s*Alison\s*Slowdive/, { timeout: 20_000 });
 });
 
 test("the sound section survives without ListenBrainz", async ({ page }) => {
