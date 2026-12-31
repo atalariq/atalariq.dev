@@ -15,6 +15,7 @@ homepage. The older pages are plain HTML in `public/` and ship unchanged.
 | `src/terminal/` | The terminal: `line.ts` (typing), `shell.ts` (bash and its own commands), `vim.ts`, and `view.ts`, which puts them on an xterm.js screen |
 | `src/pages/terminal/files.json.ts` | The terminal's home directory, built from the same data as the homepage |
 | `src/data/live.json`, `public/posters/`, `public/covers/` | Snapshot of films, music, articles, commits and skill names, written by `bun run data` |
+| `src/pages/writing/`, `src/components/Post.astro`, `src/styles/post.css` | The list of all writing, and the page of one note or journal entry |
 | `src/content/` | Links to the private Grimoire vault. Ignored by git: never commit it. |
 | `public/lab/<name>/` | One interactive scene per folder |
 | `public/tokens/`, `public/components/`, `public/assets/` | The files that pages share |
@@ -23,9 +24,8 @@ homepage. The older pages are plain HTML in `public/` and ship unchanged.
 `public/tokens/base.css` and `public/components/wana.css` are copies from the
 wana design system. Change them there, then copy them again.
 
-Other repositories publish under the same domain: `/wana/`, for example, is the
-Pages site of `atalariq/wana`. Do not give a folder here the name of a
-repository that has its own Pages site.
+`public/_redirects` sends `/wana/` and the other project sites to
+`atalariq.github.io`. A new page must not use one of those names.
 
 ## Develop
 
@@ -46,6 +46,33 @@ The terminal is a real shell ([just-bash](https://github.com/vercel-labs/just-ba
 on a real emulator ([xterm.js](https://xtermjs.org)). Both load only when the
 terminal is about to be seen. Nothing typed there leaves the browser.
 
+## Publish
+
+1. In the vault, set `publish: true` on a note in `notes/` or `logs/weekly/`. A
+   note needs `title`, `date`, `description` and `topic`; a journal entry needs
+   `title`, `date` and `summary`. Add `lang: en` when the text is in English.
+2. Run `bun run publish`. It builds the site, lists the pages that appear or
+   disappear, and asks before it uploads.
+
+`bun run publish --dry` only shows the list. `--fresh` also runs `bun run data`.
+The first time, log in with `bunx wrangler login`.
+
+## Move atalariq.dev to Cloudflare
+
+The order matters. While GitHub Pages still has the custom domain, it sends
+`atalariq.github.io/wana/` back to `atalariq.dev/wana/`, and the redirects here
+would loop.
+
+1. Remove the custom domain from the GitHub Pages settings of this repository.
+   `atalariq.github.io/wana/` must then answer 200.
+2. Add `atalariq.dev` and `www.atalariq.dev` to the Pages project, and point the
+   DNS records at it.
+3. Check every address in `public/_redirects`.
+4. Redirect `journey.atalariq.dev/*` to the same path here.
+5. Rename this repository.
+
+To go back, restore the custom domain on GitHub and the old DNS records.
+
 ## Add a scene
 
 1. Create `public/lab/<name>/` with `index.html`, `style.css`, and `scene.js`.
@@ -53,5 +80,5 @@ terminal is about to be seen. Nothing typed there leaves the browser.
    then load `../../tokens/base.css`, `../../components/wana.css`, and
    `style.css`.
 3. Add a link back to `/`, and link to the scene from the homepage.
-4. Add the URL to `public/sitemap.xml`.
+4. Add the path to `src/pages/sitemap.xml.ts`.
 5. Add `e2e/<name>.e2e.js`.

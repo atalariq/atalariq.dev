@@ -1,0 +1,59 @@
+---
+import live from "../../data/live.json";
+import { links } from "../../data/site";
+import Page from "../../layouts/Page.astro";
+import { LANGUAGE, day, writing } from "../../lib/writing";
+
+const pieces = await writing();
+const shelves = [
+  {
+    id: "articles",
+    name: "Articles",
+    about: "On Medium.",
+    items: live.articles.map((post) => ({ ...post, lang: "id" as const, url: post.url })),
+  },
+  ...(
+    [
+      { id: "notes", kind: "notes", name: "Notes", about: "" },
+      { id: "log", kind: "log", name: "Journal", about: "Weekly." },
+    ] as const
+  ).map((shelf) => ({
+    ...shelf,
+    items: pieces
+      .filter(({ kind }) => kind === shelf.kind)
+      .map(({ data, path, ...piece }) => ({ ...piece, date: data.date, url: path })),
+  })),
+].filter(({ items }) => items.length);
+---
+
+<Page title="Writing" description="Articles, notes and a weekly journal by Atalariq." path="/writing/">
+  <div class="shelves">
+    {
+      shelves.map((shelf) => (
+        <section id={shelf.id}>
+          <h2>{shelf.name}</h2>
+          {shelf.about && <p class="about">{shelf.about}</p>}
+          <ul>
+            {shelf.items.map((post) => (
+              <li>
+                <a href={post.url} hreflang={post.lang} lang={post.lang}>
+                  <h3>{post.title}</h3>
+                  <p>{post.summary}</p>
+                </a>
+                <p class="meta">
+                  <time datetime={new Date(post.date).toISOString()}>{day(post.date)}</time>
+                  <abbr title={`In ${LANGUAGE[post.lang]}`}>{post.lang.toUpperCase()}</abbr>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <p class="links">
+      <a href={links.Medium}>Medium</a>
+      <a href={links.Threads}>Threads</a>
+      <a href="/rss.xml">RSS</a>
+    </p>
+  </div>
+</Page>

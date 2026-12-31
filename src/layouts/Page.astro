@@ -1,0 +1,42 @@
+---
+// Every page about writing: a small bar, a green title block, then the text.
+import Head from "../components/Head.astro";
+import ThemeButton from "../components/ThemeButton.astro";
+import { NAME } from "../data/site";
+import "../styles/post.css";
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  lang?: "id" | "en";
+  type?: "website" | "article";
+}
+const { title, description, path, lang = "en", type } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={`${title} · ${NAME}`} description={description} path={path} type={type} />
+  </head>
+  <body>
+    <a class="skip" href="#text">Skip to text</a>
+    <header class="top block success" data-theme="dark">
+      <nav aria-label="Site">
+        <a href="/">Atalariq</a>
+        <a href="/writing/" aria-current={path === "/writing/" ? "page" : undefined}>Writing</a>
+        <ThemeButton />
+      </nav>
+      <h1 lang={lang}>{title}</h1>
+      <slot name="meta" />
+    </header>
+    <main id="text">
+      <slot />
+    </main>
+    <footer>
+      <a href="/writing/">All writing</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
+    </footer>
+  </body>
+</html>

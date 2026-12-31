@@ -14,6 +14,8 @@ const published = z.object({
   title: text,
   date,
   tags: z.array(text).optional(),
+  // The language of the text. The menus around it stay in English.
+  lang: z.enum(["id", "en"]).default("id"),
 });
 
 export const logSchema = z.union([

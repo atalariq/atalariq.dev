@@ -1,28 +1,16 @@
 ---
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import Head from "../components/Head.astro";
 import Terminal from "../components/Terminal.astro";
 import ThemeButton from "../components/ThemeButton.astro";
 import live from "../data/live.json";
 import { LINE, NAME, OPEN_TO, PITCH, experience, gallery, links, parts, works } from "../data/site";
-import { onlyPublished, sortByDateDesc } from "../lib/collections";
+import { LANGUAGE, day, writing } from "../lib/writing";
 import "../styles/home.css";
 
-const log = onlyPublished(await getCollection("log")).map((entry) => ({ entry, kind: "log" }));
-const notes = onlyPublished(await getCollection("notes")).map((entry) => ({ entry, kind: "notes" }));
-const shorts = sortByDateDesc(
-  [...log, ...notes].map(({ entry, kind }) => ({
-    data: { date: entry.data.date },
-    title: entry.data.title,
-    summary: "summary" in entry.data ? entry.data.summary : entry.data.description,
-    url: `https://journey.atalariq.dev/${kind}/${entry.id}/`,
-  })),
-);
+// The homepage shows the newest few. /writing/ has them all.
+const shorts = (await writing()).slice(0, 5);
 
-const format = (options: Intl.DateTimeFormatOptions) => (date: string | Date) =>
-  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Asia/Jakarta" }).format(new Date(date));
-const day = format({ day: "numeric", month: "short", year: "numeric" });
 const number = new Intl.NumberFormat("en-GB").format;
 
 // Two halves: phones stack the disk in two rows.
@@ -224,19 +212,19 @@ const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning
               {
                 shorts.map((post) => (
                   <li>
-                    <a href={post.url} hreflang="id" lang="id">
+                    <a href={post.path} hreflang={post.lang} lang={post.lang}>
                       <h4>{post.title}</h4>
                       <p>{post.summary}</p>
                     </a>
-                    <p class="meta"><time datetime={post.data.date.toISOString()}>{day(post.data.date)}</time> <abbr title="In Indonesian">ID</abbr></p>
+                    <p class="meta"><time datetime={post.data.date.toISOString()}>{day(post.data.date)}</time> <abbr title={`In ${LANGUAGE[post.lang]}`}>{post.lang.toUpperCase()}</abbr></p>
                   </li>
                 ))
               }
             </ul>
             <p class="links">
+              <a href="/writing/">All writing</a>
               <a href={links.Medium}>Medium</a>
               <a href={links.Threads}>Threads</a>
-              <a href="https://journey.atalariq.dev">Journey</a>
             </p>
           </div>
         </div>
