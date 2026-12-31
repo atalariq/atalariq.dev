@@ -112,10 +112,11 @@ export function mountContact3D(host) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    // Beside the words, never under them: the right 40% of a wide screen.
+    // Beside the words, never under them: the right 40% of a wide screen,
+    // floating cleanly above the social divider line.
     const half = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
-    rig.position.set(w < 800 ? 0 : half * 0.58, w < 800 ? 0 : -0.2, 0);
-    rig.scale.setScalar(w < 800 ? 0.78 : Math.min(0.78, half * 0.19));
+    rig.position.set(w < 800 ? 0 : half * 0.58, w < 800 ? 0 : 0.16, 0);
+    rig.scale.setScalar(w < 800 ? 0.72 : Math.min(0.72, half * 0.175));
   };
   resize();
   const ro = new ResizeObserver(resize);

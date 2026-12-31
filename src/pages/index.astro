@@ -6,7 +6,7 @@ import Head from "../components/Head.astro";
 import NowPanel from "../components/NowPanel.astro";
 import Pane from "../components/Pane.astro";
 import { ON_DISK, LINE, NAME, OPEN_TO, PITCH, links, parts, social } from "../data/site";
-import { albumsBySpace, frames as loadFrames, journey as loadJourney, works as loadWorks } from "../lib/content";
+import { allAlbumsBySpace, frames as loadFrames, journey as loadJourney, works as loadWorks } from "../lib/content";
 import { KINDS, type Kind } from "../lib/kinds";
 import { day, journal as loadJournal } from "../lib/writing";
 import { loadFeeds } from "../modules/feeds";
@@ -17,30 +17,25 @@ import "../styles/home.css";
 const [
   projects,
   jobs,
-  careerFrames,
   pieces,
   { data: storyChapters },
   { data: feeds },
-  cinemaAlbums,
-  soundAlbums,
-  libraryAlbums,
-  gamingAlbums,
-  trailsAlbums,
-  cafesAlbums,
+  albumsMap,
 ] = await Promise.all([
   loadWorks(),
   loadJourney(),
-  loadFrames(),
   loadJournal(),
   loadStory(),
   loadFeeds(),
-  albumsBySpace("cinema"),
-  albumsBySpace("sound"),
-  albumsBySpace("library"),
-  albumsBySpace("gaming"),
-  albumsBySpace("trails"),
-  albumsBySpace("cafes"),
+  allAlbumsBySpace(),
 ]);
+const careerFrames = await loadFrames(undefined, albumsMap.frames);
+const cinemaAlbums = albumsMap.cinema;
+const soundAlbums = albumsMap.sound;
+const libraryAlbums = albumsMap.library;
+const gamingAlbums = albumsMap.gaming;
+const trailsAlbums = albumsMap.trails;
+const cafesAlbums = albumsMap.cafes;
 
 const kinds = (Object.keys(KINDS) as Kind[]).filter((kind) => pieces.some((piece) => piece.kind === kind));
 const studies = projects.filter(({ study }) => study).length;
@@ -203,7 +198,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
                     i === 0 && work.gallery[0] && (
                       work.gallery[0].astroImg
                         ? <Image src={work.gallery[0].astroImg as any} alt="" widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />
-                        : <img src={work.gallery[0].thumb || work.gallery[0].src} alt="" loading="eager" />
+                        : <img src={work.gallery[0].thumb || work.gallery[0].src} alt="" width="640" height="360" loading="eager" decoding="async" />
                     )
                   }
                   <h3>{work.name}</h3>
@@ -439,7 +434,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
           <h2 style="--em:3.2">Now</h2>
           <p class="lead">What's open on my screen this week — plus live signals from code, music, and film.</p>
         </div>
-        <NowPanel />
+        <NowPanel feeds={feeds} />
       </section>
 
       <section id="contact" class="block free">

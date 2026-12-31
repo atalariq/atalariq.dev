@@ -690,6 +690,10 @@ time {
   gap: 0.45rem;
   margin: 0.6rem 0;
   padding-left: 1.2rem;
+  list-style: square;
+}
+.not-found {
+  min-height: 100svh;
 }
 .lightbox {
   max-width: min(94vw, 76rem);
@@ -769,9 +773,6 @@ time {
     padding-inline: 0.25rem;
     font-size: 0.9rem;
     text-align: center;
-  }
-  .sub[role="tabpanel"] {
-    min-height: 26rem;
   }
 }
 

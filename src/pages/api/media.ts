@@ -19,12 +19,46 @@ function fallbackOr(fallback: string | null, status: number, message: string): R
     : new Response(message, { status });
 }
 
-export const GET: APIRoute = async ({ url }) => {
+function getEdgeCache(): Cache | null {
+  try {
+    if (typeof caches !== "undefined" && "default" in caches) {
+      return (caches as unknown as { default: Cache }).default;
+    }
+  } catch {
+    // Non-Workers runtime
+  }
+  return null;
+}
+
+export const GET: APIRoute = async ({ request, url }) => {
   const target = isAllowedInitialUrl(url.searchParams.get("u") ?? "");
   const fallback = safeFallback(url.searchParams.get("f"));
 
   if (!target) {
     return fallbackOr(fallback, 400, "Forbidden host");
+  }
+
+  const hostHeader = (request.headers.get("host") ?? url.hostname).toLowerCase();
+  const isLocal =
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "localhost" ||
+    hostHeader.startsWith("127.0.0.1") ||
+    hostHeader.startsWith("localhost");
+  const edgeCache = !isLocal ? getEdgeCache() : null;
+  const cacheKey = edgeCache ? new Request(url.toString(), { method: "GET" }) : null;
+  if (edgeCache && cacheKey) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        return new Response(cached.body, {
+          status: cached.status,
+          statusText: cached.statusText,
+          headers: new Headers(cached.headers),
+        });
+      }
+    } catch {
+      // Fall through to upstream fetch
+    }
   }
 
   try {
@@ -70,7 +104,7 @@ export const GET: APIRoute = async ({ url }) => {
       return fallbackOr(fallback, 415, "Unsupported media type");
     }
 
-    return new Response(upstream.body, {
+    const out = new Response(upstream.body, {
       status: 200,
       headers: {
         "Content-Type": mime,
@@ -79,6 +113,14 @@ export const GET: APIRoute = async ({ url }) => {
         "X-Content-Type-Options": "nosniff",
       },
     });
+    if (edgeCache && cacheKey) {
+      try {
+        await edgeCache.put(cacheKey, out.clone());
+      } catch {
+        // Ignore edge cache write errors
+      }
+    }
+    return out;
   } catch {
     return fallbackOr(fallback, 502, "Upstream unavailable");
   }

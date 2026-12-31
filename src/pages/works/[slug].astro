@@ -17,6 +17,9 @@ let Content: any = null;
 if (!work.bodyHtml && work.entry) {
   Content = (await render(work.entry as any)).Content;
 }
+const safeBodyHtml = work.bodyHtml
+  ? work.bodyHtml.replace(/<pre(?![^>]*\btabindex=)/gi, '<pre tabindex="0"')
+  : undefined;
 ---
 
 <Page title={name} description={summary} path={work.url} tone={tone} type="article">
@@ -40,7 +43,7 @@ if (!work.bodyHtml && work.entry) {
                   {
                     shot.astroImg
                       ? <Image src={shot.astroImg as any} alt={shot.alt} widths={[640, 1080, 1800]} sizes={i ? "(min-width: 48rem) 46vw, 92vw" : "92vw"} loading={i ? "lazy" : "eager"} />
-                      : <img src={shot.src} alt={shot.alt} loading={i ? "lazy" : "eager"} />
+                      : <img src={shot.src} alt={shot.alt} width="1280" height="800" loading={i ? "lazy" : "eager"} decoding="async" />
                   }
                   <figcaption>{shot.caption}</figcaption>
                 </figure>
@@ -58,7 +61,7 @@ if (!work.bodyHtml && work.entry) {
       )
     }
     <article class="prose">
-      {work.bodyHtml ? <Fragment set:html={work.bodyHtml} /> : Content && <Content />}
+      {safeBodyHtml ? <Fragment set:html={safeBodyHtml} /> : Content && <Content />}
     </article>
     <p class="next"><span>Next</span> <a href={next.url}>{next.name}</a></p>
   </div>

@@ -46,6 +46,7 @@ var (
 
 	tableOpenRe  = regexp.MustCompile(`<table(\s[^>]*)?>`)
 	tableCloseRe = regexp.MustCompile(`</table>`)
+	preOpenRe    = regexp.MustCompile(`<pre(\s[^>]*)?>`)
 	sanitizer    = buildSanitizer()
 )
 
@@ -56,6 +57,7 @@ func buildSanitizer() *bluemonday.Policy {
 		"div", "pre", "code", "span", "table", "figure", "figcaption", "img",
 	)
 	p.AllowAttrs("role", "tabindex", "aria-label").OnElements("div")
+	p.AllowAttrs("tabindex").OnElements("pre")
 	p.AllowAttrs("loading", "width", "height", "decoding").OnElements("img")
 	p.AllowElements("figure", "figcaption", "mark", "kbd", "details", "summary")
 	return p
@@ -104,9 +106,11 @@ func RenderMarkdown(src string) (string, []Heading, error) {
 		return "", nil, fmt.Errorf("render markdown: %w", err)
 	}
 
-	// Wrap tables in `.wide` scrollable container (mirrors src/lib/wide.mjs).
+	// Wrap tables in `.wide` scrollable container and make `<pre>` focusable
+	// for keyboard scrolling (mirrors src/lib/wide.mjs).
 	wrapped := tableOpenRe.ReplaceAllString(buf.String(), `<div class="wide" role="group" tabindex="0" aria-label="Table"><table$1>`)
 	wrapped = tableCloseRe.ReplaceAllString(wrapped, `</table></div>`)
+	wrapped = preOpenRe.ReplaceAllString(wrapped, `<pre tabindex="0"$1>`)
 
 	safe := sanitizer.Sanitize(wrapped)
 	return safe, headings, nil

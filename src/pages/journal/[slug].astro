@@ -21,6 +21,9 @@ if (!piece.bodyHtml && piece.entry) {
 }
 const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const also = Object.entries(piece.also);
+const safeBodyHtml = piece.bodyHtml
+  ? piece.bodyHtml.replace(/<pre(?![^>]*\btabindex=)/gi, '<pre tabindex="0"')
+  : undefined;
 ---
 
 <Page title={piece.title} description={piece.summary} path={piece.path} lang={piece.lang} type="article">
@@ -44,7 +47,7 @@ const also = Object.entries(piece.also);
       )
     }
     <article class="prose" lang={piece.lang}>
-      {piece.bodyHtml ? <Fragment set:html={piece.bodyHtml} /> : Content && <Content />}
+      {safeBodyHtml ? <Fragment set:html={safeBodyHtml} /> : Content && <Content />}
     </article>
     {
       also.length > 0 && (

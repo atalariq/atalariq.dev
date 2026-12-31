@@ -252,8 +252,17 @@ const syncListenBrainz = async () => {
         const remote = caaId
           ? `https://coverartarchive.org/release/${caaMbid}/${caaId}-250.jpg`
           : `https://coverartarchive.org/release/${caaMbid}/front-250`;
-        const fallback = art.getAttribute("src")?.startsWith("/covers/") ? art.getAttribute("src") : "/covers/1d169eee-32ea-401e-a73d-7a679b4faa42.jpg";
-        art.src = `/api/media/?u=${encodeURIComponent(remote)}&f=${encodeURIComponent(fallback)}`;
+        const currentRemote = (() => {
+          try {
+            return new URL(art.src, location.href).searchParams.get("u");
+          } catch {
+            return null;
+          }
+        })();
+        if (currentRemote !== remote) {
+          const fallback = art.getAttribute("src")?.startsWith("/covers/") ? art.getAttribute("src") : "/covers/1d169eee-32ea-401e-a73d-7a679b4faa42.jpg";
+          art.src = `/api/media/?u=${encodeURIComponent(remote)}&f=${encodeURIComponent(fallback)}`;
+        }
         art.alt = `Album cover for ${title}`;
       }
     }

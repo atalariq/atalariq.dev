@@ -208,30 +208,8 @@ a:hover {
   view-transition-name: status;
 }
 
-/* ── Backgrounds ────────────────────────────────────────────────────
-   Each section is a buffer of its own characters. The ink is the dark of the
-   coloured blocks, which is the same in both themes. */
-#story {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E~%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E~%3C/text%3E%3C/svg%3E");
-}
-#works {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3Efn%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%7B%20%7D%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E=%26gt%3B%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E::%3C/text%3E%3C/svg%3E");
-}
-#journey {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%94%9C%E2%94%80%E2%94%80%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%94%82%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%94%9C%E2%94%80%E2%94%80%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%E2%94%94%E2%94%80%E2%94%80%3C/text%3E%3C/svg%3E");
-}
-#journal {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%C2%B6%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%C2%A7%3C/text%3E%3C/svg%3E");
-}
-#frames {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%96%91%E2%96%91%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%96%92%E2%96%92%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%96%93%E2%96%93%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%E2%96%92%E2%96%92%3C/text%3E%3C/svg%3E");
-}
-#after-hours {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%99%AA%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E");
-}
-#now {
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%24%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%9D%AF%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E_%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%7C%3C/text%3E%3C/svg%3E");
-}
+/* Section backgrounds live in craft.css so multi-layer patterns and glyph
+   tiles share one coordinated background-size declaration without distortion. */
 
 /* ── Things to find: eggs.js ────────────────────────────────────── */
 .wipe {

@@ -60,9 +60,12 @@ export async function journey(cmsUrl?: string): Promise<JourneyItem[]> {
     }));
 }
 
-export async function frames(cmsUrl?: string): Promise<AlbumItem[]> {
-  const cms = await loadAlbums("frames", cmsUrl);
-  if (cms.source === "cms" && cms.data.length > 0) return cms.data;
+export async function frames(cmsUrl?: string, prefetched?: AlbumItem[] | null): Promise<AlbumItem[]> {
+  if (prefetched && prefetched.length > 0) return prefetched;
+  if (prefetched === undefined) {
+    const cms = await loadAlbums("frames", cmsUrl);
+    if (cms.source === "cms" && cms.data.length > 0) return cms.data;
+  }
 
   return (await getCollection("creations"))
     .filter((entry) => entry.data.published !== false)
@@ -90,6 +93,24 @@ export async function frames(cmsUrl?: string): Promise<AlbumItem[]> {
           ]
         : [],
     }));
+}
+
+export async function allAlbumsBySpace(cmsUrl?: string): Promise<Record<AlbumSpace, AlbumItem[]>> {
+  const empty: Record<AlbumSpace, AlbumItem[]> = {
+    frames: [],
+    works: [],
+    cinema: [],
+    sound: [],
+    library: [],
+    gaming: [],
+    trails: [],
+    cafes: [],
+  };
+  const { data } = await loadAlbums(undefined, cmsUrl);
+  for (const album of data) {
+    if (album.space in empty) empty[album.space].push(album);
+  }
+  return empty;
 }
 
 export async function albumsBySpace(space: AlbumSpace, cmsUrl?: string): Promise<AlbumItem[]> {

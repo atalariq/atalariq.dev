@@ -2,12 +2,21 @@
 // Dynamic `Now` panel: pulls live status from PocketBase CMS, live album art
 // from ListenBrainz + Cover Art Archive, and live latest movie poster from
 // Letterboxd RSS, falling back cleanly when offline.
-import { loadFeeds, loadNowMedia } from "../modules/feeds";
+import { loadFeeds, loadNowMedia, type LiveFeeds } from "../modules/feeds";
 import { loadNow } from "../modules/now";
 import { day } from "../lib/writing";
 import Pane from "./Pane.astro";
 
-const [{ data: now, source }, { data: feeds }, media] = await Promise.all([loadNow(), loadFeeds(), loadNowMedia()]);
+interface Props {
+  feeds?: LiveFeeds;
+}
+
+const [{ data: now, source }, feedsResult, media] = await Promise.all([
+  loadNow(),
+  Astro.props.feeds ? Promise.resolve({ data: Astro.props.feeds }) : loadFeeds(),
+  loadNowMedia(),
+]);
+const feeds = feedsResult.data;
 const latestTrack = media.track;
 const latestFilm = media.film;
 ---

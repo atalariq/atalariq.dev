@@ -185,7 +185,7 @@ async function fetchLatestTrack(fallback: NowTrack | null): Promise<NowTrack | n
   try {
     const ask = async (path: string) => {
       const res = await fetch(`https://api.listenbrainz.org/1/user/atalariq/${path}`, {
-        signal: AbortSignal.timeout(2500),
+        signal: AbortSignal.timeout(1500),
       });
       if (!res.ok) return null;
       const json = (await res.json()) as {
@@ -209,8 +209,8 @@ async function fetchLatestTrack(fallback: NowTrack | null): Promise<NowTrack | n
       return json.payload?.listens?.[0] ?? null;
     };
 
-    const playing = await ask("playing-now");
-    const entry = playing ?? (await ask("listens?count=1"));
+    const [playing, recent] = await Promise.all([ask("playing-now"), ask("listens?count=1")]);
+    const entry = playing ?? recent;
     const meta = entry?.track_metadata;
     if (!meta?.track_name) return fallback;
 

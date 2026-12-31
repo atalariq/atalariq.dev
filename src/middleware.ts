@@ -45,8 +45,19 @@ async function buildCsp(html: string, assetsOrigin: string): Promise<string> {
   ].join("; ");
 }
 
+function getEdgeCache(): Cache | null {
+  try {
+    if (typeof caches !== "undefined" && "default" in caches) {
+      return (caches as unknown as { default: Cache }).default;
+    }
+  } catch {
+    // Non-Workers runtime (Bun tests / Node dev)
+  }
+  return null;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname } = context.url;
+  const { pathname, hostname, search } = context.url;
   const hit = matchRedirect(pathname);
   if (hit) {
     const target = hit.location.startsWith("http") ? hit.location : new URL(hit.location, context.url).toString();
@@ -56,6 +67,36 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
 
+  const hostHeader = (context.request.headers.get("host") ?? hostname).toLowerCase();
+  const isLocal =
+    hostname === "127.0.0.1" ||
+    hostname === "localhost" ||
+    hostHeader.startsWith("127.0.0.1") ||
+    hostHeader.startsWith("localhost");
+  const cacheable =
+    context.request.method === "GET" &&
+    search === "" &&
+    !pathname.startsWith("/api/") &&
+    !isLocal &&
+    !context.request.headers.has("authorization");
+  const edgeCache = cacheable ? getEdgeCache() : null;
+  const cacheKey = edgeCache ? new Request(context.url.toString(), { method: "GET" }) : null;
+
+  if (edgeCache && cacheKey) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        return new Response(cached.body, {
+          status: cached.status,
+          statusText: cached.statusText,
+          headers: new Headers(cached.headers),
+        });
+      }
+    } catch {
+      // Fall through to origin render
+    }
+  }
+
   const response = await next();
   const headers = new Headers(response.headers);
   for (const [k, v] of Object.entries(BASE_SECURITY_HEADERS)) {
@@ -63,6 +104,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const contentType = headers.get("content-type") ?? "";
+  let out: Response;
   if (contentType.includes("text/html")) {
     const html = await response.text();
     const { ASSETS_URL } = await getEnv();
@@ -76,19 +118,43 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (response.status === 200 && !headers.has("cache-control")) {
       headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
     }
-    return new Response(html, {
+    out = new Response(html, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  } else {
+    if (response.status === 200 && !headers.has("cache-control") && contentType.includes("application/json")) {
+      headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+    }
+    out = new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
     });
   }
 
-  if (response.status === 200 && !headers.has("cache-control") && contentType.includes("application/json")) {
-    headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
+  if (
+    edgeCache &&
+    cacheKey &&
+    out.status === 200 &&
+    (contentType.includes("text/html") || contentType.includes("application/json"))
+  ) {
+    try {
+      const cleanHeaders = new Headers(out.headers);
+      for (const name of [...cleanHeaders.keys()]) {
+        if (name.toLowerCase().startsWith("x-astro-")) cleanHeaders.delete(name);
+      }
+      const toCache = new Response(out.clone().body, {
+        status: out.status,
+        statusText: out.statusText,
+        headers: cleanHeaders,
+      });
+      await edgeCache.put(cacheKey, toCache);
+    } catch {
+      // Ignore cache write errors
+    }
   }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+
+  return out;
 });

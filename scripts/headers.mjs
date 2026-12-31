@@ -44,6 +44,16 @@ ${line}
 # These names change with their content.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Static design tokens and bundled media assets.
+/tokens/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/posters/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/covers/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 `,
 );
 console.log(`Security headers: ${hashes.size} inline scripts allowed, ${pages.length} static pages (${root}).`);

@@ -1,5 +1,5 @@
-// Rehype: a wide table scrolls in its own box, so the page never does. The box
-// takes keyboard focus, or a keyboard could not scroll it.
+// Rehype: a wide table scrolls in its own box, and code blocks take keyboard
+// focus, so a keyboard reader can always scroll horizontal regions on small screens.
 const box = (table) => ({
   type: "element",
   tagName: "div",
@@ -9,7 +9,14 @@ const box = (table) => ({
 
 export const wide = () => (tree) => {
   const visit = (node) => {
-    node.children = node.children?.map((child) => (visit(child), child.tagName === "table" ? box(child) : child));
+    node.children = node.children?.map((child) => {
+      visit(child);
+      if (child.tagName === "table") return box(child);
+      if (child.tagName === "pre") {
+        child.properties = { ...(child.properties ?? {}), tabIndex: 0 };
+      }
+      return child;
+    });
   };
   visit(tree);
 };

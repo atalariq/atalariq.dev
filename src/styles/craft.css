@@ -31,52 +31,56 @@ pre *::selection {
   color: var(--bg-dim);
 }
 
-/* ── Architectural blueprint backgrounds per section ────────────── */
-/* Subtle low-alpha geometry layered on --tone so AA text contrast stays intact. */
+/* ── Architectural blueprint + buffer glyph backgrounds ─────────── */
+/* Subtle low-alpha geometry layered cleanly with 96x96 monospace buffer glyphs
+   so every layer keeps its true aspect ratio and AA text contrast stays intact. */
 .block {
   position: relative;
 }
 #story {
   background-image:
     linear-gradient(to right, color-mix(in oklch, var(--bg-dim) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--bg-dim) 7%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to bottom, color-mix(in oklch, var(--bg-dim) 7%, transparent) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E~%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E~%3C/text%3E%3C/svg%3E");
+  background-size: 32px 32px, 32px 32px, 96px 96px;
 }
 #works {
-  background-image: radial-gradient(color-mix(in oklch, var(--bg-dim) 14%, transparent) 1.25px, transparent 1.25px);
-  background-size: 20px 20px;
+  background-image:
+    radial-gradient(color-mix(in oklch, var(--bg-dim) 13%, transparent) 1.25px, transparent 1.25px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3Efn%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%7B%20%7D%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E=%26gt%3B%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E::%3C/text%3E%3C/svg%3E");
+  background-size: 24px 24px, 96px 96px;
 }
 #journey {
-  background-image: linear-gradient(
-    to right,
-    color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%94%9C%E2%94%80%E2%94%80%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%94%82%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%94%9C%E2%94%80%E2%94%80%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%E2%94%94%E2%94%80%E2%94%80%3C/text%3E%3C/svg%3E");
+  background-size: 48px 48px, 96px 96px;
 }
 #journal {
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 100% 28px;
+  background-image:
+    linear-gradient(to bottom, color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%C2%B6%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%C2%A7%3C/text%3E%3C/svg%3E");
+  background-size: 100% 28px, 96px 96px;
 }
 #frames {
   background-image:
-    radial-gradient(color-mix(in oklch, var(--bg-dim) 14%, transparent) 1px, transparent 1px),
-    linear-gradient(to right, color-mix(in oklch, var(--bg-dim) 5%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px, 96px 96px;
+    radial-gradient(color-mix(in oklch, var(--bg-dim) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in oklch, var(--bg-dim) 5%, transparent) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%96%91%E2%96%91%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%96%92%E2%96%92%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%96%93%E2%96%93%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%E2%96%92%E2%96%92%3C/text%3E%3C/svg%3E");
+  background-size: 24px 24px, 96px 96px, 96px 96px;
 }
 #after-hours {
-  background-image: radial-gradient(color-mix(in oklch, var(--bg-dim) 11%, transparent) 1.2px, transparent 1.2px);
-  background-size: 18px 18px;
+  background-image:
+    radial-gradient(color-mix(in oklch, var(--bg-dim) 11%, transparent) 1.2px, transparent 1.2px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%99%AA%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E");
+  background-size: 20px 20px, 96px 96px;
 }
 #now {
   background-image:
     linear-gradient(to right, color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(to bottom, color-mix(in oklch, var(--bg-dim) 8%, transparent) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.09%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%24%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%9D%AF%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E_%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%7C%3C/text%3E%3C/svg%3E");
+  background-size: 24px 24px, 24px 24px, 96px 96px;
 }
 
 /* ── Bold #now borders, vibrant colour-blocked mosaic & media art ─ */
@@ -142,8 +146,7 @@ pre *::selection {
 }
 @keyframes sub-reveal {
   from {
-    opacity: 0.25;
-    transform: translateY(18px) scaleX(0.92);
+    transform: translateY(14px) scaleX(0.94);
   }
 }
 
@@ -221,10 +224,6 @@ pre *::selection {
   position: relative;
   font-variant-numeric: tabular-nums;
 }
-.block[data-index] > .top > h2::before,
-.block[data-index] > h2::before {
-  content: attr(data-index);
-}
 .sec-idx {
   display: inline-block;
   margin-right: 0.45rem;
@@ -280,6 +279,9 @@ pre *::selection {
   .hero-stickers,
   .quick .find-pill {
     display: none;
+  }
+  #now .now-panes > .now-media-cell {
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
