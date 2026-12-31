@@ -1,5 +1,6 @@
 // Every published note and journal entry, newest first, with its address here.
 import { getCollection } from "astro:content";
+import { address } from "./address.mjs";
 import { onlyPublished, sortByDateDesc } from "./collections";
 
 const KINDS = ["log", "notes"] as const;
@@ -14,7 +15,7 @@ export async function writing() {
         title: entry.data.title,
         summary: "summary" in entry.data ? entry.data.summary : entry.data.description,
         lang: entry.data.lang,
-        path: `/${kind}/${entry.id}/`,
+        path: address(kind, entry.id),
       })),
     ),
   );

@@ -15,14 +15,14 @@ const { title, description, path, lang = "en", type } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <Head title={`${title} · ${NAME}`} description={description} path={path} type={type} />
   </head>
   <body>
-    <a class="skip" href="#text">Skip to text</a>
+    <a class="skip" href="#content:text" lang="en">Skip to text</a>
     <header class="top block success" data-theme="dark">
-      <nav aria-label="Site">
+      <nav aria-label="Site" lang="en">
         <a href="/">Atalariq</a>
         <a href="/writing/" aria-current={path === "/writing/" ? "page" : undefined}>Writing</a>
         <ThemeButton />
@@ -30,10 +30,10 @@ const { title, description, path, lang = "en", type } = Astro.props;
       <h1 lang={lang}>{title}</h1>
       <slot name="meta" />
     </header>
-    <main id="text">
+    <main id="content:text">
       <slot />
     </main>
-    <footer>
+    <footer lang="en">
       <a href="/writing/">All writing</a>
       <a href="/rss.xml">RSS</a>
       <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>

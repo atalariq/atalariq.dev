@@ -17,8 +17,9 @@ function stop(message) {
   process.exit(1);
 }
 function run(...command) {
-  const { exitCode } = Bun.spawnSync(command, { stdio: ["inherit", "inherit", "inherit"] });
-  if (exitCode) stop(`Stopped: \`${command.join(" ")}\` failed. Nothing was published.`);
+  // A killed command has no exit code, so ask for success.
+  const { success } = Bun.spawnSync(command, { stdio: ["inherit", "inherit", "inherit"] });
+  if (!success) stop(`Stopped: \`${command.join(" ")}\` failed. Nothing was published.`);
 }
 
 if (flags.includes("--fresh")) run("bun", "run", "data");
@@ -27,7 +28,14 @@ run("bun", "run", "build");
 
 const response = await fetch(`${LIVE}/sitemap.xml`).catch((error) => stop(`Cannot reach ${LIVE}: ${error.message}`));
 if (!response.ok) stop(`Cannot read the live site: ${LIVE}/sitemap.xml answered ${response.status}.`);
-const { added, removed } = changes(pages(await response.text()), pages(readFileSync("dist/sitemap.xml", "utf8")));
+const text = await response.text();
+let live;
+try {
+  live = pages(text);
+} catch {
+  stop(`${LIVE}/sitemap.xml is not a sitemap. Nothing was published.`);
+}
+const { added, removed } = changes(live, pages(readFileSync("dist/sitemap.xml", "utf8")));
 
 console.log("");
 for (const path of added) console.log(`  new      ${path}`);

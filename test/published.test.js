@@ -10,7 +10,7 @@ afterAll(() => rmSync(vault, { recursive: true }));
 describe("only notes marked publish: true are loaded", () => {
   test("needs the flag in the frontmatter", () => {
     expect(isPublished("---\ntitle: a\npublish: true\n---\n")).toBe(true);
-    for (const text of ["---\npublish: false\n---\n", "---\ntitle: a\n---\npublish: true\n", "publish: true", ""])
+    for (const text of ["---\npublish: false\n---\n", "---\ntitle: a\n---\npublish: true\n", "publish: true", "", "---\n---\n```yaml\npublish: true\n---\n```\n", "---\ntitle: [\npublish: true\n---\n"])
       expect(isPublished(text)).toBe(false);
   });
 

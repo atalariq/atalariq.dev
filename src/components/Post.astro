@@ -13,7 +13,7 @@ const updated = "updated" in data ? data.updated : undefined;
 ---
 
 <Page title={piece.title} description={piece.summary} path={piece.path} lang={lang} type="article">
-  <p slot="meta" class="meta">
+  <p slot="meta" class="meta" lang="en">
     <time datetime={data.date.toISOString()}>{day(data.date)}</time>
     {updated && <>, updated <time datetime={updated.toISOString()}>{day(updated)}</time></>}
     <abbr title={`In ${LANGUAGE[lang]}`}>{lang.toUpperCase()}</abbr>
@@ -22,7 +22,7 @@ const updated = "updated" in data ? data.updated : undefined;
     {
       outline.length > 3 && (
         <details class="outline">
-          <summary>On this page</summary>
+          <summary lang="en">On this page</summary>
           <ul lang={lang}>
             {outline.map(({ depth, slug, text }) => (
               <li class={`h${depth}`}><a href={`#${slug}`}>{text}</a></li>

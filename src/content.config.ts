@@ -9,7 +9,7 @@ export const collections = {
     schema: logSchema,
   }),
   notes: defineCollection({
-    loader: glob({ pattern: [...publishedOnly("./src/content/notes"), "!refs/**"], base: "./src/content/notes" }),
+    loader: glob({ pattern: publishedOnly("./src/content/notes"), base: "./src/content/notes" }),
     schema: notesSchema,
   }),
 };

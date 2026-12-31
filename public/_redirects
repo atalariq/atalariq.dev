@@ -5,18 +5,20 @@
 /notes/ /writing/#notes 301
 
 # Repositories with their own GitHub Pages site. They used to share this domain.
-# 302 until the move is proven: browsers never forget a 301.
-/wana https://atalariq.github.io/wana/ 302
-/wana/* https://atalariq.github.io/wana/:splat 302
-/comprehensive-rust https://atalariq.github.io/comprehensive-rust/ 302
-/comprehensive-rust/* https://atalariq.github.io/comprehensive-rust/:splat 302
-/eng-practices https://atalariq.github.io/eng-practices/ 302
-/eng-practices/* https://atalariq.github.io/eng-practices/:splat 302
-/missing-semester https://atalariq.github.io/missing-semester/ 302
-/missing-semester/* https://atalariq.github.io/missing-semester/:splat 302
-/nixos-and-flakes-book-id https://atalariq.github.io/nixos-and-flakes-book-id/ 302
-/nixos-and-flakes-book-id/* https://atalariq.github.io/nixos-and-flakes-book-id/:splat 302
-/system-design-primer https://atalariq.github.io/system-design-primer/ 302
-/system-design-primer/* https://atalariq.github.io/system-design-primer/:splat 302
-/odin-recipes https://atalariq.github.io/odin-recipes/ 302
-/odin-recipes/* https://atalariq.github.io/odin-recipes/:splat 302
+# 302 until the move is proven: browsers never forget a 301. They may also still
+# remember GitHub's old 301 back to this domain, for the plain address. The query
+# makes it a new address, so nobody ends up in a loop.
+/wana https://atalariq.github.io/wana/?from=atalariq.dev 302
+/wana/* https://atalariq.github.io/wana/:splat?from=atalariq.dev 302
+/comprehensive-rust https://atalariq.github.io/comprehensive-rust/?from=atalariq.dev 302
+/comprehensive-rust/* https://atalariq.github.io/comprehensive-rust/:splat?from=atalariq.dev 302
+/eng-practices https://atalariq.github.io/eng-practices/?from=atalariq.dev 302
+/eng-practices/* https://atalariq.github.io/eng-practices/:splat?from=atalariq.dev 302
+/missing-semester https://atalariq.github.io/missing-semester/?from=atalariq.dev 302
+/missing-semester/* https://atalariq.github.io/missing-semester/:splat?from=atalariq.dev 302
+/nixos-and-flakes-book-id https://atalariq.github.io/nixos-and-flakes-book-id/?from=atalariq.dev 302
+/nixos-and-flakes-book-id/* https://atalariq.github.io/nixos-and-flakes-book-id/:splat?from=atalariq.dev 302
+/system-design-primer https://atalariq.github.io/system-design-primer/?from=atalariq.dev 302
+/system-design-primer/* https://atalariq.github.io/system-design-primer/:splat?from=atalariq.dev 302
+/odin-recipes https://atalariq.github.io/odin-recipes/?from=atalariq.dev 302
+/odin-recipes/* https://atalariq.github.io/odin-recipes/:splat?from=atalariq.dev 302

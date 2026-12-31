@@ -34,8 +34,8 @@ wana design system. Change them there, then copy them again.
 - Refresh the films, music, articles, commits and skill names: `bun run data`. It reads public
   sources only. A source that fails keeps its last snapshot.
 - Unit tests: `bun test`
-- `bun run build` also fails when the build holds an image or a sentence from a
-  note that is not marked `publish: true`
+- `bun run build` also fails when the build holds an image, a sentence or a page
+  from a note that is not marked `publish: true`, or misses a published one
 - E2E tests: `bun run build`, then `bun run test:e2e`. Playwright serves `dist/`
   on port 4321 and uses the system Chrome. If Chrome is not at its usual path,
   set `CHROME_PATH`.
@@ -48,7 +48,8 @@ terminal is about to be seen. Nothing typed there leaves the browser.
 
 ## Publish
 
-1. In the vault, set `publish: true` on a note in `notes/` or `logs/weekly/`. A
+1. In the vault, set `publish: true` on a note in `notes/` or `logs/weekly/`.
+   Notes in `notes/refs/` never go out. A
    note needs `title`, `date`, `description` and `topic`; a journal entry needs
    `title`, `date` and `summary`. Add `lang: en` when the text is in English.
 2. Run `bun run publish`. It builds the site, lists the pages that appear or
@@ -59,17 +60,18 @@ The first time, log in with `bunx wrangler login`.
 
 ## Move atalariq.dev to Cloudflare
 
-The order matters. While GitHub Pages still has the custom domain, it sends
-`atalariq.github.io/wana/` back to `atalariq.dev/wana/`, and the redirects here
-would loop.
-
-1. Remove the custom domain from the GitHub Pages settings of this repository.
-   `atalariq.github.io/wana/` must then answer 200.
-2. Add `atalariq.dev` and `www.atalariq.dev` to the Pages project, and point the
-   DNS records at it.
-3. Check every address in `public/_redirects`.
-4. Redirect `journey.atalariq.dev/*` to the same path here.
-5. Rename this repository.
+1. Verify `atalariq.dev` in the settings of the GitHub account (Settings, Pages),
+   so nobody else can claim it on GitHub during the move.
+2. Publish, so that the Pages project holds the complete site.
+3. Add `atalariq.dev` and `www.atalariq.dev` to the Pages project, and point the
+   DNS records at it. The homepage now comes from Cloudflare.
+4. Right after that, remove the custom domain from the GitHub Pages settings of
+   this repository, and delete `public/CNAME`. Until you do, GitHub sends
+   `atalariq.github.io/wana/` back to `atalariq.dev/wana/`, so the project
+   addresses loop.
+5. Check every address in `public/_redirects`.
+6. Redirect `journey.atalariq.dev/*` to the same path here.
+7. Rename this repository.
 
 To go back, restore the custom domain on GitHub and the old DNS records.
 
