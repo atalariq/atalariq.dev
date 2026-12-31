@@ -243,6 +243,7 @@ export function initNeovimUI(opts: {
   }
 
   function closeTelescope() {
+    input.blur(); // WebKit sends the next key here, even when the dialog is gone
     if (dialog.open) dialog.close();
     opts.setMode("NORMAL");
     prevFocus?.focus?.({ preventScroll: true });

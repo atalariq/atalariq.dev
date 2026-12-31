@@ -838,6 +838,13 @@ time {
   .panes.five {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+  /* The page of the work has the rest. */
+  .five :not(.main) > .pane p:not(.small) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
   .five .lately {
     grid-column: span 2;
   }
@@ -882,6 +889,7 @@ time {
     aspect-ratio: auto;
   }
   #works .main img {
+    flex-basis: 0px; /* 0% would mean the height of the picture */
     min-height: 0;
     aspect-ratio: auto;
   }

@@ -55,7 +55,7 @@ func TestMigrationsAndRecordHooks(t *testing.T) {
 	if strings.Contains(gotHTML, "<script") {
 		t.Fatalf("XSS leaked into body_html: %s", gotHTML)
 	}
-	if !strings.Contains(gotHTML, `<div class="wide" role="group" tabindex="0"><table>`) {
+	if !strings.Contains(gotHTML, `<div class="wide" role="group" tabindex="0" aria-label="Table"><table>`) {
 		t.Fatalf("table wrapper missing in body_html: %s", gotHTML)
 	}
 	var headings []Heading

@@ -43,6 +43,9 @@ test("Vim edits a file, and bash sees the change", async ({ page }) => {
 test("the keyboard can always leave the terminal", async ({ page, isMobile }) => {
   test.skip(isMobile);
   await open(page);
+  // The terminal comes first on its page, and a browser without a window has no
+  // toolbar to go back to. So there is a link to go back to.
+  await page.evaluate(() => document.body.prepend(Object.assign(document.createElement("a"), { href: "/", textContent: "Before" })));
   const inside = () => page.evaluate(() => !!document.activeElement.closest(".xterm"));
   expect(await inside()).toBe(true);
   await page.keyboard.press("Tab");

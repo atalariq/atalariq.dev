@@ -605,7 +605,10 @@
           const { html } = await api("POST", "/api/studio/preview", { markdown: $("edBody").value });
           $("edPreview").innerHTML = html || `<p style="color:var(--muted)">(empty)</p>`;
         } catch (err) {
-          $("edPreview").innerHTML = `<p class="status err">${err.message}</p>`;
+          const p = document.createElement("p");
+          p.className = "status err";
+          p.textContent = err?.message || "Preview failed";
+          $("edPreview").replaceChildren(p);
         }
       }
 

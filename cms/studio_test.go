@@ -61,6 +61,12 @@ func TestStudioRoutes(t *testing.T) {
 			ExpectedStatus:  http.StatusOK,
 			ExpectedContent: []string{"atalariq.dev/write", "Quicknote"},
 			TestAppFactory:  setup,
+			AfterTestFunc: func(t testing.TB, _ *tests.TestApp, res *http.Response) {
+				csp := res.Header.Get("Content-Security-Policy")
+				if !strings.Contains(csp, "script-src 'self' 'sha256-") || !strings.Contains(csp, "frame-ancestors 'none'") {
+					t.Fatalf("unexpected studio CSP: %q", csp)
+				}
+			},
 		},
 		{
 			Name:            "POST /api/studio/preview requires superuser auth",

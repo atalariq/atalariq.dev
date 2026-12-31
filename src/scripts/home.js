@@ -63,6 +63,7 @@ function play() {
   });
   const cue = CUES.findLastIndex((at) => p >= at);
   lines.forEach((line, i) => line.classList.toggle("on", i === cue));
+  disk.classList.toggle("telling", p > 0.03 && p < 0.97); // the stickers make way
   for (const list of contents) list.classList.toggle("on", list.dataset.era === lines[cue].dataset.era);
   wake();
 }
@@ -252,7 +253,7 @@ const syncListenBrainz = async () => {
           ? `https://coverartarchive.org/release/${caaMbid}/${caaId}-250.jpg`
           : `https://coverartarchive.org/release/${caaMbid}/front-250`;
         const fallback = art.getAttribute("src")?.startsWith("/covers/") ? art.getAttribute("src") : "/covers/1d169eee-32ea-401e-a73d-7a679b4faa42.jpg";
-        art.src = `/api/media?u=${encodeURIComponent(remote)}&f=${encodeURIComponent(fallback)}`;
+        art.src = `/api/media/?u=${encodeURIComponent(remote)}&f=${encodeURIComponent(fallback)}`;
         art.alt = `Album cover for ${title}`;
       }
     }

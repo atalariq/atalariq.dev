@@ -55,7 +55,7 @@ func buildSanitizer() *bluemonday.Policy {
 	p.AllowAttrs("class").Matching(regexp.MustCompile(`^[a-zA-Z0-9_\-\s]+$`)).OnElements(
 		"div", "pre", "code", "span", "table", "figure", "figcaption", "img",
 	)
-	p.AllowAttrs("role", "tabindex").OnElements("div")
+	p.AllowAttrs("role", "tabindex", "aria-label").OnElements("div")
 	p.AllowAttrs("loading", "width", "height", "decoding").OnElements("img")
 	p.AllowElements("figure", "figcaption", "mark", "kbd", "details", "summary")
 	return p
@@ -105,7 +105,7 @@ func RenderMarkdown(src string) (string, []Heading, error) {
 	}
 
 	// Wrap tables in `.wide` scrollable container (mirrors src/lib/wide.mjs).
-	wrapped := tableOpenRe.ReplaceAllString(buf.String(), `<div class="wide" role="group" tabindex="0"><table$1>`)
+	wrapped := tableOpenRe.ReplaceAllString(buf.String(), `<div class="wide" role="group" tabindex="0" aria-label="Table"><table$1>`)
 	wrapped = tableCloseRe.ReplaceAllString(wrapped, `</table></div>`)
 
 	safe := sanitizer.Sanitize(wrapped)

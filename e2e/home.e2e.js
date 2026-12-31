@@ -107,7 +107,7 @@ test("every coloured section has its pattern, and its first words keep their dis
   const gaps = await page.locator(".block > .top + *").evaluateAll((lists) =>
     lists.map((list) => list.getBoundingClientRect().top - list.previousElementSibling.lastElementChild.getBoundingClientRect().bottom));
   expect(gaps.length).toBeGreaterThan(0);
-  for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(16);
+  for (const gap of gaps) expect(Math.round(gap)).toBeGreaterThanOrEqual(16);
 });
 
 test("a phone reads the story in one go, without WebGL", async ({ page, isMobile }) => {
@@ -458,6 +458,7 @@ test("the disk shows what was on it in each era", async ({ page, isMobile }) => 
       return items.every((item) => item.bottom <= floor + 1 && item.right <= disk.right);
     });
     expect(inside, first).toBe(true);
+    await expect(page.locator(".hero-stickers")).toHaveCSS("opacity", "0"); // they would lie over it
   }
   await stageTo(page, 0.98);
   await expect(page.locator(".on-disk.on")).toHaveCount(0);

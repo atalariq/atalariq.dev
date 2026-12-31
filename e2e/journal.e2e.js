@@ -27,12 +27,11 @@ test("the outline jumps to a heading", async ({ page }) => {
 
 test("wide tables scroll in their own box, never the page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["/journal/", NOTE, "/journal/2026-w24/", "/journal/menulis-itu-susah/"]) {
+  for (const path of ["/journal/", "/journal/2026-w24/", "/journal/menulis-itu-susah/", NOTE]) {
     await page.goto(path);
     const [scroll, client] = await page.evaluate(() => [document.scrollingElement.scrollWidth, document.scrollingElement.clientWidth]);
     expect(scroll, path).toBeLessThanOrEqual(client);
   }
-  await page.goto(NOTE);
   const table = page.getByRole("group", { name: "Table" }).first();
   expect(await table.evaluate((box) => box.scrollWidth > box.clientWidth)).toBe(true);
   await table.focus();

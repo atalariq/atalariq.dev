@@ -155,7 +155,12 @@ pre *::selection {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  pointer-events: none;
+  pointer-events: none; /* the letters under them are links */
+  transition: opacity 0.2s;
+}
+/* While the story plays, the disk is for what was on it. */
+.play .telling .hero-stickers {
+  opacity: 0;
 }
 .hero-stickers-row {
   display: flex;
@@ -179,13 +184,7 @@ pre *::selection {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   box-shadow: 3px 3px 0 rgb(0 0 0 / 0.35);
-  pointer-events: auto;
   transform: rotate(var(--tilt, 0deg));
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s;
-}
-.sticker:hover {
-  transform: rotate(0deg) translateY(-2px);
-  border-color: var(--warning);
 }
 .sticker.accent-chip {
   background: var(--warning);
@@ -286,7 +285,6 @@ pre *::selection {
 @media (prefers-reduced-motion: reduce) {
   .sticker {
     transform: none;
-    transition: none;
   }
   .contact-gl {
     display: none;

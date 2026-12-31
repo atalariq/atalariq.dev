@@ -303,7 +303,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
               const first = frame.photos[0];
               return (
                 <li class:list={{ "wide-2": i === 0 }}>
-                  <Pane name={`frames/${frame.slug}`} href={frame.url} tone="info" class={first ? "photo" : "vacant"}>
+                  <Pane name={`frames/${frame.slug.replace(/^frame-/, "")}`} href={frame.url} tone="info" class={first ? "photo" : "vacant"}>
                     {first && (
                       <button
                         type="button"

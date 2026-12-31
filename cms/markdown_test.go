@@ -29,7 +29,7 @@ Some text with <script>alert("xss")</script> and <img src="x" onerror="alert(1)"
 	if strings.Contains(html, "<script") || strings.Contains(html, "onerror") {
 		t.Fatalf("rendered HTML leaked unsafe markup:\n%s", html)
 	}
-	if !strings.Contains(html, `<div class="wide" role="group" tabindex="0"><table>`) {
+	if !strings.Contains(html, `<div class="wide" role="group" tabindex="0" aria-label="Table"><table>`) {
 		t.Fatalf("expected .wide table wrapper, got:\n%s", html)
 	}
 	if !strings.Contains(html, `class="hl-`) {

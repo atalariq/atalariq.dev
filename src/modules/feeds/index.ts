@@ -148,7 +148,7 @@ const decodeXml = (text: string) =>
     .replace(/&amp;/g, "&");
 
 function proxyMedia(remoteUrl: string, fallbackPath: string): string {
-  return `/api/media?u=${encodeURIComponent(remoteUrl)}&f=${encodeURIComponent(fallbackPath)}`;
+  return `/api/media/?u=${encodeURIComponent(remoteUrl)}&f=${encodeURIComponent(fallbackPath)}`;
 }
 
 async function fetchLatestFilm(fallback: NowFilm | null): Promise<NowFilm | null> {
