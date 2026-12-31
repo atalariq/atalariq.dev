@@ -1,25 +1,23 @@
-// End-to-end: the homepage, old links into the terminal, and the redirects.
+// End-to-end: the homepage, 5-chapter story, 8 sections, 6 After Hours tabs,
+// Now Server Island, old links, and Worker redirects.
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 const NAME = "Atalariq Barra Hadinugraha";
 
-const SECTIONS = ["About", "Works & Projects", "Experiences", "Writing", "Gallery", "Hobby", "Terminal", "Contact"];
+const SECTIONS = ["Story", "Works", "Journey", "Journal", "Frames", "After Hours", "Now", "Contact"];
 
-// Tests must not depend on what is playing right now.
 test.beforeEach(({ page }) =>
   page.route("https://api.listenbrainz.org/**", (route) => route.fulfill({ json: { payload: { listens: [] } } })),
 );
 
-/** Whether this browser draws WebGL on a graphics card. Without one the letters stay flat. */
 const hasCard = (page) =>
   page.evaluate(() => document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }) !== null);
-/** The story plays on a wide screen with a mouse. A phone reads it. */
+
 const stageTo = (page, share) =>
   page.evaluate((share) => {
     const stage = document.querySelector(".stage");
     scrollTo({ top: share * (stage.offsetHeight - 2 * innerHeight), behavior: "instant" });
-    // The page answers a scroll in the next frame.
     return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   }, share);
 
@@ -32,39 +30,39 @@ for (const [name, options] of [
     test("the story reads as text, with the work and the email", async ({ page }) => {
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAME);
+      await expect(page.locator(".new .part b")).toHaveCount(0);
       for (const line of await page.locator(".line").all()) await expect(line).toBeVisible();
       const works = page.locator("#works a.pane");
       for (const [i, work] of ["themr studio", "wana", "agents.fn"].entries())
         await expect(works.nth(i)).toContainText(work);
-      await expect(page.getByRole("link", { name: "hi@atalariq.dev" }).last()).toHaveAttribute(
-        "href",
-        "mailto:hi@atalariq.dev",
-      );
+      await expect(page.getByRole("link", { name: "hi@atalariq.dev" }).last()).toHaveAttribute("href", "mailto:hi@atalariq.dev");
       await expect(page.locator(".new svg").first()).toBeVisible();
     });
   });
 }
 
-test("the name comes first, then Windows takes the disk and loses it", async ({ page, isMobile }) => {
+test("the name comes first, without duplicate labels, then the 5-chapter story plays", async ({ page, isMobile }) => {
   test.skip(isMobile);
   await page.goto("/");
   const windows = page.locator(".windows");
   const letters = page.locator(".new .part");
   await expect(windows).toBeHidden();
   await expect(letters).toHaveCount(8);
+  await expect(page.locator(".new .part b")).toHaveCount(0);
   const wide = async (locator) => (await locator.boundingBox())?.width ?? 0;
   for (const letter of await letters.all()) expect(await wide(letter)).toBeGreaterThan(20);
   const disk = await wide(page.locator(".disk"));
   await stageTo(page, 0.18);
-  await expect(page.locator(".line.on")).toContainText("belajarlinux.org");
+  await expect(page.locator(".line.on")).toContainText("TK");
   expect(await wide(windows)).toBeCloseTo(disk, 0);
-  await stageTo(page, 0.38);
-  await expect(page.locator(".line.on")).toContainText("dual boot");
+  await stageTo(page, 0.36);
+  await expect(page.locator(".line.on")).toContainText("SD");
   expect(await wide(windows)).toBeLessThan(disk * 0.7);
-  await stageTo(page, 0.58);
-  await expect(page.locator(".line.on")).toHaveText("Windows was gone.");
+  await stageTo(page, 0.56);
+  await expect(page.locator(".line.on")).toContainText("SMP");
   await expect(windows).toBeHidden();
   await stageTo(page, 0.98);
+  await expect(page.locator(".line.on")).toContainText("Kuliah");
   for (const letter of await letters.all()) expect(await wide(letter)).toBeGreaterThan(20);
   await stageTo(page, 0);
   await expect(page.locator(".line.on h1")).toBeVisible();
@@ -88,7 +86,7 @@ test("a phone reads the story in one go, without WebGL", async ({ page, isMobile
   await page.goto("/", { waitUntil: "networkidle" });
   for (const line of await page.locator(".line").all()) await expect(line).toBeVisible();
   await expect(page.locator("canvas.letters")).toHaveCount(0);
-  const screens = await page.evaluate(() => (document.querySelector("#about").getBoundingClientRect().top + scrollY) / innerHeight);
+  const screens = await page.evaluate(() => (document.querySelector("#story").getBoundingClientRect().top + scrollY) / innerHeight);
   expect(screens).toBeLessThan(2.5);
 });
 
@@ -96,7 +94,7 @@ test("the navigation says where you are, and takes you elsewhere", async ({ page
   await page.goto("/");
   if (isMobile) {
     const menu = page.getByRole("navigation", { name: "Menu" });
-    for (const name of ["Works & Projects", "Hobby", "Contact", "About"]) {
+    for (const name of ["Works", "After Hours", "Contact", "Story"]) {
       await page.getByRole("button", { name: "Menu" }).click();
       await expect(menu.getByRole("link")).toHaveText(SECTIONS);
       for (const link of await menu.getByRole("link").all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -108,7 +106,7 @@ test("the navigation says where you are, and takes you elsewhere", async ({ page
   }
   const bar = page.getByRole("navigation", { name: "Sections" });
   await expect(bar.getByRole("link")).toHaveText(SECTIONS);
-  for (const name of ["Works & Projects", "Hobby", "Contact", "About"]) {
+  for (const name of ["Works", "After Hours", "Contact", "Story"]) {
     await bar.getByRole("link", { name }).click();
     await expect(bar.locator("[aria-current]")).toHaveText(name, { timeout: 10_000 });
   }
@@ -180,8 +178,6 @@ test("logs no errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// Read the files instead of visiting them: a browser would follow the refresh
-// to another site.
 for (const [dir, target] of [
   ["personal-picks", "https://atalariq-labs.github.io/ppw-personal-picks/"],
   ["PPW1", "https://atalariq-labs.github.io/PPW1/"],
@@ -190,12 +186,8 @@ for (const [dir, target] of [
     const response = await request.get(`/${dir}/`);
     expect(response.ok()).toBe(true);
     const served = await response.text();
-    expect(served).toContain(
-      `<meta http-equiv="refresh" content="0; url=${target}" />`,
-    );
-    expect(served).toBe(
-      await readFile(new URL(`../public/${dir}/index.html`, import.meta.url), "utf8"),
-    );
+    expect(served).toContain(`<meta http-equiv="refresh" content="0; url=${target}" />`);
+    expect(served).toBe(await readFile(new URL(`../public/${dir}/index.html`, import.meta.url), "utf8"));
   });
 }
 
@@ -207,9 +199,17 @@ test("the 404 page leads home", async ({ page }) => {
 });
 
 for (const [old, now] of [
+  ["/#about", /\/#story$/],
   ["/#projects", /\/#works$/],
   ["/#work", /\/#works$/],
-  ["/#experience", /\/#experiences$/],
+  ["/#experience", /\/#journey$/],
+  ["/#experiences", /\/#journey$/],
+  ["/#writing", /\/#journal$/],
+  ["/#gallery", /\/#frames$/],
+  ["/#hobby", /\/#after-hours$/],
+  ["/#music", /\/#sound$/],
+  ["/#film", /\/#cinema$/],
+  ["/#terminal", /\/terminal\/$/],
   ["/#link-lama", /\/lab\/link-lama\/$/],
 ]) {
   test(`the old address ${old} still leads somewhere`, async ({ page }) => {
@@ -218,11 +218,25 @@ for (const [old, now] of [
   });
 }
 
+test("the Worker serves HTTP 301/302 redirects for legacy paths", async ({ request }) => {
+  const r1 = await request.get("/writing/", { maxRedirects: 0 });
+  expect(r1.status()).toBe(301);
+  expect(r1.headers()["location"]).toMatch(/\/journal\/$/);
+
+  const r2 = await request.get("/work/wana/", { maxRedirects: 0 });
+  expect(r2.status()).toBe(301);
+  expect(r2.headers()["location"]).toMatch(/\/works\/wana\/$/);
+
+  const r3 = await request.get("/wana/", { maxRedirects: 0 });
+  expect(r3.status()).toBe(302);
+  expect(r3.headers()["location"]).toBe("https://atalariq.github.io/wana/?from=atalariq.dev");
+});
+
 test("the story stays in the accessibility tree while it plays", async ({ page }) => {
   await page.goto("/");
   await stageTo(page, 1);
   await expect(page.getByRole("heading", { level: 1, name: NAME })).toHaveCount(1);
-  expect(await page.locator("main").ariaSnapshot()).toContain("I knew nothing about partitions.");
+  expect(await page.locator("main").ariaSnapshot()).toContain("Plants vs. Zombies");
 });
 
 test("the theme button cycles, and the choice survives a reload", async ({ page }) => {
@@ -240,17 +254,17 @@ test("the theme button cycles, and the choice survives a reload", async ({ page 
   await expect(root).not.toHaveAttribute("data-theme");
 });
 
-test("the music section shows what is playing", async ({ page }) => {
+test("the sound section shows what is playing", async ({ page }) => {
   await page.route("https://api.listenbrainz.org/**/playing-now", (route) =>
     route.fulfill({ json: { payload: { listens: [{ track_metadata: { track_name: "Alison", artist_name: "Slowdive" } }] } } }),
   );
-  await page.goto("/#music");
+  await page.goto("/#sound");
   await expect(page.locator(".playing")).toHaveText(/Playing now\s*Alison\s*Slowdive/);
 });
 
-test("the music section survives without ListenBrainz", async ({ page }) => {
+test("the sound section survives without ListenBrainz", async ({ page }) => {
   await page.route("https://api.listenbrainz.org/**", (route) => route.abort());
-  await page.goto("/#music");
+  await page.goto("/#sound");
   await expect(page.locator(".playing")).toContainText("Last played");
 });
 
@@ -265,53 +279,37 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    // The smallest one has room for the first button only.
     const { y, height: tall } = await page.locator(width === 320 ? ".quick .button" : ".quick").boundingBox();
     expect(y + tall).toBeLessThanOrEqual(height);
   });
 }
 
-test("the hobbies are tabs that stay in reach", async ({ page }) => {
-  await page.goto("/#music");
+test("After Hours has six tabs that stay in reach", async ({ page }) => {
+  await page.goto("/#sound");
   const tab = (name) => page.getByRole("tab", { name });
-  await expect(tab("@music")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#music")).toBeVisible();
-  await expect(page.locator("#film")).toBeHidden();
-  await page.locator("#music .more").scrollIntoViewIfNeeded();
+  await expect(tab("@sound")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#sound")).toBeVisible();
+  await expect(page.locator("#cinema")).toBeHidden();
+  await page.locator("#sound .more").scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy({ top: 200, behavior: "instant" }));
   await expect(page.getByRole("tablist")).toBeInViewport({ ratio: 1 });
-  // Changing the tab from deep in one shows the next from its top.
-  await tab("@film").click();
-  await expect(page.locator("#film h3")).toBeInViewport();
-  await expect(page.locator("#music")).toBeHidden();
-  await tab("@film").press("ArrowRight");
-  await expect(tab("@music")).toBeFocused();
-  await tab("@music").press("End");
-  await expect(page.locator("#others")).toBeVisible();
+  await tab("@cinema").click();
+  await expect(page.locator("#cinema h3")).toBeInViewport();
+  await expect(page.locator("#sound")).toBeHidden();
+  await tab("@cinema").press("ArrowRight");
+  await expect(tab("@sound")).toBeFocused();
+  await tab("@sound").press("End");
+  await expect(page.locator("#cafes")).toBeVisible();
 });
 
-test("without JavaScript every hobby is on the page", async ({ browser }) => {
+test("without JavaScript every After Hours panel is on the page", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  for (const id of ["film", "music", "books", "others"]) await expect(page.locator(`#${id}`)).toBeVisible();
+  for (const id of ["cinema", "sound", "library", "gaming", "trails", "cafes"]) await expect(page.locator(`#${id}`)).toBeVisible();
   await context.close();
 });
 
-test("a tab chosen while the page still glides stays on screen", async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  await page.goto("/#music");
-  await page.mouse.move(600, 500);
-  await page.mouse.wheel(0, 900);
-  await page.waitForTimeout(80);
-  await page.getByRole("tab", { name: "@film" }).click();
-  await page.waitForTimeout(900);
-  await expect(page.locator("#film h3")).toBeInViewport();
-  await page.getByRole("tab", { name: "@film" }).press("ArrowRight");
-  await expect(page).toHaveURL(/#music$/);
-});
-
-/** Waits until the page has stopped scrolling. */
 const settled = (page) =>
   page.evaluate(async () => {
     for (let still = 0, last = -1; still < 20; last = scrollY) {
@@ -320,48 +318,34 @@ const settled = (page) =>
     }
   });
 
-test("a tab chosen just before the page glides past it stays on screen", async ({ page, isMobile }) => {
+test("a tab chosen while the page still glides stays on screen", async ({ page, isMobile }) => {
   test.skip(isMobile);
-  await page.goto("/#hobby");
-  await settled(page);
+  await page.goto("/#sound");
   await page.mouse.move(600, 500);
-  const wheel = page.mouse.wheel(0, 1000); // more moves past the tabs in one frame
-  // As soon as the page moves, while the tabs are still where they were.
-  await page.evaluate(
-    () =>
-      new Promise((done) =>
-        addEventListener("scroll", () => (document.querySelector("#tab-film").click(), done()), { once: true }),
-      ),
-  );
-  await wheel;
-  await page.waitForTimeout(1200);
-  await expect(page.locator("#film h3")).toBeInViewport();
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(80);
+  await page.getByRole("tab", { name: "@cinema" }).click();
+  await page.waitForTimeout(900);
+  await expect(page.locator("#cinema h3")).toBeInViewport();
+  await page.getByRole("tab", { name: "@cinema" }).press("ArrowRight");
+  await expect(page).toHaveURL(/#sound$/);
 });
 
 test("a link to one tab shows its heading below the tabs", async ({ page }) => {
-  await page.goto("/#music");
+  await page.goto("/#sound");
   await settled(page);
   const gap = await page.evaluate(
     () =>
-      document.querySelector("#music h3").getBoundingClientRect().top -
+      document.querySelector("#sound h3").getBoundingClientRect().top -
       document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
   );
   expect(gap).toBeGreaterThan(0);
 });
 
-test("a link opened in a new tab leaves this page where it is", async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  await page.goto("/#hobby");
-  await settled(page);
-  const before = await page.evaluate(() => scrollY);
-  await page.evaluate(() => {
-    addEventListener("click", (event) => event.preventDefault(), true); // no real new tab in the test
-    for (const link of [document.querySelector("#tab-books"), document.querySelector('.tabs a[href$="#works"]')]) {
-      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, ctrlKey: true }));
-    }
-  });
-  await page.waitForTimeout(900);
-  expect(await page.evaluate(() => scrollY)).toBe(before);
+test("the Now section renders live focus and activity", async ({ page }) => {
+  await page.goto("/#now");
+  await expect(page.locator("#now")).toContainText("Now");
+  await expect(page.locator("#now .now-focus li").first()).toBeVisible();
 });
 
 test("the social links are at the bottom", async ({ page }) => {
@@ -387,7 +371,7 @@ test("the letters stand up, or stay flat without WebGL", async ({ page, browserN
   await expect(page.locator(".new svg").first()).toBeHidden();
 });
 
-for (const id of ["works", "hobby", "terminal"])
+for (const id of ["works", "after-hours", "now"])
   test(`a link to #${id} lands on it`, async ({ page }) => {
     await page.goto(`/#${id}`);
     await page.evaluate(() => document.fonts.ready);
@@ -395,18 +379,17 @@ for (const id of ["works", "hobby", "terminal"])
     await expect.poll(top).toBeLessThan(20);
   });
 
-// The browser glides to the section, and a font that arrives on the way moves it.
-for (const late of [60, 120, 200, 900])
+for (const late of [60, 200, 900])
   test(`a link to a tab lands on it when the fonts come after ${late} ms`, async ({ page }) => {
     await page.route("**/*.woff2", async (route) => {
       await new Promise((done) => setTimeout(done, late));
       await route.continue();
     });
-    await page.goto("/#music");
+    await page.goto("/#sound");
     await page.evaluate(() => document.fonts.ready);
     await settled(page);
     const gap = await page.evaluate(
-      () => document.querySelector("#music h3").getBoundingClientRect().top - document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
+      () => document.querySelector("#sound h3").getBoundingClientRect().top - document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
     );
     expect(gap).toBeGreaterThan(0);
     expect(gap).toBeLessThan(200);

@@ -11,7 +11,7 @@ also:
 
 ![](./img/menulis-itu-susah-1.png)
 
-Nggak kerasa udah lebih dari sebulan sejak [tulisan pertamaku](/writing/kenapa-menulis/); sepuluh hari sejak [tulisan terakhir](/writing/information-overload/) atau tulisan yang ketiga.
+Nggak kerasa udah lebih dari sebulan sejak [tulisan pertamaku](/journal/kenapa-menulis/); sepuluh hari sejak [tulisan terakhir](/journal/information-overload/) atau tulisan yang ketiga.
 
 Awal menulis di Medium, aku berencana untuk bisa konsisten menulis setiap hari, setidaknya selama bulan April 2025. Sayangnya rencana ini ternyata tak berjalana sesuai ekspektasiku.
 

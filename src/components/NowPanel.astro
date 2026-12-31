@@ -1,0 +1,67 @@
+---
+// Dynamic `Now` panel (Server Island): pulls live status from PocketBase CMS
+// and recent activity from external feeds, falling back cleanly when offline.
+import { loadFeeds } from "../modules/feeds";
+import { loadNow } from "../modules/now";
+import { day } from "../lib/writing";
+import Pane from "./Pane.astro";
+
+const [{ data: now, source }, { data: feeds }] = await Promise.all([loadNow(), loadFeeds()]);
+const latestTrack = feeds.music.recent[0];
+const latestFilm = feeds.films[0];
+---
+
+<div class="now-grid" data-source={source}>
+  <ul class="panes">
+    <li class="wide-2 main">
+      <Pane name="now/status.md" class="dark">
+        <p class="small">{now.location} · updated <time datetime={now.updatedAt}>{day(now.updatedAt)}</time></p>
+        <h3>{now.headline}</h3>
+        <ul class="now-focus">
+          {now.focusItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="small">{now.availability}</p>
+      </Pane>
+    </li>
+    <li class="wide-2 lately">
+      <Pane name="git log --oneline -5" class="dark">
+        <ul>
+          {
+            feeds.commits.slice(0, 5).map((commit) => (
+              <li><span>{commit.repo}</span> <a href={commit.url}>{commit.message}</a></li>
+            ))
+          }
+        </ul>
+      </Pane>
+    </li>
+    {
+      latestTrack && (
+        <li>
+          <Pane name="after-hours/sound" href="#sound" class="dark">
+            <p class="small">Last played</p>
+            <h3>{latestTrack.title}</h3>
+            <p>{latestTrack.artist}</p>
+          </Pane>
+        </li>
+      )
+    }
+    {
+      latestFilm && (
+        <li>
+          <Pane name="after-hours/cinema" href="#cinema" class="dark">
+            <p class="small">Last watched</p>
+            <h3>{latestFilm.title}</h3>
+            <p>{latestFilm.year} · {day(latestFilm.watched)}</p>
+          </Pane>
+        </li>
+      )
+    }
+    <li class="wide-2">
+      <Pane name="terminal" href="/terminal/" class="dark">
+        <p class="small">Interactive shell</p>
+        <h3>Press <code>:</code> anywhere, or open full screen</h3>
+        <p>Every entry on this site is still a file inside bash + Vim in your browser.</p>
+      </Pane>
+    </li>
+  </ul>
+</div>

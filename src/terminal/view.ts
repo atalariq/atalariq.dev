@@ -74,7 +74,8 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
     open: (url) => {
       const { origin, protocol, href, pathname, hash } = new URL(url);
       // A page of this site opens here, wherever this copy of it runs.
-      if (origin === "https://www.atalariq.dev" && /^\/(writing|works|terminal|lab)\//.test(pathname)) location.href = pathname + hash;
+      if ((origin === "https://atalariq.dev" || origin === "https://www.atalariq.dev") && /^\/(journal|writing|works|terminal|lab)\//.test(pathname))
+        location.href = pathname + hash;
       else if (protocol === "mailto:") location.href = href;
       else open(url, "_blank", "noopener");
     },

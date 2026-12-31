@@ -129,7 +129,7 @@ export function stand(disk, parts) {
     const left = part.offsetLeft + part.offsetParent.offsetLeft + stroke * 1.05 - width / 2;
     const top = height / 2 - part.offsetTop - stroke * 1.05;
     const w = Math.max(0, part.offsetWidth - stroke * 2.1) / 100;
-    const h = Math.max(0, part.offsetHeight - stroke * 2.1 - 36) / 100;
+    const h = Math.max(0, part.offsetHeight - stroke * 2.1) / 100;
     const at = geometry.attributes.position.array;
     let front = 0;
     let rest = spans * 18;

@@ -47,21 +47,11 @@ test("the keyboard can always leave the terminal", async ({ page, isMobile }) =>
   expect(await inside()).toBe(true);
   await page.keyboard.press("Tab");
   expect(await inside()).toBe(false);
-  await open(page, "/#terminal");
   await page.locator(".xterm-screen").click();
   await page.keyboard.type("ls wo");
   expect(await inside()).toBe(true);
   await page.keyboard.press("Shift+Tab");
   expect(await inside()).toBe(false);
-});
-
-test("the homepage terminal runs its suggestions, and doesn't take the focus", async ({ page, isMobile }) => {
-  test.skip(isMobile); // A phone gets a link to the terminal's own page.
-  const rows = await open(page, "/#terminal");
-  expect(await page.evaluate(() => !!document.activeElement.closest(".xterm"))).toBe(false);
-  await page.getByRole("button", { name: "sort -rn" }).click();
-  await expect(rows).toContainText("❯ sort -rn hobby/artists.txt | head -5");
-  await expect(rows).toContainText("1");
 });
 
 test("the theme command changes the page", async ({ page }) => {

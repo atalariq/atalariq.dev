@@ -1,0 +1,56 @@
+---
+// Reusable photo album grid with an accessible lightbox dialog.
+// Grids load 640w WebP thumbs; clicking opens the 2048w WebP full image.
+import type { AlbumItem } from "../modules/albums";
+import { day } from "../lib/writing";
+
+interface Props {
+  albums: AlbumItem[];
+  emptyText?: string;
+}
+const { albums, emptyText = "Photos coming soon." } = Astro.props;
+const populated = albums.filter((album) => album.photos.length > 0);
+---
+
+{
+  populated.length > 0 ? (
+    <div class="album-list">
+      {populated.map((album) => (
+        <article class="album-group">
+          <header class="album-head">
+            <h4>{album.title}</h4>
+            <p class="small">
+              {album.locationLabel && <span>{album.locationLabel}</span>}
+              {album.date && <time datetime={album.date}>{day(album.date)}</time>}
+              {album.caption && <span>{album.caption}</span>}
+            </p>
+          </header>
+          <ul class="album-grid">
+            {album.photos.map((photo) => (
+              <li>
+                <button
+                  type="button"
+                  class="album-tile"
+                  data-lightbox-src={photo.image}
+                  data-lightbox-alt={photo.alt || album.title}
+                  data-lightbox-caption={photo.caption || album.caption || album.title}
+                >
+                  <img
+                    src={photo.thumb}
+                    alt={photo.alt || album.title}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <p class="album-empty">{emptyText}</p>
+  )
+}

@@ -1,5 +1,6 @@
-// Starts a piece of writing: bun run new rant "Kenapa aku pindah ke Rust"
+// Starts a journal entry: bun run new rant "Kenapa aku pindah ke Rust"
 //   kinds: essay, rant, note, research, log, diary. Add --en for English.
+//   Push to CMS when ready with: bun run sync
 import { existsSync, writeFileSync } from "node:fs";
 import { slug } from "github-slugger";
 import { KINDS } from "../src/lib/kinds.ts";
@@ -21,4 +22,4 @@ writeFileSync(
   file,
   `---\ntitle: ${JSON.stringify(title)}\nsummary: ""\ndate: ${today}\nkind: ${kind}\nlang: ${args.includes("--en") ? "en" : "id"}\ntags: []\n---\n\n`,
 );
-console.log(file);
+console.log(`${file} (run 'bun run sync' to publish to /journal/)`);

@@ -7,10 +7,13 @@
   "scripts": {
     "new": "bun scripts/new.mjs",
     "data": "bun scripts/data.mjs",
+    "seed": "bun --env-file=.env.cms scripts/seed.mjs",
+    "sync": "bun --env-file=.env.cms scripts/sync.mjs",
     "dev": "astro dev",
     "build": "astro build --force && bun scripts/headers.mjs",
     "publish": "bun scripts/publish.mjs",
-    "preview": "astro preview",
+    "preview": "wrangler dev --config dist/server/wrangler.json --port 4321 --ip 127.0.0.1",
+    "verify:live": "bun scripts/verify-live.mjs",
     "test": "bun test",
     "test:e2e": "playwright test"
   },
@@ -20,6 +23,7 @@
     "wrangler": "^4.102.0"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^13",
     "@astrojs/rss": "^4.0.18",
     "@fontsource-variable/archivo": "^6.0.2",
     "@fontsource-variable/fira-code": "^6.0.1",

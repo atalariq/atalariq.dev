@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.atalariq.dev/sitemap.xml
+Sitemap: https://atalariq.dev/sitemap.xml

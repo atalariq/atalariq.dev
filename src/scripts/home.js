@@ -38,8 +38,8 @@ const windows = stage.querySelector(".windows");
 const disk = stage.querySelector(".disk");
 const parts = [...stage.querySelectorAll(".new .part")];
 const lines = [...stage.querySelectorAll(".line")];
-// Where each line takes over, as a share of the story.
-const CUES = [-1, 0.08, 0.26, 0.4, 0.54, 0.66, 0.8];
+// Where each line takes over, as a share of the story (intro + 5 chapters).
+const CUES = [-1, 0.14, 0.32, 0.5, 0.68, 0.82];
 const shown = parts.map(() => 1); // how much of each letter shows
 let covered = false; // the first block lies over the whole disk
 
@@ -207,7 +207,7 @@ function follow() {
   const at = tabs.findIndex((tab) => tab.hash === location.hash);
   if (at < 0) return false;
   pick(at);
-  jump(document.querySelector("#hobby").getBoundingClientRect().top + scrollY - bar.offsetHeight);
+  jump(document.querySelector("#after-hours").getBoundingClientRect().top + scrollY - bar.offsetHeight);
   return true;
 }
 /** A link from elsewhere to a section. Closing three tabs moved what is below them. */
@@ -253,3 +253,23 @@ new IntersectionObserver(async (entries, observer) => {
     // Offline, or ListenBrainz is down.
   }
 }, { rootMargin: "50%" }).observe(playing);
+
+// Lightbox for Frames and After Hours photo albums.
+const lightbox = document.querySelector("dialog.lightbox");
+if (lightbox) {
+  const img = lightbox.querySelector("img");
+  const caption = lightbox.querySelector("figcaption");
+  const closeBtn = lightbox.querySelector(".lightbox-close");
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest?.("[data-lightbox-src]");
+    if (!trigger) return;
+    img.src = trigger.dataset.lightboxSrc;
+    img.alt = trigger.dataset.lightboxAlt ?? "";
+    caption.textContent = trigger.dataset.lightboxCaption ?? "";
+    lightbox.showModal();
+  });
+  closeBtn?.addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+}

@@ -184,7 +184,14 @@ function cursor() {
 }
 /** What the trail leaves behind in each section. */
 const GLYPHS = {
-  about: "~", works: "fn{}=>&::;", experiences: "├─│└", writing: "¶§“”.,", gallery: "░▒▓", hobby: "♪♫✦▶", terminal: "$❯_|>&", contact: "?!@/",
+  story: "~",
+  works: "fn{}=>&::;",
+  journey: "├─│└",
+  journal: "¶§“”.,",
+  frames: "░▒▓",
+  "after-hours": "♪♫✦▶",
+  now: "$❯_|>&",
+  contact: "?!@/",
 };
 function draw() {
   const make = (tag, name) => Object.assign(document.createElement(tag), { className: name });

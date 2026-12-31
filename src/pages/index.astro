@@ -1,35 +1,52 @@
 ---
 import { Image } from "astro:assets";
+import AlbumGrid from "../components/AlbumGrid.astro";
 import Bar from "../components/Bar.astro";
 import Head from "../components/Head.astro";
+import NowPanel from "../components/NowPanel.astro";
 import Pane from "../components/Pane.astro";
-import Terminal from "../components/Terminal.astro";
-import live from "../data/live.json";
 import { LINE, NAME, OPEN_TO, PITCH, links, parts, social } from "../data/site";
-import { creations, experiences, works } from "../lib/content";
+import { albumsBySpace, frames as loadFrames, journey as loadJourney, works as loadWorks } from "../lib/content";
 import { KINDS, type Kind } from "../lib/kinds";
-import { day, writing } from "../lib/writing";
+import { day, journal as loadJournal } from "../lib/writing";
+import { loadFeeds } from "../modules/feeds";
+import { HASH_REDIRECTS } from "../modules/shared/redirects";
+import { loadStory } from "../modules/story";
 import "../styles/home.css";
 
+const [
+  projects,
+  jobs,
+  careerFrames,
+  pieces,
+  { data: storyChapters },
+  { data: feeds },
+  cinemaAlbums,
+  soundAlbums,
+  libraryAlbums,
+  gamingAlbums,
+  trailsAlbums,
+  cafesAlbums,
+] = await Promise.all([
+  loadWorks(),
+  loadJourney(),
+  loadFrames(),
+  loadJournal(),
+  loadStory(),
+  loadFeeds(),
+  albumsBySpace("cinema"),
+  albumsBySpace("sound"),
+  albumsBySpace("library"),
+  albumsBySpace("gaming"),
+  albumsBySpace("trails"),
+  albumsBySpace("cafes"),
+]);
 
-const [projects, jobs, frames, pieces] = await Promise.all([works(), experiences(), creations(), writing()]);
 const kinds = (Object.keys(KINDS) as Kind[]).filter((kind) => pieces.some((piece) => piece.kind === kind));
 const studies = projects.filter(({ study }) => study).length;
-
 const number = new Intl.NumberFormat("en-GB").format;
-
-// Two halves: phones stack the disk in two rows.
 const rows = [parts.slice(0, 4), parts.slice(4)];
 
-// The story, and how much of the disk Windows still has.
-const story: [string, number][] = [
-  ["It started during Covid, with a tutorial from belajarlinux.org.", 1],
-  ["I wanted Linux Mint next to Windows. A dual boot.", 0.6],
-  ["I knew nothing about partitions.", 0.25],
-  ["Windows was gone.", 0],
-  ["I had no choice but to use Linux.", 0],
-  ["More than five years later, this is what's on the disk.", 0],
-];
 const whole = parts.reduce((sum, { size }) => sum + size, 0);
 let end = 0;
 const disk = parts
@@ -40,30 +57,29 @@ const disk = parts
     return `${color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
   })
   .join(", ");
+
+const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <script is:inline>
-      // Old links, such as atalariq.dev/#linktree, still lead somewhere.
-      if (["#linktree", "#vision"].includes(location.hash)) location.replace("/terminal/" + location.hash);
-      if (location.hash === "#link-lama") location.replace("/lab/link-lama/");
-      var moved = { "#projects": "#works", "#work": "#works", "#experience": "#experiences" }[location.hash];
-      if (moved) location.replace(moved);
-      // The disk plays its story on a wide screen with a mouse. A phone, a page
-      // without JavaScript and reduced motion get it as something to read.
-      var wide = matchMedia("(min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference)");
-      var play = function () {
-        document.documentElement.classList.toggle("play", wide.matches);
-      };
-      play();
-      wide.addEventListener("change", play);
-    </script>
+    <script is:inline set:html={`
+      (function () {
+        var moved = ${hashRedirectJson}[location.hash];
+        if (moved) location.replace(moved);
+        var wide = matchMedia("(min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference)");
+        var play = function () {
+          document.documentElement.classList.toggle("play", wide.matches);
+        };
+        play();
+        wide.addEventListener("change", play);
+      })();
+    `} />
     <Head title={NAME} description={`Software engineering student at UGM. ${PITCH} ${OPEN_TO}`} path="/" />
   </head>
   <body>
-    <a class="skip" href="#works">Skip to work</a>
+    <a class="skip" href="#works">Skip to works</a>
 
     <Bar />
 
@@ -76,11 +92,10 @@ const disk = parts
                 rows.map((row) => (
                   <div class="row">
                     {row.map((part) => (
-                      <a class:list={["part", part.tone]} style={`--size:${part.size}`} href={`#${part.id}`} tabindex="-1">
+                      <a class:list={["part", part.tone]} style={`--size:${part.size}`} href={`#${part.id}`} tabindex="-1" aria-label={part.name}>
                         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
                           <path d={part.path} />
                         </svg>
-                        <b>{part.short ?? part.name}</b>
                       </a>
                     ))}
                   </div>
@@ -94,7 +109,7 @@ const disk = parts
               <h1>{NAME}</h1>
               <p>Software engineering student at UGM, Yogyakarta. {PITCH}</p>
               <p class="quick">
-                <a class="button" href="#works">See my work</a>
+                <a class="button" href="#works">See my works</a>
                 <a class="shell" href="/terminal/" data-shell>Open a terminal</a>
                 <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
                 <a href={links.GitHub}>GitHub</a>
@@ -102,8 +117,13 @@ const disk = parts
             </div>
             <div class="story" data-theme="dark" style={`--disk: linear-gradient(90deg, ${disk})`}>
               {
-                story.map(([text, windows], i) => (
-                  <p class="line" style={`--windows:${windows};--before:${story[i - 1]?.[1] ?? 1}`}>{text}</p>
+                storyChapters.map((chapter, i) => (
+                  <p
+                    class="line"
+                    style={`--windows:${chapter.windowsShare};--before:${storyChapters[i - 1]?.windowsShare ?? 1}`}
+                  >
+                    <span class="era">{chapter.era}</span> {chapter.title}
+                  </p>
                 ))
               }
             </div>
@@ -111,10 +131,21 @@ const disk = parts
         </div>
       </section>
 
-      <section id="about" class="block warning" data-theme="dark">
-        <h2 style="--em:3.6">About</h2>
+      <section id="story" class="block warning" data-theme="dark">
+        <h2 style="--em:3.6">Story</h2>
         <div class="about">
           <p class="lead">{LINE}</p>
+          <ol class="chapters">
+            {
+              storyChapters.map((chapter) => (
+                <li>
+                  <span class="era">{chapter.era}</span>
+                  <h3>{chapter.title}</h3>
+                  <p>{chapter.body}</p>
+                </li>
+              ))
+            }
+          </ol>
           <dl>
             <div><dt>Studying</dt><dd>Software engineering at UGM</dd></div>
             <div>
@@ -131,13 +162,19 @@ const disk = parts
       </section>
 
       <section id="works" class="block accent" data-theme="dark">
-        <h2 style="--em:6.2">Works <span>&amp; Projects</span></h2>
+        <h2 style="--em:4.1">Works</h2>
         <ul class="panes">
           {
             projects.map((work, i) => (
               <li class:list={{ main: i === 0 }}>
-                <Pane name={`works/${work.id}.md`} href={work.url} tone={work.tone}>
-                  {i === 0 && work.gallery[0] && <Image src={work.gallery[0].src} alt="" widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />}
+                <Pane name={`works/${work.slug}.md`} href={work.url} tone={work.tone}>
+                  {
+                    i === 0 && work.gallery[0] && (
+                      work.gallery[0].astroImg
+                        ? <Image src={work.gallery[0].astroImg as any} alt="" widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />
+                        : <img src={work.gallery[0].thumb || work.gallery[0].src} alt="" loading="eager" />
+                    )
+                  }
                   <h3>{work.name}</h3>
                   <p>{work.summary}</p>
                   <p class="small">{work.stack.slice(0, 3).join(", ")}</p>
@@ -155,7 +192,7 @@ const disk = parts
             <Pane name="git log --oneline" class="dark">
               <ul>
                 {
-                  live.commits.slice(0, 5).map((commit) => (
+                  feeds.commits.slice(0, 5).map((commit) => (
                     <li><span>{commit.repo}</span> <a href={commit.url}>{commit.message}</a></li>
                   ))
                 }
@@ -165,18 +202,22 @@ const disk = parts
         </ul>
       </section>
 
-      <section id="experiences" class="block error" data-theme="dark">
-        <h2 style="--em:7.4">Experiences</h2>
+      <section id="journey" class="block error" data-theme="dark">
+        <h2 style="--em:4.8">Journey</h2>
         <ol class="panes jobs">
           {
-            jobs.map(({ id, body, data: job }) => (
+            jobs.map((job) => (
               <li class="wide-2">
-                <Pane name={`experiences/${id}.md`} tone="error">
-                  {job.photo && <Image class="photo" src={job.photo} alt={job.alt} widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />}
+                <Pane name={`journey/${job.slug}.md`} tone="error">
+                  {
+                    job.astroPhoto
+                      ? <Image class="photo" src={job.astroPhoto as any} alt={job.alt} widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />
+                      : job.coverThumbUrl && <img class="photo" src={job.coverThumbUrl} alt={job.alt} loading="lazy" />
+                  }
                   <p class="small"><b>{job.place}</b>{job.when && `, ${job.when}`}</p>
                   <h3>{job.what}</h3>
                   <p class="role">{job.role}</p>
-                  <p>{body}</p>
+                  {job.bodyHtml ? <div class="prose" set:html={job.bodyHtml} /> : <p>{job.body}</p>}
                   {Object.keys(job.links).length > 0 && (
                     <p class="links">
                       {Object.entries(job.links).map(([name, url]) => <a href={url} aria-label={`${name}: ${job.what}`}>{name}</a>)}
@@ -189,8 +230,8 @@ const disk = parts
         </ol>
       </section>
 
-      <section id="writing" class="block success" data-theme="dark">
-        <h2 style="--em:4.1">Writing</h2>
+      <section id="journal" class="block success" data-theme="dark">
+        <h2 style="--em:4.6">Journal</h2>
         <p class="lead">I write in public: essays, rants, notes, research, learning logs and a diary. Mostly in Indonesian.</p>
         <ul class="panes">
           {
@@ -207,51 +248,67 @@ const disk = parts
             ))
           }
           <li>
-            <Pane name="ls writing" href="/writing/" tone="success">
+            <Pane name="ls journal" href="/journal/" tone="success">
               <b class="count">{pieces.length}</b>
-              <p>All writing</p>
+              <p>All journal</p>
             </Pane>
           </li>
           <li class="wide-2">
-            <Pane name="ls writing/*" tone="success">
-              <p class="kinds">{kinds.map((kind) => <a href={`/writing/#${kind}`}>{KINDS[kind][1]}</a>)}</p>
+            <Pane name="ls journal/*" tone="success">
+              <p class="kinds">{kinds.map((kind) => <a href={`/journal/#${kind}`}>{KINDS[kind][1]}</a>)}</p>
               <p class="kinds"><a href={links.Medium}>Medium</a><a href={links.Threads}>Threads</a><a href="/rss.xml">RSS</a></p>
             </Pane>
           </li>
         </ul>
       </section>
 
-      <section id="gallery" class="block info" data-theme="dark">
-        <h2 style="--em:4.15">Gallery</h2>
+      <section id="frames" class="block info" data-theme="dark">
+        <h2 style="--em:4.4">Frames</h2>
+        <p class="lead">Snapshots from competitions, teams, campus, and builds.</p>
         <ul class="panes three frames">
           {
-            frames.map(({ id, data: frame }, i) => (
-              <li class:list={{ "wide-2": i === 0 }}>
-                <Pane name={`creations/${id}.md`} href={frame.url} tone="info" class={frame.photo ? "photo" : "vacant"}>
-                  {frame.photo && <Image src={frame.photo} alt={frame.alt} widths={[640, 1080, 1800]} sizes={i ? "(min-width: 48rem) 32vw, 92vw" : "(min-width: 48rem) 64vw, 92vw"} />}
-                  <h3>{frame.title}</h3>
-                  <p class="small">{frame.photo ? frame.kind : "Unallocated"}</p>
-                </Pane>
-              </li>
-            ))
+            careerFrames.map((frame, i) => {
+              const first = frame.photos[0];
+              return (
+                <li class:list={{ "wide-2": i === 0 }}>
+                  <Pane name={`frames/${frame.slug}`} href={frame.url} tone="info" class={first ? "photo" : "vacant"}>
+                    {first && (
+                      <button
+                        type="button"
+                        class="album-tile frame-trigger"
+                        data-lightbox-src={first.image}
+                        data-lightbox-alt={first.alt || frame.title}
+                        data-lightbox-caption={first.caption || frame.caption || frame.title}
+                      >
+                        <img src={first.thumb} alt={first.alt || frame.title} width={first.width} height={first.height} loading="lazy" />
+                      </button>
+                    )}
+                    <h3>{frame.title}</h3>
+                    <p class="small">{first ? (frame.caption ?? frame.locationLabel ?? `${frame.photos.length} photo${frame.photos.length > 1 ? "s" : ""}`) : "Unallocated"}</p>
+                  </Pane>
+                </li>
+              );
+            })
           }
         </ul>
       </section>
 
-      <section id="hobby" class="block warning hobby" data-theme="dark">
-        <h2 style="--em:3.85">Hobby</h2>
-        <nav class="subvolumes" aria-label="Hobbies" data-tabs>
-          <a class="part error" href="#film">@film</a>
-          <a class="part info" href="#music">@music</a>
-          <a class="part success" href="#books">@books</a>
-          <a class="part free" href="#others">@others</a>
+      <section id="after-hours" class="block warning hobby" data-theme="dark">
+        <h2 style="--em:6.2">After Hours</h2>
+        <nav class="subvolumes" aria-label="After Hours" data-tabs>
+          <a class="part error" href="#cinema">@cinema</a>
+          <a class="part info" href="#sound">@sound</a>
+          <a class="part success" href="#library">@library</a>
+          <a class="part accent" href="#gaming">@gaming</a>
+          <a class="part warning" href="#trails">@trails</a>
+          <a class="part free" href="#cafes">@cafés</a>
         </nav>
 
-        <section id="film" class="sub error">
-          <h3>Film</h3>
+        <section id="cinema" class="sub error">
+          <h3>Cinema</h3>
           <ul class="films" aria-label="Recently watched">
             {
-              live.films.map((film) => (
+              feeds.films.map((film) => (
                 <li>
                   <a href={film.url}>
                     <img src={film.poster} alt="" width="600" height="900" loading="lazy" />
@@ -262,19 +319,20 @@ const disk = parts
               ))
             }
           </ul>
+          <AlbumGrid albums={cinemaAlbums} emptyText="Cinema & festival ticket stubs and photos live here." />
           <p class="more"><a href={links.Letterboxd}>Everything I watch is on Letterboxd</a></p>
         </section>
 
-        <section id="music" class="sub info">
-          <h3>Music</h3>
+        <section id="sound" class="sub info">
+          <h3>Sound</h3>
           <p class="playing" aria-live="off">
             <span>Last played</span>
-            <b>{live.music.recent[0].title}</b>
-            <i>{live.music.recent[0].artist}</i>
+            <b>{feeds.music.recent[0].title}</b>
+            <i>{feeds.music.recent[0].artist}</i>
           </p>
           <ul class="albums" aria-label="Most played albums last month">
             {
-              live.music.albums.map((album) => (
+              feeds.music.albums.map((album) => (
                 <li>
                   <img src={album.cover} alt="" width="500" height="500" loading="lazy" />
                   <b>{album.title}</b>
@@ -283,30 +341,73 @@ const disk = parts
               ))
             }
           </ul>
+          <AlbumGrid albums={soundAlbums} emptyText="Concert & gig photo dumps go here." />
           <p class="more">
-            <a href={links.ListenBrainz}>{number(live.music.total)} plays on ListenBrainz</a>. Most played:
-            {live.music.artists.slice(0, 3).map(({ name }) => name).join(", ").replace(/, ([^,]*)$/, " and $1")}.
+            <a href={links.ListenBrainz}>{number(feeds.music.total)} plays on ListenBrainz</a>. Most played:
+            {feeds.music.artists.slice(0, 3).map(({ name }) => name).join(", ").replace(/, ([^,]*)$/, " and $1")}.
           </p>
         </section>
 
-        <section id="books" class="sub success">
-          <h3>Books</h3>
-          <p class="lead">My shelf is on <a href={links.Hardcover}>Hardcover</a>.</p>
+        <section id="library" class="sub success">
+          <h3>Library</h3>
+          {
+            feeds.books.length > 0 && (
+              <ul class="panes compact-cards" aria-label="Books">
+                {feeds.books.map((book) => (
+                  <li>
+                    <Pane name={`library/${book.status}`} href={book.url} class="dark">
+                      {book.cover && <img src={book.cover} alt="" loading="lazy" />}
+                      <h4>{book.title}</h4>
+                      <p class="small">{book.author}{book.rating ? ` · ${book.rating}/5` : ""}</p>
+                      {book.note && <p>{book.note}</p>}
+                    </Pane>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <AlbumGrid albums={libraryAlbums} emptyText="Bookcafé visits and shelf photos live here." />
+          <p class="more">My shelf is on <a href={links.Hardcover}>Hardcover</a>.</p>
         </section>
 
-        <section id="others" class="sub free">
-          <h3>Others</h3>
-          <p class="lead">Hiking, concerts and camping go here.</p>
+        <section id="gaming" class="sub accent">
+          <h3>Gaming</h3>
+          {
+            feeds.games.length > 0 && (
+              <ul class="panes compact-cards" aria-label="Games">
+                {feeds.games.map((game) => (
+                  <li>
+                    <Pane name={`gaming/${game.status}`} href={game.url} class="dark">
+                      {game.cover && <img src={game.cover} alt="" loading="lazy" />}
+                      <h4>{game.title}</h4>
+                      <p class="small">{game.platform}</p>
+                      {game.note && <p>{game.note}</p>}
+                    </Pane>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <AlbumGrid albums={gamingAlbums} emptyText="Screenshots and setup shots go here." />
+        </section>
+
+        <section id="trails" class="sub warning">
+          <h3>Trails</h3>
+          <AlbumGrid albums={trailsAlbums} emptyText="Mountain trips, sunrise summits, and trail dumps live here." />
+        </section>
+
+        <section id="cafes" class="sub free">
+          <h3>Cafés</h3>
+          <AlbumGrid albums={cafesAlbums} emptyText="Third places, late-night coffee runs, and hangout albums live here." />
         </section>
       </section>
 
-      <section id="terminal" class="block text" data-theme="dark">
+      <section id="now" class="block text" data-theme="dark">
         <div class="top">
-          <h2 style="--em:5.15">Terminal</h2>
-          <p class="lead">A real bash, running in your browser. Everything on this page is a file in it.</p>
+          <h2 style="--em:3.2">Now</h2>
+          <p class="lead">What I'm focused on right now, plus live signals from code, music, and film.</p>
         </div>
-        <Terminal />
-        <p class="more"><a href="/terminal/">Open it full screen</a></p>
+        <NowPanel />
       </section>
 
       <section id="contact" class="block free">
@@ -318,6 +419,14 @@ const disk = parts
         <p class="links social">{social.map((name) => <a href={links[name]} rel="me">{name}</a>)}</p>
       </section>
     </main>
+
+    <dialog class="lightbox" aria-label="Photo viewer" data-theme="dark">
+      <button type="button" class="lightbox-close" aria-label="Close photo">Close</button>
+      <figure>
+        <img alt="" />
+        <figcaption></figcaption>
+      </figure>
+    </dialog>
 
     <script src="../scripts/home.js"></script>
   </body>

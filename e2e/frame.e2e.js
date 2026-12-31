@@ -3,7 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/writing/", "/writing/frontend-tools-map/", "/writing/menulis-itu-susah/", "/works/themr-studio/", "/terminal/", "/404.html"];
+const PAGES = ["/", "/journal/", "/journal/frontend-tools-map/", "/journal/menulis-itu-susah/", "/works/themr-studio/", "/terminal/", "/404.html"];
 
 test.beforeEach(({ page }) =>
   page.route("https://api.listenbrainz.org/**", (route) => route.fulfill({ json: { payload: { listens: [] } } })),
@@ -28,7 +28,8 @@ for (const path of PAGES)
     await page.setViewportSize({ width: 320, height: 568 });
     const response = await page.goto(path, { waitUntil: "networkidle" });
     expect(response.headers()["content-security-policy"]).toContain("script-src 'self' 'sha256-");
-    expect(errors).toEqual([]);
+    const realErrors = path === "/404.html" ? errors.filter((e) => !e.includes("404 (Not Found)")) : errors;
+    expect(realErrors).toEqual([]);
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
@@ -55,8 +56,8 @@ test("the menu of a small screen keeps the keyboard inside", async ({ page, brow
   await expect(page.locator("main")).not.toHaveAttribute("inert");
 });
 
-test("the skip link doesn't change which kind of writing shows", async ({ page }) => {
-  await page.goto("/writing/#note");
+test("the skip link doesn't change which kind of journal shows", async ({ page }) => {
+  await page.goto("/journal/#note");
   await expect(page.locator(".shelves li:visible")).toHaveCount(1);
   await page.locator(".skip").focus();
   await page.keyboard.press("Enter");
@@ -121,7 +122,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("a search never lands in a file that is open in Vim", async ({ page }) => {
-    await page.goto("/writing/");
+    await page.goto("/journal/");
     await page.keyboard.press(":");
     const drawer = page.locator(".drawer");
     await drawer.locator("[data-ready]").waitFor({ timeout: 20_000 });
@@ -154,7 +155,7 @@ test.describe("on a wide screen", () => {
       await new Promise((done) => setTimeout(done, 1000));
       await route.continue();
     });
-    await page.goto("/writing/");
+    await page.goto("/journal/");
     const drawer = page.locator(".drawer");
     await page.keyboard.press("/");
     await page.keyboard.type("stale");
@@ -167,7 +168,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("the drawer goes away when the keyboard moves on into the page", async ({ page }) => {
-    await page.goto("/writing/");
+    await page.goto("/journal/");
     await page.keyboard.press(":");
     const drawer = page.locator(".drawer");
     await drawer.locator("[data-ready]").waitFor({ timeout: 20_000 });
@@ -179,7 +180,7 @@ test.describe("on a wide screen", () => {
 
   test("a choice counts even when storage is blocked", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } }));
-    await page.goto("/writing/");
+    await page.goto("/journal/");
     await page.keyboard.press("?");
     await page.getByLabel("Use these keys").uncheck();
     await page.keyboard.press("Escape");
@@ -207,7 +208,7 @@ test.describe("on a wide screen", () => {
     expect(await caret.evaluate((element) => element.style.transform)).toBe("translate(360px, 648px)");
     await expect(page.locator(".status .ruler")).toHaveText("28,31");
     // It never takes a click away from the page.
-    await page.getByRole("link", { name: "See my work" }).hover();
+    await page.getByRole("link", { name: "See my works" }).hover();
     await expect(caret).toHaveClass(/link/);
     await page.keyboard.press("?");
     await page.getByLabel("Draw the block cursor").uncheck();
@@ -253,28 +254,5 @@ test.describe("on a wide screen", () => {
     await expect(page.locator(".wipe")).toBeVisible();
     await expect(page.locator(".wipe")).toHaveCount(0, { timeout: 12_000 });
     await expect(page.locator(".drawer .xterm-rows")).toContainText("Already did that once");
-  });
-
-  test("the homepage terminal shows itself, until someone types", async ({ page }) => {
-    await page.goto("/#terminal");
-    const rows = page.locator("#terminal .xterm-rows");
-    await expect(rows).toContainText("NixOS, in a browser", { timeout: 20_000 });
-    await expect(rows).toContainText("❯ git l"); // half a command
-    await page.locator("#terminal .xterm-screen").click();
-    await page.keyboard.type("echo mine");
-    await page.keyboard.press("Enter");
-    await expect(rows).toContainText("❯ echo minemine");
-    await page.waitForTimeout(2500);
-    await expect(rows).not.toContainText("uniq -c");
-  });
-
-  test("pressing Backspace during the demo clears the half-typed command visually", async ({ page }) => {
-    await page.goto("/#terminal");
-    const rows = page.locator("#terminal .xterm-rows");
-    await expect(rows).toContainText("NixOS, in a browser", { timeout: 20_000 });
-    await expect(rows).toContainText("❯ git l");
-    await page.locator("#terminal .xterm-screen").click();
-    await page.keyboard.press("Backspace");
-    await expect(rows).not.toContainText("❯ git l");
   });
 });

@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "atalariq-dev",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/journal",
+      "/journal/*",
+      "/works/*",
+      "/terminal",
+      "/terminal/*",
+      "/rss.xml",
+      "/sitemap.xml",
+      "/_server-islands/*",
+      "/api/*",
+      "/writing",
+      "/writing/*",
+      "/log",
+      "/log/*",
+      "/notes",
+      "/notes/*",
+      "/work/*",
+      "/wana",
+      "/wana/*",
+      "/comprehensive-rust",
+      "/comprehensive-rust/*",
+      "/eng-practices",
+      "/eng-practices/*",
+      "/missing-semester",
+      "/missing-semester/*",
+      "/nixos-and-flakes-book-id",
+      "/nixos-and-flakes-book-id/*",
+      "/system-design-primer",
+      "/system-design-primer/*",
+      "/odin-recipes",
+      "/odin-recipes/*"
+    ]
+  },
+  "vars": {
+    "CMS_URL": "https://cms.atalariq.dev",
+    "ASSETS_URL": "https://assets.atalariq.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

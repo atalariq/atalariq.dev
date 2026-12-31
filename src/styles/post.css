@@ -147,6 +147,13 @@ footer a {
 .prose img {
   width: 100%;
 }
+/* Chroma syntax highlight tokens mapped to Wana CSS variables (for CMS-rendered Markdown). */
+.prose .hl-c, .prose .hl-c1, .prose .hl-cm, .prose .hl-cp { color: var(--muted); font-style: italic; }
+.prose .hl-k, .prose .hl-kd, .prose .hl-kn, .prose .hl-kp, .prose .hl-kr, .prose .hl-kt { color: var(--warning); }
+.prose .hl-s, .prose .hl-s1, .prose .hl-s2, .prose .hl-sb, .prose .hl-sc, .prose .hl-sh { color: var(--success); }
+.prose .hl-nf, .prose .hl-fm, .prose .hl-nb, .prose .hl-nc { color: var(--info); }
+.prose .hl-mi, .prose .hl-mf, .prose .hl-mh, .prose .hl-mo, .prose .hl-kc { color: var(--accent); }
+.prose .hl-nt, .prose .hl-err { color: var(--error); }
 /* Before and after this one. */
 .around {
   display: grid;

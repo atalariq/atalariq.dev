@@ -13,7 +13,7 @@ interface Props {
 }
 const { current } = Astro.props;
 const home = Astro.url.pathname === "/";
-const address = (id: string) => (id === "writing" && !home ? "/writing/" : `/#${id}`);
+const address = (id: string) => (id === "journal" && !home ? "/journal/" : `/#${id}`);
 const here = parts.find(({ id }) => id === current);
 ---
 

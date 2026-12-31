@@ -2,18 +2,18 @@
 import { links } from "../../data/site";
 import Page from "../../layouts/Page.astro";
 import { KINDS, type Kind } from "../../lib/kinds";
-import { LANGUAGE, day, writing } from "../../lib/writing";
+import { LANGUAGE, day, journal } from "../../lib/writing";
 
-const pieces = await writing();
+const pieces = await journal();
 const years = Map.groupBy(pieces, ({ date }) => date.getUTCFullYear());
 const kinds = (Object.keys(KINDS) as Kind[])
   .map((kind) => ({ kind, count: pieces.filter((piece) => piece.kind === kind).length }))
   .filter(({ count }) => count);
 ---
 
-<Page title="Writing" description="Essays, rants, notes, research, learning logs and a diary by Atalariq." path="/writing/">
+<Page title="Journal" description="Essays, rants, notes, research, learning logs and a diary by Atalariq." path="/journal/">
   <div class="shelves">
-    <nav class="kinds" aria-label="Kinds of writing" hidden>
+    <nav class="kinds" aria-label="Kinds of journal entries" hidden>
       <a href="#all" aria-current="true">All <span>{pieces.length}</span></a>
       {kinds.map(({ kind, count }) => <a href={`#${kind}`}>{KINDS[kind][1]} <span>{count}</span></a>)}
     </nav>
@@ -48,7 +48,7 @@ const kinds = (Object.keys(KINDS) as Kind[])
 </Page>
 
 <script>
-  // One kind at a time. The address remembers it: /writing/#rant.
+  // One kind at a time. The address remembers it: /journal/#rant.
   const nav = document.querySelector<HTMLElement>(".kinds")!;
   const tabs = [...nav.querySelectorAll("a")];
   function filter() {

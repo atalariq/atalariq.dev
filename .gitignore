@@ -37,3 +37,12 @@ TODO.md
 dist/
 .astro/
 .wrangler/
+
+# CMS local data, sync state & secrets
+.env
+.env.*
+!.env.example
+.sync-state.json
+cms/pb_data/
+cms/cms
+cms/atalariq-cms*

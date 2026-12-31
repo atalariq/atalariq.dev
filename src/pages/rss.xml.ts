@@ -1,13 +1,13 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { writing } from "../lib/writing";
+import { journal } from "../lib/writing";
 
 export const GET = async ({ site }: APIContext) =>
   rss({
     title: "Atalariq",
     description: "Essays, rants, notes, research, learning logs and a diary by Atalariq.",
     site: site!,
-    items: (await writing()).map(({ title, summary, path, date, lang, name }) => ({
+    items: (await journal()).map(({ title, summary, path, date, lang, name }) => ({
       title,
       description: summary,
       link: path,

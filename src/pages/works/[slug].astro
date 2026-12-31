@@ -4,13 +4,19 @@ import { render } from "astro:content";
 import Page from "../../layouts/Page.astro";
 import { works } from "../../lib/content";
 
-export async function getStaticPaths() {
-  const all = (await works()).filter(({ study }) => study);
-  return all.map((work, i) => ({ params: { slug: work.id }, props: { work, next: all[(i + 1) % all.length] } }));
-}
-const { work, next } = Astro.props;
+const { slug } = Astro.params;
+const all = (await works()).filter(({ study }) => study);
+const idx = all.findIndex((item) => item.slug === slug);
+if (idx < 0) return new Response("Not found", { status: 404 });
+
+const work = all[idx];
+const next = all[(idx + 1) % all.length];
 const { name, summary, stack, since, numbers, links, gallery, tone } = work;
-const { Content } = await render(work.entry);
+
+let Content: any = null;
+if (!work.bodyHtml && work.entry) {
+  Content = (await render(work.entry as any)).Content;
+}
 ---
 
 <Page title={name} description={summary} path={work.url} tone={tone} type="article">
@@ -24,18 +30,26 @@ const { Content } = await render(work.entry);
         <dd class="links">{Object.entries(links).map(([text, url]) => <a href={url}>{text}</a>)}</dd>
       </div>
     </dl>
-    <ul class="shots" aria-label={`Pictures of ${name}`}>
-      {
-        gallery.map((shot, i) => (
-          <li>
-            <figure>
-              <Image src={shot.src} alt={shot.alt} widths={[640, 1080, 1800]} sizes={i ? "(min-width: 48rem) 46vw, 92vw" : "92vw"} loading={i ? "lazy" : "eager"} />
-              <figcaption>{shot.caption}</figcaption>
-            </figure>
-          </li>
-        ))
-      }
-    </ul>
+    {
+      gallery.length > 0 && (
+        <ul class="shots" aria-label={`Pictures of ${name}`}>
+          {
+            gallery.map((shot, i) => (
+              <li>
+                <figure>
+                  {
+                    shot.astroImg
+                      ? <Image src={shot.astroImg as any} alt={shot.alt} widths={[640, 1080, 1800]} sizes={i ? "(min-width: 48rem) 46vw, 92vw" : "92vw"} loading={i ? "lazy" : "eager"} />
+                      : <img src={shot.src} alt={shot.alt} loading={i ? "lazy" : "eager"} />
+                  }
+                  <figcaption>{shot.caption}</figcaption>
+                </figure>
+              </li>
+            ))
+          }
+        </ul>
+      )
+    }
     {
       numbers.length > 0 && (
         <ul class="numbers">
@@ -43,7 +57,9 @@ const { Content } = await render(work.entry);
         </ul>
       )
     }
-    <article class="prose"><Content /></article>
+    <article class="prose">
+      {work.bodyHtml ? <Fragment set:html={work.bodyHtml} /> : Content && <Content />}
+    </article>
     <p class="next"><span>Next</span> <a href={next.url}>{next.name}</a></p>
   </div>
 </Page>

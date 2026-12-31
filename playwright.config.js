@@ -1,13 +1,9 @@
-// Playwright config — end-to-end tests run the real site in a real browser.
-// Specs live in e2e/ and are named *.e2e.js so `bun test` (which matches
-// *.test.js) never tries to load them with the wrong runner.
+// Playwright config — end-to-end tests run the built Cloudflare Worker
+// inside local `workerd` (`wrangler dev`) in real Chrome desktop + mobile.
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4321;
 
-// Use the system browser instead of downloading one. Where Chrome is not at
-// its usual path (NixOS), point CHROME_PATH at a Chromium-based binary.
-// The arguments let it use the graphics card without a window.
 const args = ["--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan"];
 const browser = process.env.CHROME_PATH
   ? { launchOptions: { executablePath: process.env.CHROME_PATH, args } }
@@ -21,16 +17,16 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://127.0.0.1:${PORT}`,
     trace: "on-first-retry",
   },
-  // Serve the built site for the duration of the run: `bun run build` first.
   webServer: {
-    command: `bun e2e/serve.mjs ${PORT}`,
-    url: `http://localhost:${PORT}/`,
+    command: `CI=1 bunx wrangler dev --config dist/server/wrangler.json --port ${PORT} --ip 127.0.0.1`,
+    url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: false,
+    timeout: 60_000,
     stdout: "ignore",
-    stderr: "ignore",
+    stderr: "pipe",
   },
   projects: [
     {
