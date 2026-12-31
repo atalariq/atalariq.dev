@@ -29,6 +29,7 @@ for (const [name, options] of [
         "href",
         "mailto:hi@atalariq.dev",
       );
+      if (options.javaScriptEnabled === false) await expect(page.locator("#cmd")).toBeHidden();
     });
   });
 }
@@ -196,3 +197,55 @@ for (const [dir, target] of [
     );
   });
 }
+
+test("the 404 page leads home", async ({ page }) => {
+  await page.goto("/404.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("404");
+  await page.getByRole("link", { name: "Go to the homepage" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAME);
+});
+
+for (const [old, now] of [
+  ["/#projects", /\/#work$/],
+  ["/#terminal", /\/#contact$/],
+  ["/#link-lama", /\/lab\/link-lama\/$/],
+]) {
+  test(`the old address ${old} still leads somewhere`, async ({ page }) => {
+    await page.goto(old);
+    await expect(page).toHaveURL(now);
+  });
+}
+
+for (const [width, height] of [
+  [1280, 720],
+  [1024, 600],
+  [844, 390],
+]) {
+  test(`film captions fit a ${width}x${height} screen`, async ({ page, isMobile }) => {
+    test.skip(isMobile);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const strip = page.locator(".films");
+    if (height >= 576)
+      await page.evaluate(() => scrollTo({ top: document.querySelector(".reel").offsetTop, behavior: "instant" }));
+    else await strip.evaluate((el) => scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const lowest = await page.locator(".films li").evaluateAll((films) => Math.max(...films.map((li) => li.getBoundingClientRect().bottom)));
+    expect(lowest).toBeLessThanOrEqual(height + 1);
+  });
+}
+
+test("clicking Books marks Books", async ({ page }) => {
+  await page.goto("/");
+  await stageTo(page, 1.02);
+  await page.locator(".bar").getByRole("link", { name: "Books" }).click();
+  await expect(page.locator(".bar [aria-current]")).toHaveText("Books", { timeout: 10_000 });
+});
+
+test("the story stays in the accessibility tree while it plays", async ({ page }) => {
+  await page.goto("/");
+  await stageTo(page, 1.02);
+  await expect(page.getByRole("heading", { level: 1, name: NAME })).toHaveCount(1);
+  expect(await page.locator("main").ariaSnapshot()).toContain("I knew nothing about partitions.");
+});

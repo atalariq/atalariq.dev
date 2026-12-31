@@ -46,12 +46,17 @@ const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning
     <script is:inline>
       // Old links such as atalariq.dev/#linktree pointed into the terminal.
       if (["#linktree", "#vision"].includes(location.hash)) location.replace("/terminal/" + location.hash);
+      if (location.hash === "#link-lama") location.replace("/lab/link-lama/");
+      if (location.hash === "#projects") location.replace("#work");
+      if (location.hash === "#terminal") location.replace("#contact");
       try {
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
       // The scroll story needs JavaScript and motion. Without either, it reads as plain text.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("play");
+      var still = matchMedia("(prefers-reduced-motion: reduce)");
+      if (!still.matches) document.documentElement.classList.add("play");
+      still.addEventListener("change", () => location.reload());
     </script>
     <title>Atalariq Barra Hadinugraha</title>
     <meta name="author" content="Atalariq Barra Hadinugraha" />
@@ -254,7 +259,7 @@ const swatches = ["bg", "surface", "border", "muted", "text", "accent", "warning
           </div>
           <div class="shell" data-theme="dark">
             <div role="log" aria-label="Terminal output"></div>
-            <form autocomplete="off">
+            <form autocomplete="off" hidden>
               <label for="cmd"><span class="path">~</span> ❯</label>
               <input
                 id="cmd"

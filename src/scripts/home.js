@@ -16,10 +16,12 @@ const blocks = [...document.querySelectorAll(".block")];
 // Which partition is on screen. Runs with reduced motion too.
 function mark() {
   const middle = innerHeight / 2;
-  const at = sections.findIndex((section) => {
+  const here = sections.filter((section) => {
     const { top, bottom } = section.getBoundingClientRect();
     return top <= middle && bottom > middle;
   });
+  // Music and Books share a row on wide screens: the one asked for wins.
+  const at = sections.indexOf(here.find((section) => `#${section.id}` === location.hash) ?? here[0]);
   links.forEach((link, i) => {
     if (i === at) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
@@ -34,7 +36,8 @@ const lines = [...stage.querySelectorAll(".line")];
 const CUES = [0, 0.08, 0.19, 0.31, 0.47, 0.56, 0.65];
 const reel = document.querySelector(".reel");
 const films = reel.querySelector(".films");
-const wide = matchMedia("(min-width: 48rem)");
+// Same condition as the strip in home.css.
+const wide = matchMedia("(min-width: 48rem) and (min-height: 36rem)");
 
 const through = (element) => {
   const { top, height } = element.getBoundingClientRect();
@@ -85,6 +88,7 @@ const queue = () => {
 };
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
+addEventListener("hashchange", queue);
 update();
 
 // Tabbing to a poster that is off screen scrolls the page to where it shows.

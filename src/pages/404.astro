@@ -1,0 +1,32 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/home.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+    <title>Not found · Atalariq Barra Hadinugraha</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="stylesheet" href="/tokens/base.css" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="block free">
+      <h1 style="--em:2.6">404</h1>
+      <div class="solid">
+        <p class="lead">There's nothing at this address.</p>
+        <p class="links"><a href="/">Go to the homepage</a></p>
+      </div>
+    </main>
+  </body>
+</html>

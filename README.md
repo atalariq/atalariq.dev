@@ -32,6 +32,8 @@ repository that has its own Pages site.
 - Refresh the films, commits and skill names: `bun run data`. It reads public
   sources only. A source that fails keeps its last snapshot.
 - Unit tests: `bun test`
+- `bun run build` also fails when the build holds an image or a sentence from a
+  note that is not marked `publish: true`
 - E2E tests: `bun run build`, then `bun run test:e2e`. Playwright serves `dist/`
   on port 4321 and uses the system Chrome. If Chrome is not at its usual path,
   set `CHROME_PATH`.

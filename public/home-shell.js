@@ -47,7 +47,10 @@ function run(command) {
   shell.scrollTop = shell.scrollHeight;
 }
 
-shell.querySelector("form").addEventListener("submit", (event) => {
+const form = shell.querySelector("form");
+// Without this script the form would send commands to the server.
+form.hidden = false;
+form.addEventListener("submit", (event) => {
   event.preventDefault();
   run(input.value);
   input.value = "";

@@ -250,19 +250,21 @@ h1 {
   position: absolute;
   inset: 1.75rem var(--gutter) auto;
   margin: 0;
+  /* Unseen lines stay readable for screen readers. */
   opacity: 0;
-  visibility: hidden;
+  pointer-events: none;
   transform: translateY(0.35em);
   transition:
     opacity 0.25s,
-    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-    visibility 0s 0.25s;
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .play .line.on {
   opacity: 1;
-  visibility: visible;
+  pointer-events: auto;
   transform: none;
-  transition-delay: 0s;
+}
+.play .line:not(.on) a {
+  visibility: hidden;
 }
 
 /* ── Blocks ─────────────────────────────────────────────────────── */
@@ -272,7 +274,7 @@ h1 {
   background: var(--tone);
   color: var(--bg-dim);
 }
-.block h2 {
+.block :is(h1, h2) {
   /* --em: how wide the word is at full stretch, in ems. */
   --set: calc((100vw - 2 * var(--gutter)) / var(--em));
   margin: 0 0 0.28em -0.04em;
@@ -483,7 +485,7 @@ dl > div {
   color: var(--text);
   font: 400 0.9375rem / 1.6 var(--font-mono);
 }
-.shell form {
+.shell form:not([hidden]) {
   display: flex;
   gap: 1ch;
 }
@@ -545,6 +547,23 @@ dl > div {
   .posts li {
     grid-template-columns: 1fr auto;
   }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pair h2 {
+    --set: calc((50vw - 2 * var(--gutter)) / var(--em));
+  }
+  .free-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shell {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The film strip needs room for a poster and its caption. Without it, the strip
+   scrolls sideways by hand, as on a phone. */
+@media (min-width: 48rem) and (min-height: 36rem) {
   .play .reel {
     height: calc(100svh + var(--films) * 18vw);
     min-height: 0;
@@ -560,26 +579,14 @@ dl > div {
     overflow: clip;
   }
   .play .reel h2 {
-    font-size: min(var(--set), 30svh);
+    font-size: min(var(--set), 22svh);
   }
   .play .films {
     width: max-content;
     overflow: visible;
   }
   .play .films li {
-    flex-basis: 32svh;
-  }
-  .pair {
-    grid-template-columns: 1fr 1fr;
-  }
-  .pair h2 {
-    --set: calc((50vw - 2 * var(--gutter)) / var(--em));
-  }
-  .free-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .shell {
-    grid-column: 1 / -1;
+    flex-basis: 29svh;
   }
 }
 

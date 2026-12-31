@@ -118,21 +118,21 @@
       "date": "2026-12-30T04:17:46Z"
     },
     {
-      "repo": "agents.fn",
-      "sha": "ab98242",
-      "url": "https://github.com/atalariq/agents.fn/commit/ab982421088e38c73d65d0a2c95f900e67754f57",
-      "message": "feat(mcp): add Penpot, signed in with OAuth",
-      "date": "2026-12-30T03:48:34Z"
+      "repo": "wana",
+      "sha": "763adbf",
+      "url": "https://github.com/atalariq/wana/commit/763adbfd77da9a201a130265ceaabde07c8b2289",
+      "message": "docs(docs): introduce both flavours and organise port and token guides",
+      "date": "2026-12-30T03:56:09Z"
     },
     {
-      "repo": "agents.fn",
-      "sha": "c5e78d0",
-      "url": "https://github.com/atalariq/agents.fn/commit/c5e78d0b1543f74e1ff03e8c130ae8d8429a6d78",
-      "message": "feat(config): stop the Codex update check",
-      "date": "2026-12-30T03:48:34Z"
+      "repo": "wana",
+      "sha": "3ededc1",
+      "url": "https://github.com/atalariq/wana/commit/3ededc10ce4084d51e00afcecb4fcc07fef51aff",
+      "message": "feat(themes): render fractional RGB for iTerm2 and Sioyek and validate exports",
+      "date": "2026-12-30T03:52:59Z"
     }
   ],
-  "updated": "2026-12-31T01:32:15.953Z",
+  "updated": "2026-12-31T01:56:03.220Z",
   "skills": [
     "adopt-skill",
     "architect",

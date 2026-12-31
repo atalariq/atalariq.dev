@@ -50,7 +50,7 @@ async function films() {
 async function commits() {
   const all = await Promise.all(
     REPOS.map(async (repo) => {
-      const list = await (await get(`https://api.github.com/repos/atalariq/${repo}/commits?per_page=3`)).json();
+      const list = await (await get(`https://api.github.com/repos/atalariq/${repo}/commits?per_page=7`)).json();
       return list.map(({ sha, html_url, commit }) => ({
         repo,
         sha: sha.slice(0, 7),
