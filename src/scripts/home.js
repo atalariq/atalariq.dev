@@ -165,96 +165,111 @@ function jump(top) {
   else scrollTo({ top, behavior: "instant" });
 }
 
-// The hobbies are tabs. Without JavaScript they stay four sections.
-const tabs = [...document.querySelectorAll("[data-tabs] a")];
-const list = tabs[0].parentElement;
-const panels = tabs.map((tab) => document.querySelector(tab.hash));
-function pick(at, { focus = false } = {}) {
-  tabs.forEach((tab, i) => {
-    tab.ariaSelected = String(i === at);
-    tab.tabIndex = i === at ? 0 : -1;
-    panels[i].hidden = i !== at;
+// After Hours: scroll-driven subvolumes. All six sections stay in flow, while
+// the sticky subvolumes bar highlights whichever one is currently in view.
+const subLinks = [...document.querySelectorAll("[data-tabs] a")];
+const subSections = subLinks.map((link) => document.querySelector(link.hash)).filter(Boolean);
+const visibleSubs = new Set();
+function highlightSub() {
+  const active = subSections.findIndex((sec) => visibleSubs.has(sec));
+  const at = active >= 0 ? active : 0;
+  subLinks.forEach((link, i) => {
+    if (i === at) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
   });
-  if (focus) tabs[at].focus({ preventScroll: true });
-  // Deep in a long tab, the next one starts at its top.
-  const top = panels[at].getBoundingClientRect().top - list.getBoundingClientRect().bottom;
-  if (top < 0) jump(scrollY + top);
 }
-function choose(at, options) {
-  history.replaceState(null, "", tabs[at].hash);
-  if (lenis?.isScrolling) jump(scrollY); // or the page glides past the new tab
-  pick(at, options);
+if (subLinks.length && subSections.length) {
+  const subObserver = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) visibleSubs[isIntersecting ? "add" : "delete"](target);
+      highlightSub();
+    },
+    { rootMargin: "-35% 0px -55% 0px" },
+  );
+  for (const sec of subSections) subObserver.observe(sec);
+  highlightSub();
 }
-list.setAttribute("role", "tablist");
-tabs.forEach((tab, i) => {
-  tab.setAttribute("role", "tab");
-  tab.id = `tab-${panels[i].id}`;
-  tab.setAttribute("aria-controls", panels[i].id);
-  panels[i].setAttribute("role", "tabpanel");
-  panels[i].setAttribute("aria-labelledby", tab.id);
-  tab.addEventListener("click", (event) => {
-    if (elsewhere(event)) return;
-    event.preventDefault();
-    event.stopPropagation(); // Lenis would scroll to the panel
-    choose(i);
-  });
-  tab.addEventListener("keydown", (event) => {
-    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
-    if (to === undefined && event.key !== " ") return;
-    event.preventDefault();
-    choose(to === undefined ? i : (to + tabs.length) % tabs.length, { focus: true });
-  });
-});
-function follow() {
-  const at = tabs.findIndex((tab) => tab.hash === location.hash);
-  if (at < 0) return false;
-  pick(at);
-  jump(document.querySelector("#after-hours").getBoundingClientRect().top + scrollY - bar.offsetHeight);
-  return true;
+
+function landOnHash() {
+  if (!location.hash) return;
+  const target =
+    subSections.find((sec) => `#${sec.id}` === location.hash) ??
+    sections.find((sec) => `#${sec.id}` === location.hash);
+  if (!target) return;
+  const nav = document.querySelector("[data-tabs]");
+  const isSub = subSections.includes(target);
+  const offset = bar.offsetHeight + (isSub && nav ? nav.offsetHeight : 0);
+  jump(target.getBoundingClientRect().top + scrollY - offset);
 }
-/** A link from elsewhere to a section. Closing three tabs moved what is below them. */
-function land() {
-  if (follow()) return;
-  const target = sections.find((section) => `#${section.id}` === location.hash);
-  if (target) jump(target.getBoundingClientRect().top + scrollY - bar.offsetHeight);
-}
-if (!tabs.some((tab) => tab.hash === location.hash)) pick(0);
-// A reload or Back restores its own place.
 if (location.hash && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
-  land();
-  // The fonts change the height of everything above. Whoever has already moved stays put.
+  landOnHash();
   const hands = new AbortController();
   for (const type of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"])
     addEventListener(type, () => hands.abort(), { once: true, passive: true, signal: hands.signal });
   const settle = () => {
     if (hands.signal.aborted) return;
-    land();
+    landOnHash();
     hands.abort();
   };
   const loaded = new Promise((done) => (document.readyState === "complete" ? done() : addEventListener("load", done, { once: true })));
   Promise.all([loaded, document.fonts.ready]).then(settle);
-} else follow();
-addEventListener("hashchange", follow);
+} else if (location.hash) {
+  landOnHash();
+}
+addEventListener("hashchange", landOnHash);
 
-// What I'm playing right now, straight from ListenBrainz. The page already
-// shows the last song from the build, so a failure changes nothing.
+// What I'm playing right now, straight from ListenBrainz — updates both the
+// Sound section and the Now card (including live Cover Art Archive album art).
 const playing = document.querySelector(".playing");
-new IntersectionObserver(async (entries, observer) => {
-  if (!entries.some((entry) => entry.isIntersecting)) return;
-  observer.disconnect();
+const nowMusic = document.querySelector(".now-music");
+const syncListenBrainz = async () => {
   const ask = async (path) =>
     (await (await fetch(`https://api.listenbrainz.org/1/user/atalariq/${path}`)).json()).payload.listens[0]?.track_metadata;
   try {
-    const now = await ask("playing-now");
-    const track = now ?? (await ask("listens?count=1"));
+    const live = await ask("playing-now");
+    const track = live ?? (await ask("listens?count=1"));
     if (!track) return;
-    playing.children[0].textContent = now ? "Playing now" : "Last played";
-    playing.children[1].textContent = track.track_name;
-    playing.children[2].textContent = track.mbid_mapping?.artists?.[0]?.artist_credit_name ?? track.artist_name;
+    const label = live ? "Playing now" : "Last played";
+    const title = track.track_name;
+    const artist = track.mbid_mapping?.artists?.[0]?.artist_credit_name ?? track.artist_name;
+    if (playing) {
+      playing.children[0].textContent = label;
+      playing.children[1].textContent = title;
+      playing.children[2].textContent = artist;
+    }
+    if (nowMusic) {
+      const st = nowMusic.querySelector(".now-music-state");
+      const ti = nowMusic.querySelector(".now-music-title");
+      const ar = nowMusic.querySelector(".now-music-artist");
+      const art = nowMusic.querySelector("img.now-art");
+      if (st) st.textContent = label;
+      if (ti) ti.textContent = title;
+      if (ar) ar.textContent = artist;
+      const caaMbid = track.mbid_mapping?.caa_release_mbid || track.mbid_mapping?.release_mbid || track.additional_info?.release_mbid;
+      const caaId = track.mbid_mapping?.caa_id;
+      if (art && caaMbid) {
+        const remote = caaId
+          ? `https://coverartarchive.org/release/${caaMbid}/${caaId}-250.jpg`
+          : `https://coverartarchive.org/release/${caaMbid}/front-250`;
+        const fallback = art.getAttribute("src")?.startsWith("/covers/") ? art.getAttribute("src") : "/covers/1d169eee-32ea-401e-a73d-7a679b4faa42.jpg";
+        art.src = `/api/media?u=${encodeURIComponent(remote)}&f=${encodeURIComponent(fallback)}`;
+        art.alt = `Album cover for ${title}`;
+      }
+    }
   } catch {
     // Offline, or ListenBrainz is down.
   }
-}, { rootMargin: "50%" }).observe(playing);
+};
+let listenSynced = false;
+const triggerListen = (entries, observer) => {
+  if (listenSynced || !entries.some((entry) => entry.isIntersecting)) return;
+  listenSynced = true;
+  observer.disconnect();
+  void syncListenBrainz();
+};
+const listenObserver = new IntersectionObserver(triggerListen, { rootMargin: "50%" });
+if (playing) listenObserver.observe(playing);
+if (nowMusic) listenObserver.observe(nowMusic);
 
 // Lightbox for Frames and After Hours photo albums.
 const lightbox = document.querySelector("dialog.lightbox");

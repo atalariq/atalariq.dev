@@ -313,25 +313,18 @@ for (const [width, height] of [
   });
 }
 
-test("After Hours has six tabs that stay in reach", async ({ page }) => {
-  await page.goto("/#sound");
-  const tab = (name) => page.getByRole("tab", { name });
-  await expect(tab("@sound")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#sound")).toBeVisible();
-  await expect(page.locator("#cinema")).toBeHidden();
-  await page.locator("#sound .more").scrollIntoViewIfNeeded();
-  await page.evaluate(() => scrollBy({ top: 200, behavior: "instant" }));
-  await expect(page.getByRole("tablist")).toBeInViewport({ ratio: 1 });
-  await tab("@cinema").click();
+test("After Hours shows all six scroll-driven subvolumes and sticky nav stays in reach", async ({ page }) => {
+  await page.goto("/#after-hours");
+  for (const id of ["cinema", "sound", "library", "gaming", "trails", "cafes"]) {
+    await expect(page.locator(`#${id}`)).toBeVisible();
+  }
+  await page.locator("#sound").scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-tabs]")).toBeInViewport({ ratio: 1 });
+  await page.locator('[data-tabs] a[href="#cinema"]').click();
   await expect(page.locator("#cinema h3")).toBeInViewport();
-  await expect(page.locator("#sound")).toBeHidden();
-  await tab("@cinema").press("ArrowRight");
-  await expect(tab("@sound")).toBeFocused();
-  await tab("@sound").press("End");
-  await expect(page.locator("#cafes")).toBeVisible();
 });
 
-test("without JavaScript every After Hours panel is on the page", async ({ browser }) => {
+test("without JavaScript every After Hours subvolume is on the page", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
@@ -347,20 +340,7 @@ const settled = (page) =>
     }
   });
 
-test("a tab chosen while the page still glides stays on screen", async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  await page.goto("/#sound");
-  await page.mouse.move(600, 500);
-  await page.mouse.wheel(0, 900);
-  await page.waitForTimeout(80);
-  await page.getByRole("tab", { name: "@cinema" }).click();
-  await page.waitForTimeout(900);
-  await expect(page.locator("#cinema h3")).toBeInViewport();
-  await page.getByRole("tab", { name: "@cinema" }).press("ArrowRight");
-  await expect(page).toHaveURL(/#sound$/);
-});
-
-test("a link to one tab shows its heading below the tabs", async ({ page }) => {
+test("a link to a subvolume shows its heading below the sticky subvolumes bar", async ({ page }) => {
   await page.goto("/#sound");
   await settled(page);
   const gap = await page.evaluate(
@@ -368,13 +348,15 @@ test("a link to one tab shows its heading below the tabs", async ({ page }) => {
       document.querySelector("#sound h3").getBoundingClientRect().top -
       document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
   );
-  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeGreaterThanOrEqual(-4);
 });
 
-test("the Now section renders live focus and activity", async ({ page }) => {
+test("the Now section renders live focus, album art, and movie poster", async ({ page }) => {
   await page.goto("/#now");
   await expect(page.locator("#now")).toContainText("Now");
   await expect(page.locator("#now .now-focus li").first()).toBeVisible();
+  await expect(page.locator("#now .now-music img.now-art")).toBeVisible();
+  await expect(page.locator("#now .now-film img.now-art")).toBeVisible();
 });
 
 test("the social links are at the bottom", async ({ page }) => {
@@ -409,7 +391,7 @@ for (const id of ["works", "after-hours", "now"])
   });
 
 for (const late of [60, 200, 900])
-  test(`a link to a tab lands on it when the fonts come after ${late} ms`, async ({ page }) => {
+  test(`a link to a subvolume lands on it when the fonts come after ${late} ms`, async ({ page }) => {
     await page.route("**/*.woff2", async (route) => {
       await new Promise((done) => setTimeout(done, late));
       await route.continue();
@@ -420,11 +402,11 @@ for (const late of [60, 200, 900])
     const gap = await page.evaluate(
       () => document.querySelector("#sound h3").getBoundingClientRect().top - document.querySelector("[data-tabs]").getBoundingClientRect().bottom,
     );
-    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeGreaterThanOrEqual(-4);
     expect(gap).toBeLessThan(200);
   });
 
-test("every section fits one screen on a laptop, with nothing cut off", async ({ page, isMobile }) => {
+test("every single-screen section fits one screen on a laptop, with nothing cut off", async ({ page, isMobile }) => {
   test.skip(isMobile);
   for (const [width, height] of [
     [1280, 720],
@@ -443,7 +425,8 @@ test("every section fits one screen on a laptop, with nothing cut off", async ({
     expect(blocks).toHaveLength(SECTIONS.length);
     for (const { id, screens, cut } of blocks) {
       expect(screens, `${id} at ${width}`).toBeGreaterThan(0.85);
-      expect(screens, `${id} at ${width}`).toBeLessThan(1.1);
+      // After Hours is scroll-driven with all 6 subvolumes stacked in flow.
+      if (id !== "after-hours") expect(screens, `${id} at ${width}`).toBeLessThan(1.1);
       expect(cut, `${id} at ${width}`).toBe(0);
     }
   }

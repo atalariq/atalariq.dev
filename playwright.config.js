@@ -2,7 +2,7 @@
 // inside local `workerd` (`wrangler dev`) in real Chrome desktop + mobile.
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4321;
+const PORT = Number(process.env.E2E_PORT ?? 4321);
 
 const args = ["--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan"];
 const browser = process.env.CHROME_PATH

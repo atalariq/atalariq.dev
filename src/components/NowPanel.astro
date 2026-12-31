@@ -1,21 +1,25 @@
 ---
-// Dynamic `Now` panel (Server Island): pulls live status from PocketBase CMS
-// and recent activity from external feeds, falling back cleanly when offline.
-import { loadFeeds } from "../modules/feeds";
+// Dynamic `Now` panel: pulls live status from PocketBase CMS, live album art
+// from ListenBrainz + Cover Art Archive, and live latest movie poster from
+// Letterboxd RSS, falling back cleanly when offline.
+import { loadFeeds, loadNowMedia } from "../modules/feeds";
 import { loadNow } from "../modules/now";
 import { day } from "../lib/writing";
 import Pane from "./Pane.astro";
 
-const [{ data: now, source }, { data: feeds }] = await Promise.all([loadNow(), loadFeeds()]);
-const latestTrack = feeds.music.recent[0];
-const latestFilm = feeds.films[0];
+const [{ data: now, source }, { data: feeds }, media] = await Promise.all([loadNow(), loadFeeds(), loadNowMedia()]);
+const latestTrack = media.track;
+const latestFilm = media.film;
 ---
 
 <div class="now-grid" data-source={source}>
-  <ul class="panes">
+  <ul class="panes now-panes">
     <li class="wide-2 main">
-      <Pane name="now/status.md" class="dark">
-        <p class="small">{now.location} · updated <time datetime={now.updatedAt}>{day(now.updatedAt)}</time></p>
+      <Pane name="now/status.md" tone="warning">
+        <p class="small now-live-row">
+          <span class="now-dot" aria-hidden="true"></span>
+          <span>{now.location} · updated <time datetime={now.updatedAt}>{day(now.updatedAt)}</time></span>
+        </p>
         <h3>{now.headline}</h3>
         <ul class="now-focus">
           {now.focusItems.map((item) => <li>{item}</li>)}
@@ -36,28 +40,42 @@ const latestFilm = feeds.films[0];
     </li>
     {
       latestTrack && (
-        <li>
-          <Pane name="after-hours/sound" href="#sound" class="dark">
-            <p class="small">Last played</p>
-            <h3>{latestTrack.title}</h3>
-            <p>{latestTrack.artist}</p>
+        <li class="now-media-cell">
+          <Pane name="after-hours/sound" href="#sound" tone="info" class="now-media now-music">
+            <div class="now-media-row">
+              {latestTrack.cover && (
+                <img class="now-art square" src={latestTrack.cover} alt={`Album cover for ${latestTrack.title}`} width="160" height="160" loading="lazy" />
+              )}
+              <div class="now-media-copy">
+                <p class="small now-music-state">{latestTrack.playingNow ? "Playing now" : "Last played"}</p>
+                <h3 class="now-music-title">{latestTrack.title}</h3>
+                <p class="now-music-artist">{latestTrack.artist}</p>
+              </div>
+            </div>
           </Pane>
         </li>
       )
     }
     {
       latestFilm && (
-        <li>
-          <Pane name="after-hours/cinema" href="#cinema" class="dark">
-            <p class="small">Last watched</p>
-            <h3>{latestFilm.title}</h3>
-            <p>{latestFilm.year} · {day(latestFilm.watched)}</p>
+        <li class="now-media-cell">
+          <Pane name="after-hours/cinema" href="#cinema" tone="error" class="now-media now-film">
+            <div class="now-media-row">
+              {latestFilm.poster && (
+                <img class="now-art poster" src={latestFilm.poster} alt={`Poster for ${latestFilm.title}`} width="120" height="180" loading="lazy" />
+              )}
+              <div class="now-media-copy">
+                <p class="small">Last watched</p>
+                <h3>{latestFilm.title}</h3>
+                <p>{latestFilm.year} · {day(latestFilm.watched)}</p>
+              </div>
+            </div>
           </Pane>
         </li>
       )
     }
     <li class="whole">
-      <Pane name="terminal" href="/terminal/" class="dark">
+      <Pane name="terminal" href="/terminal/" tone="accent">
         <p class="small">Interactive shell</p>
         <h3>Press <code>:</code> anywhere, or open full screen</h3>
         <p>Every entry on this site is still a file inside bash + Vim in your browser.</p>

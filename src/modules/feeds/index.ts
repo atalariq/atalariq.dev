@@ -117,6 +117,141 @@ async function fetchSteamGames(apiKey: string, steamId: string): Promise<GameIte
   }
 }
 
+export interface NowTrack {
+  title: string;
+  artist: string;
+  playingNow: boolean;
+  cover: string;
+  at?: string;
+}
+
+export interface NowFilm {
+  title: string;
+  year: string;
+  watched: string;
+  liked: boolean;
+  url: string;
+  poster: string;
+}
+
+export interface NowMedia {
+  track: NowTrack | null;
+  film: NowFilm | null;
+}
+
+const decodeXml = (text: string) =>
+  text
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+
+function proxyMedia(remoteUrl: string, fallbackPath: string): string {
+  return `/api/media?u=${encodeURIComponent(remoteUrl)}&f=${encodeURIComponent(fallbackPath)}`;
+}
+
+async function fetchLatestFilm(fallback: NowFilm | null): Promise<NowFilm | null> {
+  try {
+    const res = await fetch("https://letterboxd.com/atalariq/rss/", {
+      headers: { "User-Agent": "atalariq.dev/1 (+https://atalariq.dev)" },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return fallback;
+    const rss = await res.text();
+    for (const [, item] of rss.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+      const tag = (name: string) => decodeXml(item.match(new RegExp(`<${name}>([^<]*)`))?.[1] ?? "");
+      const posterRaw = item.match(/<img src="([^"]+)"/)?.[1];
+      const watched = tag("letterboxd:watchedDate");
+      if (!posterRaw || !watched) continue;
+      return {
+        title: tag("letterboxd:filmTitle") || fallback?.title || "",
+        year: tag("letterboxd:filmYear") || fallback?.year || "",
+        watched,
+        liked: tag("letterboxd:memberLike") === "Yes",
+        url: tag("link") || fallback?.url || "https://letterboxd.com/atalariq/",
+        poster: proxyMedia(posterRaw, fallback?.poster || "/posters/club-kid.jpg"),
+      };
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function fetchLatestTrack(fallback: NowTrack | null): Promise<NowTrack | null> {
+  const fallbackCover = fallback?.cover || liveSnapshot.music.albums[0]?.cover || "";
+  try {
+    const ask = async (path: string) => {
+      const res = await fetch(`https://api.listenbrainz.org/1/user/atalariq/${path}`, {
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        payload?: {
+          listens?: {
+            listened_at?: number;
+            track_metadata?: {
+              track_name?: string;
+              artist_name?: string;
+              additional_info?: { release_mbid?: string };
+              mbid_mapping?: {
+                caa_id?: number;
+                caa_release_mbid?: string;
+                release_mbid?: string;
+                artists?: { artist_credit_name?: string }[];
+              };
+            };
+          }[];
+        };
+      };
+      return json.payload?.listens?.[0] ?? null;
+    };
+
+    const playing = await ask("playing-now");
+    const entry = playing ?? (await ask("listens?count=1"));
+    const meta = entry?.track_metadata;
+    if (!meta?.track_name) return fallback;
+
+    const caaMbid = meta.mbid_mapping?.caa_release_mbid || meta.mbid_mapping?.release_mbid || meta.additional_info?.release_mbid;
+    const caaId = meta.mbid_mapping?.caa_id;
+    const coverRemote =
+      caaMbid && caaId
+        ? `https://coverartarchive.org/release/${caaMbid}/${caaId}-250.jpg`
+        : caaMbid
+          ? `https://coverartarchive.org/release/${caaMbid}/front-250`
+          : "";
+
+    return {
+      title: meta.track_name,
+      artist: meta.mbid_mapping?.artists?.[0]?.artist_credit_name ?? meta.artist_name ?? "",
+      playingNow: Boolean(playing),
+      cover: coverRemote ? proxyMedia(coverRemote, fallbackCover) : fallbackCover,
+      at: entry?.listened_at ? new Date(entry.listened_at * 1000).toISOString() : undefined,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export async function loadNowMedia(cmsUrl?: string): Promise<NowMedia> {
+  const { CMS_URL } = await getEnv();
+  const liveEnabled = Boolean((cmsUrl ?? CMS_URL).trim());
+  const snapTrack = liveSnapshot.music.recent[0];
+  const fallbackCover = liveSnapshot.music.albums[0]?.cover ?? "";
+  const fallbackTrack: NowTrack | null = snapTrack
+    ? { title: snapTrack.title, artist: snapTrack.artist, playingNow: false, cover: fallbackCover, at: snapTrack.at }
+    : null;
+  const fallbackFilm: NowFilm | null = liveSnapshot.films[0] ?? null;
+
+  if (!liveEnabled) {
+    return { track: fallbackTrack, film: fallbackFilm };
+  }
+
+  const [track, film] = await Promise.all([fetchLatestTrack(fallbackTrack), fetchLatestFilm(fallbackFilm)]);
+  return { track, film };
+}
+
 export async function loadFeeds(cmsUrl?: string): Promise<ModuleResult<LiveFeeds>> {
   const { ASSETS_URL, HARDCOVER_TOKEN, STEAM_API_KEY, STEAM_ID } = await getEnv();
   const [pbBooks, pbGames, hcBooks, steamGames] = await Promise.all([

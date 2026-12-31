@@ -463,14 +463,18 @@ time {
   text-decoration: none;
   white-space: nowrap;
 }
-/* The open tab has its panel's colour. The others step back. */
-.subvolumes a[aria-selected="false"] {
+/* Scroll-driven subvolumes bar: active section glows in its tone; others step back. */
+.subvolumes a:not([aria-current="true"]) {
   background: var(--bg-dim);
   color: var(--tone);
 }
-/* Its background is dark whether it is open or not. */
-.subvolumes .free[aria-selected] {
+.subvolumes a.free {
   color: var(--text);
+}
+.subvolumes a.free[aria-current="true"] {
+  background: var(--hatch), var(--bg-dim);
+  color: var(--text);
+  box-shadow: inset 0 -4px 0 var(--warning);
 }
 .subvolumes a:hover {
   text-decoration: underline;
@@ -478,20 +482,14 @@ time {
 .subvolumes a:focus-visible {
   outline-offset: -5px;
 }
-.sub[hidden] {
-  display: none;
-}
-.sub[role="tabpanel"] {
-  /* Every tab fills the screen, so changing tabs never moves the page. */
-  min-height: calc(100svh - var(--bar) - 3.5rem);
-}
 .sub {
   display: grid;
   align-content: start;
-  scroll-margin-top: 3.75rem; /* the tabs stick above it */
+  scroll-margin-top: calc(var(--bar) + 3.5rem); /* the sticky bar + subvolumes sit above it */
   gap: 1.5rem;
   margin-inline: calc(-1 * var(--gutter));
-  padding: 2.5rem var(--gutter) 3rem;
+  padding: 2.75rem var(--gutter) 3.5rem;
+  border-top: 4px solid var(--bg-dim);
   background: var(--tone);
 }
 .sub h3 {
@@ -907,15 +905,16 @@ time {
     font-size: clamp(1.75rem, 3.2vw, 3.75rem);
   }
 
-  /* After Hours: the name and the latest on one row, the covers under it. */
-  .sub[role="tabpanel"] {
-    flex: 1;
-    min-height: 0;
+  /* After Hours: scroll-driven full-bleed subvolumes stacked in flow. */
+  #after-hours {
+    min-height: auto;
+  }
+  .sub {
     grid-template-columns: auto minmax(0, 1fr);
     grid-auto-rows: auto;
     align-items: end;
     gap: 1.25rem 2.5rem;
-    padding-block: 1.75rem 2rem;
+    padding-block: 2.25rem 2.75rem;
   }
   .sub h3 {
     font-size: min(6vw, 11svh);
@@ -932,25 +931,17 @@ time {
     height: clamp(13rem, var(--screen) - 32rem, 30rem);
     aspect-ratio: auto;
   }
-  /* Nothing here yet: free space, like the vacant panes. */
-  .sub[role="tabpanel"]:has(> .album-empty) {
-    grid-template-rows: auto 1fr;
-    align-content: stretch;
-  }
-  .sub[role="tabpanel"]:has(> .panes) {
-    grid-template-rows: auto auto 1fr;
-  }
   .sub > .album-empty {
     display: grid;
     grid-column: 1 / -1;
     align-self: stretch;
     align-items: end;
-    min-height: 9rem;
+    min-height: 7.5rem;
     padding: 1rem 1.15rem;
-    border: 2px solid var(--bg-dim);
+    border: 3px solid var(--bg-dim);
     background: var(--hatch), var(--bg-dim);
     color: var(--text);
-    font-size: clamp(1.25rem, 2vw, 2.1rem);
+    font-size: clamp(1.15rem, 1.8vw, 1.85rem);
     font-weight: 600;
     letter-spacing: -0.02em;
     opacity: 1;
