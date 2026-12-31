@@ -238,6 +238,7 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
     if (event.key === "Tab") return !event.shiftKey && !event.ctrlKey && !event.altKey && (!!app || !!line.text || busy);
     // Leave copying and the browser's own shortcuts alone.
     if (event.ctrlKey && event.key === "c" && term.hasSelection()) return false;
+    if (event.ctrlKey && event.key === "v") return false; // the browser pastes
     return !event.metaKey && !(event.ctrlKey && event.shiftKey);
   });
   // The page keeps scrolling under the pointer until someone uses the terminal.

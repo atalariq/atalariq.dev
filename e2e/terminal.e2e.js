@@ -82,11 +82,15 @@ test("text stays inside the window, and nothing logs an error", async ({ page })
 
 test("a paste that opens Vim types the rest into Vim", async ({ page }) => {
   const rows = await open(page);
-  await page.locator(".xterm-helper-textarea").evaluate((area) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData("text/plain", "vim new.md\ribroken > other.md");
-    area.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true }));
+  // A real paste: Firefox empties the clipboard of an event made by a script.
+  await page.evaluate(() => {
+    const area = Object.assign(document.createElement("textarea"), { value: "vim new.md\nibroken > other.md" });
+    document.body.prepend(area);
+    area.select();
   });
+  await page.keyboard.press("Control+c");
+  await page.locator(".xterm-helper-textarea").focus();
+  await page.keyboard.press("Control+v");
   await expect(rows).toContainText("INSERT");
   await expect(rows).toContainText("broken > other.md");
 });
