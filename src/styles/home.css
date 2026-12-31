@@ -4,7 +4,16 @@
   --display: "Archivo Variable", var(--font-sans);
   --gutter: clamp(1rem, 4vw, 4rem);
   --bar: 2.75rem;
-  --hatch: repeating-linear-gradient(-45deg, var(--border) 0 1px, transparent 1px 10px);
+  /* One small tile: Firefox drops most lines of a repeating gradient this wide. */
+  --hatch: linear-gradient(
+      -45deg,
+      var(--border) 0.5px,
+      transparent 0.5px calc(50% - 0.5px),
+      var(--border) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px) calc(100% - 0.5px),
+      var(--border) calc(100% - 0.5px)
+    )
+    0 0 / 14px 14px;
   scroll-behavior: smooth;
   scroll-padding-top: var(--bar);
 }
