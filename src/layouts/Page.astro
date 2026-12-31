@@ -1,5 +1,5 @@
 ---
-// Every page about writing: a small bar, a green title block, then the text.
+// Every page below the homepage: a small bar, a title block in colour, then the text.
 import Head from "../components/Head.astro";
 import ThemeButton from "../components/ThemeButton.astro";
 import { NAME } from "../data/site";
@@ -10,8 +10,9 @@ interface Props {
   path: string;
   lang?: "id" | "en";
   type?: "website" | "article";
+  tone?: "warning" | "accent" | "error" | "success" | "info";
 }
-const { title, description, path, lang = "en", type } = Astro.props;
+const { title, description, path, lang = "en", type, tone = "success" } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,9 +22,10 @@ const { title, description, path, lang = "en", type } = Astro.props;
   </head>
   <body>
     <a class="skip" href="#content:text" lang="en">Skip to text</a>
-    <header class="top block success" data-theme="dark">
+    <header class:list={["top", "block", tone]} data-theme="dark">
       <nav aria-label="Site" lang="en">
         <a href="/">Atalariq</a>
+        <a href="/#work" aria-current={path.startsWith("/work/") ? "true" : undefined}>Work</a>
         <a href="/writing/" aria-current={path === "/writing/" ? "page" : undefined}>Writing</a>
         <ThemeButton />
       </nav>

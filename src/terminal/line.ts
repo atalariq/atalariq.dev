@@ -201,3 +201,23 @@ export function common(names: string[]) {
   for (const name of names) while (!name.startsWith(start)) start = start.slice(0, -1);
   return start;
 }
+
+/** Breaks long lines between words, as a pager would. Colour codes take no room. */
+export function wrap(text: string, cols: number) {
+  // eslint-disable-next-line no-control-regex
+  const bare = (part: string) => part.replace(/\x1b\[[\d;]*m/g, "");
+  const fold = (line: string) => {
+    if (cells(bare(line)) <= cols) return line;
+    const indent = bare(line).match(/^(?: *(?:[-*] |\d+\. )?)/)![0].length;
+    const rows: string[] = [];
+    let row = "";
+    for (const word of line.split(/(?<=\S)(?= )/)) {
+      if (row.trim() && cells(bare(row + word)) > cols) {
+        rows.push(row);
+        row = " ".repeat(indent < cols / 2 ? indent : 0) + word.trimStart();
+      } else row += word;
+    }
+    return [...rows, row].join("\n");
+  };
+  return text.split("\n").map(fold).join("\n");
+}

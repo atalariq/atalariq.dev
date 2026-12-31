@@ -28,8 +28,8 @@ for (const [name, options] of [
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAME);
       for (const line of await page.locator(".line").all()) await expect(line).toBeVisible();
       const works = page.locator("#work .works > li");
-      await expect(works).toHaveCount(3);
-      for (const [i, work] of ["wana", "agents.fn", "dev-journey"].entries())
+      await expect(works).toHaveCount(4);
+      for (const [i, work] of ["themr studio", "wana", "agents.fn", "journey"].entries())
         await expect(works.nth(i)).toContainText(work);
       await expect(page.getByRole("link", { name: "hi@atalariq.dev" }).last()).toHaveAttribute(
         "href",
@@ -106,7 +106,7 @@ test("the disk becomes the navigation", async ({ page }) => {
 });
 
 for (const [tab, command] of [
-  ["linktree", "cat links.tsv"],
+  ["linktree", "cat links.txt"],
   ["vision", "cat vision.md"],
 ]) {
   test(`/#${tab} ends up in the terminal`, async ({ page }) => {
@@ -258,3 +258,83 @@ for (const [width, height] of [
     expect(y + tall).toBeLessThanOrEqual(height);
   });
 }
+
+test("the hobbies are tabs that stay in reach", async ({ page }) => {
+  await page.goto("/#music");
+  const tab = (name) => page.getByRole("tab", { name });
+  await expect(tab("@music")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#music")).toBeVisible();
+  await expect(page.locator("#film")).toBeHidden();
+  await page.locator("#music .more").scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy({ top: 200, behavior: "instant" }));
+  await expect(page.getByRole("tablist")).toBeInViewport({ ratio: 1 });
+  // Changing the tab from deep in one shows the next from its top.
+  await tab("@film").click();
+  await expect(page.locator("#film h3")).toBeInViewport();
+  await expect(page.locator("#music")).toBeHidden();
+  await tab("@film").press("ArrowRight");
+  await expect(tab("@music")).toBeFocused();
+  await tab("@music").press("End");
+  await expect(page.locator("#others")).toBeVisible();
+});
+
+test("without JavaScript every hobby is on the page", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  for (const id of ["film", "music", "books", "others"]) await expect(page.locator(`#${id}`)).toBeVisible();
+  await context.close();
+});
+
+for (const name of ["Writing", "Gallery"])
+  test(`the ${name} carousel moves with its buttons, and the page stays put`, async ({ page }) => {
+    await page.goto(`/#${name.toLowerCase()}`);
+    const track = page.getByRole("list", { name, exact: true });
+    const [back, on] = [page.getByRole("button", { name: `Previous: ${name}` }), page.getByRole("button", { name: `Next: ${name}` })];
+    const left = () => track.evaluate((element) => element.scrollLeft);
+    await expect(back).toHaveAttribute("aria-disabled", "true");
+    await on.click();
+    await expect.poll(left).toBeGreaterThan(100);
+    await expect(back).toHaveAttribute("aria-disabled", "false");
+    await track.evaluate((element) => element.scrollTo({ left: 1e6, behavior: "instant" }));
+    await expect(on).toHaveAttribute("aria-disabled", "true");
+    await back.click();
+    await expect(on).toHaveAttribute("aria-disabled", "false");
+  });
+
+test("dragging a carousel doesn't open the card under the mouse", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/#writing");
+  const track = page.getByRole("list", { name: "Writing", exact: true });
+  await track.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const box = await track.boundingBox();
+  await page.mouse.move(box.x + 700, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 300, box.y + 150, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(100);
+  await expect(page).toHaveURL(/\/#writing$/);
+});
+
+test("the social links are at the bottom", async ({ page }) => {
+  await page.goto("/#contact");
+  await expect(page.locator(".social a")).toHaveText(["GitHub", "LinkedIn", "Instagram", "YouTube", "Threads", "GitLab", "Codeberg"]);
+});
+
+test("the letters stand up, or stay flat without WebGL", async ({ page, browserName }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return /webgl/.test(type) && location.search === "?flat" ? null : real.call(this, type, ...rest);
+    };
+  });
+  await page.goto("/?flat");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".new svg").first()).toBeVisible();
+  await expect(page.locator(".standing")).toHaveCount(0);
+  test.skip(browserName !== "chromium", "no WebGL in this test browser");
+  await page.goto("/");
+  await expect(page.locator(".standing canvas.letters")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".new svg").first()).toBeHidden();
+});

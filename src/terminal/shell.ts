@@ -1,7 +1,7 @@
 // A bash that runs in the browser (just-bash), with a home directory and a few
 // commands of its own. Returns text with ANSI colours; knows nothing about the DOM.
 import { Bash, type CustomCommand, defineCommand } from "just-bash/browser";
-import { quote, unquote } from "./line";
+import { quote, unquote, wrap } from "./line";
 
 export const HOME = "/home/guest";
 const HOST = "atalariq.dev";
@@ -119,7 +119,7 @@ export class Shell {
     this.#env = { ...result.env };
     if (result.env.PWD) this.cwd = result.env.PWD;
     const error = result.stderr.replace(/^bash: line \d+: /gm, "bash: ");
-    return { out: result.stdout + (error && `\x1b[31m${error}\x1b[0m`), code: result.exitCode };
+    return { out: wrap(result.stdout, cols) + (error && `\x1b[31m${error}\x1b[0m`), code: result.exitCode };
   }
 
   /** `ls` on its own prints colours and columns, as it does on a real terminal. */
@@ -187,8 +187,9 @@ function neofetch() {
     ["Shell", "bash"],
     ["Editor", "Neovim"],
     ["Theme", "Wana"],
+    ["Learning", "Rust"],
     ["Uptime", "more than five years on Linux"],
   ];
   const colours = [1, 3, 2, 6, 4, 5].map((n) => `\x1b[4${n}m   `).join("") + "\x1b[0m";
-  return `\n${name.map((row) => `  ${orange(row)}`).join("\n")}\n\n${facts.map(([key, value]) => `  ${green(key.padEnd(8))}${value}`).join("\n")}\n\n  ${colours}\n\n`;
+  return `\n${name.map((row) => `  ${orange(row)}`).join("\n")}\n\n${facts.map(([key, value]) => `  ${green(key.padEnd(10))}${value}`).join("\n")}\n\n  ${colours}\n\n`;
 }

@@ -1,0 +1,57 @@
+.carousel {
+  display: grid;
+  gap: 1rem;
+  /* From edge to edge, with the first card on the page's margin. */
+  margin-inline: calc(-1 * var(--gutter));
+}
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--card, min(82vw, 26rem));
+  gap: 1rem;
+  margin: 0;
+  padding: 4px var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.track > * {
+  scroll-snap-align: start;
+}
+.track:focus-visible {
+  outline-offset: -3px;
+}
+.track.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.steps {
+  display: flex;
+  gap: 0.5rem;
+  padding-inline: var(--gutter);
+}
+.steps[hidden] {
+  display: none;
+}
+.steps button {
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 0;
+  background: var(--steps-bg, var(--bg-dim));
+  color: var(--steps-fg, var(--tone));
+  font: 700 1.5rem / 1 var(--display);
+  cursor: pointer;
+}
+.steps button:hover {
+  outline: 3px solid var(--steps-bg, var(--bg-dim));
+  outline-offset: 2px;
+}
+.steps button[aria-disabled="true"] {
+  opacity: 0.35;
+}

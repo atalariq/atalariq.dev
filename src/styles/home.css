@@ -85,6 +85,8 @@
   position: relative;
   flex: calc(var(--size) * var(--in, 1) * var(--room, 1)) 1 0;
   min-width: 0;
+  /* Overlap by a pixel, or the disk shows between two partitions on a scaled screen. */
+  margin: 0 -1px -1px 0;
   overflow: clip;
   background: var(--tone);
   color: var(--bg-dim);
@@ -101,11 +103,22 @@
   stroke-width: var(--stroke);
   opacity: calc((var(--in, 1) - 0.4) / 0.6 * (1 - 1.6 * var(--fold, 0)));
 }
+/* Three.js draws the letters once it has loaded: see letters.js. */
+.letters {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.standing .new svg {
+  visibility: hidden;
+}
 .new path {
   vector-effect: non-scaling-stroke;
 }
 .new .part b {
   position: absolute;
+  z-index: 1;
   bottom: 0;
   left: 0;
   padding: 0.7rem clamp(0.5rem, 1.2vw, 1.4rem);
@@ -244,47 +257,54 @@ dl > div {
 /* ── Work ───────────────────────────────────────────────────────── */
 .works > li {
   display: grid;
-  gap: 0.75rem;
-  padding-block: 1.25rem 2.25rem;
+  gap: 1.5rem;
+  padding-block: 1.25rem 3rem;
   border-top: 3px solid;
 }
+.works > li > div {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
 .works h3 {
-  font-size: clamp(2.25rem, 6vw, 5.5rem);
+  font-size: clamp(2.25rem, 5vw, 5rem);
   font-weight: 750;
   line-height: 0.95;
   letter-spacing: -0.04em;
 }
-.works h3 a,
-.writing li a {
+.works h3 a {
   text-decoration: none;
 }
-.works h3 a:hover,
-.writing a:hover h4 {
+.works h3 a:hover {
   text-decoration: underline;
 }
-.works p {
+.works p:not(.links) {
   max-width: 40ch;
   font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
   line-height: 1.4;
 }
-.swatches > div {
-  display: flex;
-  height: 3.5rem;
+.works .stack {
+  font-weight: 700;
 }
-.swatches i {
-  flex: 1;
+.works .links {
+  align-items: center;
+  margin-top: 0.5rem;
 }
-.works .skills,
-.works .front {
-  max-width: none;
-  font: 500 0.875rem / 1.55 var(--font-mono);
-  font-variant-ligatures: none;
+.works .button {
+  padding: 0.6rem 1.1rem;
+  background: var(--bg-dim);
+  color: var(--tone);
 }
-.works .skills {
-  word-spacing: 0.6em;
+.shot {
+  overflow: clip;
+  align-self: start;
 }
-.works .front {
-  font-size: 1.125rem;
+.shot img {
+  width: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.works > li:hover .shot img {
+  transform: scale(1.03);
 }
 .lately {
   margin-top: 2rem;
@@ -324,7 +344,13 @@ time,
   border-top: 3px solid;
 }
 .jobs .when {
-  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.jobs .photo {
+  width: 100%;
+  margin-top: 1rem;
 }
 .jobs h3 {
   max-width: 18ch;
@@ -342,77 +368,75 @@ time,
 }
 
 /* ── Writing ────────────────────────────────────────────────────── */
-.writing {
-  display: grid;
-  gap: 3rem 4rem;
+#writing .lead,
+#gallery .lead {
+  max-width: 32ch;
+  margin-bottom: 2rem;
 }
-.shelf {
-  padding-bottom: 0.6rem;
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+.cards {
+  --card: min(82vw, 27rem);
 }
-.writing li {
-  display: grid;
-  gap: 0.6rem;
-  padding-block: 1.1rem 1.6rem;
-  border-top: 3px solid;
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: min(26rem, 60svh);
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--bg-dim);
+  color: var(--text);
+  text-decoration: none;
 }
-.writing h4 {
-  font-size: clamp(1.3rem, 2vw, 1.75rem);
+.card .kind {
+  margin-bottom: auto;
+  color: var(--tone);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+}
+.card h3 {
+  font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
-.articles h4 {
-  max-width: 20ch;
-  font-size: clamp(1.75rem, 4.4vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.writing li a p {
-  max-width: 44ch;
-  margin-top: 0.4rem;
-}
-.articles li a p {
-  margin-top: 0.75rem;
-  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
-  line-height: 1.4;
+.card:hover h3 {
+  text-decoration: underline;
 }
 .meta abbr {
   margin-left: 0.35rem;
   padding: 0.1rem 0.4rem;
-  background: var(--bg-dim);
-  color: var(--tone);
+  background: var(--tone);
+  color: var(--bg-dim);
   font-weight: 700;
   text-decoration: none;
 }
-.notes .links {
-  padding-top: 0.75rem;
-  border-top: 3px solid;
+.links.more {
+  margin-top: 1.5rem;
 }
 
 /* ── Gallery ────────────────────────────────────────────────────── */
 .frames {
-  display: grid;
-  gap: 1rem;
+  --card: min(82vw, 58rem);
 }
-.frames li {
+.frames li > * {
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+.frames a:hover b {
+  text-decoration: underline;
 }
 .frames img,
 .frames .empty {
   width: 100%;
-  height: 100%;
-  min-height: 14rem;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
+  object-position: top;
   background: var(--hatch), var(--bg-dim);
 }
-.frames p {
-  font-weight: 700;
+.frames b {
+  font-size: 1.25rem;
 }
 
 /* ── Hobby: one partition, four subvolumes ──────────────────────── */
@@ -420,22 +444,41 @@ time,
   padding-bottom: 0;
 }
 .subvolumes {
+  position: sticky;
+  z-index: 2;
+  top: var(--bar);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   margin-inline: calc(-1 * var(--gutter));
 }
 .subvolumes a {
-  padding: 0.9rem var(--gutter);
+  padding: 1rem var(--gutter);
   background: var(--tone);
   color: var(--bg-dim);
+  font-size: 1.125rem;
   font-weight: 750;
   text-decoration: none;
+}
+/* The open tab has its panel's colour. The others step back. */
+.subvolumes a[aria-selected="false"] {
+  background: var(--bg-dim);
+  color: var(--tone);
+}
+.subvolumes .free[aria-selected="false"] {
+  color: var(--text);
 }
 .subvolumes a:hover {
   text-decoration: underline;
 }
 .subvolumes a:focus-visible {
   outline-offset: -5px;
+}
+.sub[hidden] {
+  display: none;
+}
+.sub[role="tabpanel"] {
+  /* Every tab fills the screen, so changing tabs never moves the page. */
+  min-height: calc(100svh - var(--bar) - 3.5rem);
 }
 .sub {
   display: grid;
@@ -538,6 +581,12 @@ time,
 #contact .lead {
   max-width: 30ch;
 }
+.social {
+  margin-top: 2rem;
+  padding-top: 0.75rem;
+  border-top: 3px solid;
+  font-size: 1.125rem;
+}
 .big {
   align-items: center;
   margin-top: 2rem;
@@ -553,54 +602,20 @@ time,
     grid-template-columns: 5fr 7fr;
     column-gap: 3rem;
   }
-  .works > li > :last-child {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-  }
   .lately li {
     grid-template-columns: 13rem 1fr auto;
   }
   .jobs li {
     grid-template-columns: 11rem 6fr 6fr;
   }
-  .writing {
-    grid-template-columns: 7fr 4fr;
+  .jobs .when {
+    display: block;
   }
-  .frames {
-    grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(2, minmax(17rem, 34svh));
+  .jobs .when > * {
+    display: block;
   }
-  .wide {
-    grid-column: span 4;
-  }
-  .tall {
-    grid-row: span 2;
-    grid-column: span 2;
-  }
-  .square {
-    grid-column: span 2;
-  }
-  .frames li:last-child {
-    grid-column: span 2;
-  }
-  .hobby {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-  }
-  .hobby > :is(h2, nav, #film) {
-    grid-column: 1 / -1;
-  }
-  .hobby #music {
-    grid-row: span 2;
-    margin-right: 0;
-  }
-  .hobby :is(#books, #others) {
-    margin-left: 0;
-    padding-left: 2rem;
-  }
-  .hobby :is(#books, #others) h3 {
-    font-size: clamp(2.25rem, 5vw, 5rem);
+  .jobs .photo {
+    grid-column: 2 / -1;
   }
   .films {
     grid-auto-flow: row;
@@ -653,6 +668,7 @@ time,
   }
   .subvolumes a {
     padding-inline: 0;
+    font-size: 1rem;
     text-align: center;
   }
 }
@@ -679,7 +695,8 @@ time,
   :root {
     scroll-behavior: auto;
   }
-  .bar .part {
+  .bar .part,
+  .shot img {
     transition: none;
   }
 }

@@ -1,0 +1,49 @@
+---
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import Carousel from "../../components/Carousel.astro";
+import Page from "../../layouts/Page.astro";
+
+export async function getStaticPaths() {
+  const all = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
+  return all.map((work, i) => ({ params: { slug: work.id }, props: { work, next: all[(i + 1) % all.length] } }));
+}
+const { work, next } = Astro.props;
+const { name, summary, stack, since, numbers, links, gallery, tone } = work.data;
+const { Content } = await render(work);
+---
+
+<Page title={name} description={summary} path={`/work/${work.id}/`} tone={tone} type="article">
+  <p slot="meta" class="lead">{summary}</p>
+  <div class="case">
+    <dl class="facts">
+      <div><dt>Made with</dt><dd>{stack.join(", ")}</dd></div>
+      <div><dt>Since</dt><dd>{since}</dd></div>
+      <div>
+        <dt>Links</dt>
+        <dd class="links">{Object.entries(links).map(([text, url]) => <a href={url}>{text}</a>)}</dd>
+      </div>
+    </dl>
+    <Carousel label={`Pictures of ${name}`} class="shots">
+      {
+        gallery.map((shot, i) => (
+          <li>
+            <figure>
+              <Image src={shot.src} alt={shot.alt} widths={[640, 1080, 1800]} sizes="(min-width: 64rem) 58rem, 86vw" loading={i ? "lazy" : "eager"} />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </Carousel>
+    {
+      numbers.length > 0 && (
+        <ul class="numbers">
+          {numbers.map(([count, what]) => <li><b>{count}</b> {what}</li>)}
+        </ul>
+      )
+    }
+    <article class="prose"><Content /></article>
+    <p class="next"><span>Next</span> <a href={`/work/${next.id}/`}>{next.data.name}</a></p>
+  </div>
+</Page>

@@ -56,7 +56,7 @@ test("the feed and the sitemap list the same pages, and all of them exist", asyn
 for (const colorScheme of ["light", "dark"])
   test(`text is readable in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const path of ["/writing/", NOTE]) {
+    for (const path of ["/writing/", NOTE, "/work/themr-studio/"]) {
       await page.goto(path);
       const low = await page.evaluate(() => {
         const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", {

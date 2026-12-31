@@ -2,14 +2,23 @@
 // Only published notes are in the collections: see content.config.ts.
 import { getCollection } from "astro:content";
 import live from "../../data/live.json";
-import { LINE, NAME, OPEN_TO, PITCH, experience, links, works } from "../../data/site";
+import { LINE, NAME, OPEN_TO, PITCH, experience, links } from "../../data/site";
+import { cells } from "../../terminal/line";
 import { onlyPublished } from "../../lib/collections";
 
 const doc = (title: string, url: string | undefined, ...body: string[]) =>
   `# ${title}\n\n${body.filter(Boolean).join("\n\n")}\n${url ? `\n${url}\n` : ""}`;
 const slug = (text: string) =>
   text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48).replace(/-$/, "");
-const tsv = (head: string[], rows: (string | number)[][]) => [head, ...rows].map((row) => row.join("\t")).join("\n") + "\n";
+/** Columns that line up. Numbers go to the right, so `sort -rn` stays tidy. */
+const table = (rows: (string | number)[][]) => {
+  const wide = rows[0].map((_, i) => Math.max(...rows.map((row) => cells(String(row[i])))));
+  const pad = (value: string | number, i: number) => {
+    const space = " ".repeat(wide[i] - cells(String(value)));
+    return typeof value === "number" ? space + value : value + space;
+  };
+  return rows.map((row) => row.map(pad).join("  ").trimEnd()).join("\n") + "\n";
+};
 const date = (value: string | Date) => new Date(value).toISOString().slice(0, 10);
 
 export async function GET() {
@@ -18,32 +27,30 @@ export async function GET() {
     "vision.md": doc(
       "Vision",
       "",
-      "I want to work in platform or infrastructure engineering: Go and TypeScript, close to deployment, reliability, and the developer experience. Long term I want to keep learning formally as well; graduate study is part of the plan.",
+      "I want to work in platform or infrastructure engineering, in Rust: close to deployment, reliability, and the developer experience. I'm still learning Rust. Long term I want to keep learning formally as well; graduate study is part of the plan.",
       "## How I work",
       "I build with AI agents, and I'm working on understanding what they build. I use agents to explore and ship, then go back through the fundamentals until I can explain the mechanism without the tool.",
       "## The long game",
       "Graduate, work on systems that matter, contribute to open source, and keep a body of writing worth reading.",
     ),
     "contact.md": doc("Contact", "", OPEN_TO, "mailto:hi@atalariq.dev", links.GitHub, links.LinkedIn),
-    "links.tsv": tsv(["name", "url"], Object.entries(links)),
-    "hobby/films.tsv": tsv(
-      ["watched", "title", "year", "liked"],
-      live.films.map((film) => [film.watched, film.title, film.year, film.liked ? "yes" : "no"]),
-    ),
-    "hobby/artists.tsv": tsv(["plays", "artist"], live.music.artists.map((artist) => [artist.plays, artist.name])),
-    "hobby/albums.tsv": tsv(["plays", "artist", "album"], live.music.albums.map((album) => [album.plays, album.artist, album.title])),
+    "links.txt": table(Object.entries(links)),
+    "hobby/films.txt": table(live.films.map((film) => [film.watched, `${film.title} (${film.year})`, film.liked ? "liked" : ""])),
+    "hobby/artists.txt": table(live.music.artists.map((artist) => [artist.plays, artist.name])),
+    "hobby/albums.txt": table(live.music.albums.map((album) => [album.plays, `${album.title}, ${album.artist}`])),
     ".commits": live.commits
       .map((commit) => `${commit.sha}\t${date(commit.date)}\t${commit.repo}\t${commit.message}`)
       .join("\n") + "\n",
   };
-  for (const work of works) files[`work/${slug(work.name.replace(".", "-"))}.md`] = doc(work.name, work.url, work.text);
+  for (const { id, data, body } of await getCollection("work"))
+    files[`work/${id}.md`] = doc(data.name, "", data.summary, `Made with ${data.stack.join(", ")}`, ...Object.values(data.links), body!.trim());
   for (const [i, job] of experience.entries())
     files[`experience/${experience.length - i}-${slug(job.what)}.md`] = doc(
       job.what,
       "",
-      `${job.role}, ${job.when}`,
+      [job.role, job.place, job.when].filter(Boolean).join(", "),
       job.text,
-      ...Object.values(job.links),
+      ...Object.values(job.links ?? {}),
     );
   for (const post of live.articles)
     files[`writing/articles/${slug(post.title)}.md`] = doc(post.title, post.url, `${date(post.date)}, on Medium`, post.summary);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cells, common, Line, quote, unquote, wordAt } from "../src/terminal/line";
+import { cells, common, Line, quote, unquote, wordAt, wrap } from "../src/terminal/line";
 
 const type = (line: Line, ...keys: string[]) => keys.flatMap((key) => [...line.feed(key)]);
 const UP = "\x1b[A";
@@ -101,4 +101,12 @@ describe("completion", () => {
     expect(common(["films.tsv", "files"])).toBe("fil");
     expect(common([])).toBe("");
   });
+});
+
+test("long lines break between words, and colours take no room", () => {
+  expect(wrap("one two three", 7)).toBe("one two\nthree");
+  expect(wrap("\x1b[32mone\x1b[0m two three", 7)).toBe("\x1b[32mone\x1b[0m two\nthree");
+  expect(wrap("- one two", 6)).toBe("- one\n  two");
+  expect(wrap("abcdefghij", 4)).toBe("abcdefghij");
+  expect(wrap(" 892  Pink Floyd\n1043  Rumahsakit\n", 40)).toBe(" 892  Pink Floyd\n1043  Rumahsakit\n");
 });

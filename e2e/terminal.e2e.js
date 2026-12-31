@@ -14,7 +14,7 @@ const type = async (page, ...lines) => {
 
 test("runs what you type, as bash would", async ({ page }) => {
   const rows = await open(page);
-  await type(page, "clear", "sort -rn hobby/artists.tsv | head -2 | wc -l", "cd work && pwd", "nope");
+  await type(page, "clear", "sort -rn hobby/artists.txt | head -2 | wc -l", "cd work && pwd", "nope");
   await expect(rows).toContainText("/home/guest/work");
   await expect(rows).toContainText("~/work ❯");
   await expect(rows).toContainText("bash: nope: command not found");
@@ -25,7 +25,7 @@ test("Tab completes, even while a command still runs", async ({ page }) => {
   await type(page, "clear", "ls");
   await page.keyboard.type("cat hobby/ar");
   await page.keyboard.press("Tab");
-  await expect(rows).toContainText("cat hobby/artists.tsv");
+  await expect(rows).toContainText("cat hobby/artists.txt");
   expect(new URL(page.url()).pathname).toBe("/terminal/");
 });
 
@@ -59,7 +59,7 @@ test("the homepage terminal runs its suggestions, and doesn't take the focus", a
   const rows = await open(page, "/#terminal");
   expect(await page.evaluate(() => !!document.activeElement.closest(".xterm"))).toBe(false);
   await page.getByRole("button", { name: "sort -rn" }).click();
-  await expect(rows).toContainText("❯ sort -rn hobby/artists.tsv | head -3");
+  await expect(rows).toContainText("❯ sort -rn hobby/artists.txt | head -5");
   await expect(rows).toContainText("1");
 });
 

@@ -9,9 +9,12 @@ homepage. The older pages are plain HTML in `public/` and ship unchanged.
 
 | Path | What it holds |
 | --- | --- |
-| `src/data/site.ts` | What the site says: partitions, works, experience, links, gallery. Edit this first. |
+| `src/data/site.ts` | What the site says: partitions, experience, links, gallery. Edit this first. |
+| `src/work/*.md`, `src/work/img/` | One case study per file. `order` sets its place, and the first picture is also the one on the homepage. |
 | `src/pages/index.astro` | Homepage. The letters of the name are the partitions; scrolling erases Windows and brings them back as sections. Readable without JavaScript. |
-| `src/styles/home.css`, `src/scripts/home.js` | The script turns scroll and pointer positions into CSS custom properties. The stylesheet decides what they look like. |
+| `src/styles/home.css`, `src/scripts/home.js` | The script turns scroll and pointer positions into CSS custom properties. The stylesheet decides what they look like. [Lenis](https://lenis.dev) smooths the wheel. |
+| `src/scripts/letters.js` | The name in 3D, with [three.js](https://threejs.org). Loads after the page. Without WebGL, or with reduced motion, the flat letters stay. |
+| `src/components/Carousel.astro` | A row of cards that scrolls sideways |
 | `src/terminal/` | The terminal: `line.ts` (typing), `shell.ts` (bash and its own commands), `vim.ts`, and `view.ts`, which puts them on an xterm.js screen |
 | `src/pages/terminal/files.json.ts` | The terminal's home directory, built from the same data as the homepage |
 | `src/data/live.json`, `public/posters/`, `public/covers/` | Snapshot of films, music, articles, commits and skill names, written by `bun run data` |

@@ -1,5 +1,8 @@
 // Scroll drives the page. This file turns scroll and pointer positions into
 // CSS custom properties; home.css decides what they look like.
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+
 const root = document.documentElement;
 const clamp = (n) => Math.min(1, Math.max(0, n));
 /** Progress of p through the span a..b, eased at both ends. */
@@ -35,6 +38,7 @@ const lines = [...stage.querySelectorAll(".line")];
 const CUES = [-1, -0.05, 0.17, 0.31, 0.47, 0.56, 0.65];
 const narrow = matchMedia("(max-width: 47.99rem)");
 let named = true; // the letters are on screen
+const seen = parts.map(() => 1); // how much of each letter shows
 
 function play() {
   const { top: scrolled, height } = stage.getBoundingClientRect();
@@ -46,12 +50,15 @@ function play() {
   windows.hidden = left <= 0.002;
   parts.forEach((part, i) => {
     const start = 0.64 + i * 0.013;
-    part.style.setProperty("--in", (p < 0.05 ? 1 : span(p, start, start + 0.06)).toFixed(4));
+    seen[i] = p < 0.05 ? 1 : span(p, start, start + 0.06);
+    part.style.setProperty("--in", seen[i].toFixed(4));
   });
   // The first block covers the disk, which is folded once they touch.
   const { top } = sections[0].getBoundingClientRect();
   const fold = clamp((innerHeight - top) / (innerHeight - bar.offsetHeight));
   stage.style.setProperty("--fold", fold.toFixed(4));
+  // The same as the flat letters in home.css. A phone doesn't fold the disk.
+  parts.forEach((_, i) => (seen[i] = clamp(((seen[i] - 0.4) / 0.6) * (1 - 1.6 * (narrow.matches ? 0 : fold)))));
   const cue = CUES.findLastIndex((at) => p >= at);
   lines.forEach((line, i) => line.classList.toggle("on", i === cue));
   bar.classList.toggle("on", top <= bar.offsetHeight + 1);
@@ -65,6 +72,9 @@ function play() {
 
 const moving = root.classList.contains("play");
 if (!moving) bar.classList.add("on");
+// Smooth wheel scrolling, and anchors that stop under the navigation. Touch
+// keeps the phone's own scrolling.
+else new Lenis({ autoRaf: true, anchors: true });
 let queued = false;
 function update() {
   queued = false;
@@ -84,10 +94,14 @@ update();
 if (moving) {
   const room = parts.map(() => 1);
   let pointer = null;
+  const look = { x: 0, y: 0 };
+  let draw = null;
   addEventListener("pointermove", ({ clientX, clientY }) => {
     const box = disk.getBoundingClientRect();
     const x = clientX / box.width;
     const y = (clientY - box.top) / box.height;
+    look.x = clamp(x) * 2 - 1;
+    look.y = clamp(y) * 2 - 1;
     if (y > 1) pointer = null;
     else pointer = narrow.matches ? (y > 0.5 ? 4 : 0) + x * 4 - 0.5 : x * parts.length - 0.5;
   });
@@ -102,9 +116,74 @@ if (moving) {
       room[i] += (goal - room[i]) * 0.09;
       part.style.setProperty("--room", room[i].toFixed(3));
     });
+    if (pointer === null) {
+      look.x = -0.8 * Math.cos(time / 2600);
+      look.y = 0.5 * Math.sin(time / 3400);
+    }
+    draw?.(look, room, seen);
   };
   requestAnimationFrame(breathe);
+
+  // The letters stand up once everything else is on the page. Not on a
+  // connection that asks for less data.
+  const raise = async () => {
+    try {
+      draw = (await import("./letters.js")).stand(disk, parts);
+    } catch {
+      // The file didn't load: the letters stay flat.
+    }
+  };
+  if (!navigator.connection?.saveData) {
+    const soon = () => (window.requestIdleCallback ?? setTimeout)(raise);
+    if (document.readyState === "complete") soon();
+    else addEventListener("load", soon);
+  }
 }
+
+// The hobbies are tabs. Without JavaScript they stay four sections.
+const tabs = [...document.querySelectorAll("[data-tabs] a")];
+const list = tabs[0].parentElement;
+const panels = tabs.map((tab) => document.querySelector(tab.hash));
+function pick(at, { focus = false } = {}) {
+  tabs.forEach((tab, i) => {
+    tab.ariaSelected = String(i === at);
+    tab.tabIndex = i === at ? 0 : -1;
+    panels[i].hidden = i !== at;
+  });
+  if (focus) tabs[at].focus({ preventScroll: true });
+  // Deep in a long tab, the next one starts at its top.
+  const top = panels[at].getBoundingClientRect().top - list.getBoundingClientRect().bottom;
+  if (top < 0) scrollBy({ top, behavior: "instant" });
+}
+list.setAttribute("role", "tablist");
+tabs.forEach((tab, i) => {
+  tab.setAttribute("role", "tab");
+  tab.id = `tab-${panels[i].id}`;
+  tab.setAttribute("aria-controls", panels[i].id);
+  panels[i].setAttribute("role", "tabpanel");
+  panels[i].setAttribute("aria-labelledby", tab.id);
+  tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation(); // Lenis would scroll to the panel
+    history.replaceState(null, "", tab.hash);
+    pick(i);
+  });
+  tab.addEventListener("keydown", (event) => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (to === undefined && event.key !== " ") return;
+    event.preventDefault();
+    pick(to === undefined ? i : (to + tabs.length) % tabs.length, { focus: true });
+  });
+});
+function follow() {
+  const at = tabs.findIndex((tab) => tab.hash === location.hash);
+  if (at < 0) return false;
+  pick(at);
+  document.querySelector("#hobby").scrollIntoView({ behavior: "instant" });
+  return true;
+}
+if (!follow()) pick(0);
+addEventListener("hashchange", follow);
 
 // What I'm playing right now, straight from ListenBrainz. The page already
 // shows the last song from the build, so a failure changes nothing.

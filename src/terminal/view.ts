@@ -14,7 +14,7 @@ const FONT = '"Fira Code Variable", ui-monospace, monospace';
 
 /** xterm takes hex colours only, and Wana is written in oklch. */
 function palette(element: HTMLElement) {
-  const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d")!;
+  const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true })!;
   const style = getComputedStyle(element);
   const hex = (name: string) => {
     context.fillStyle = style.getPropertyValue(`--${name}`);
@@ -23,6 +23,7 @@ function palette(element: HTMLElement) {
   };
   const [black, red, green, yellow, blue, cyan, white, grey] = ["bg-dim", "error", "success", "accent", "info", "info", "text", "muted"].map(hex);
   return {
+    scrollbarSliderBackground: `${hex("border")}99`, scrollbarSliderHoverBackground: hex("border"), scrollbarSliderActiveBackground: grey,
     background: hex("bg-dim"), foreground: white, cursor: hex("accent"), cursorAccent: black, selectionBackground: hex("border"),
     black, red, green, yellow, blue, magenta: hex("warning"), cyan, white,
     brightBlack: grey, brightRed: red, brightGreen: green, brightYellow: hex("warning"), brightBlue: blue, brightMagenta: hex("warning"), brightCyan: cyan, brightWhite: white,

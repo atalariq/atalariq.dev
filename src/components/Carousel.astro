@@ -1,0 +1,70 @@
+---
+// A row that scrolls sideways: swipe, drag, arrow keys or the two buttons.
+// Without JavaScript it is still a row that scrolls.
+import "../styles/carousel.css";
+interface Props {
+  label: string;
+  class?: string;
+}
+const { label, class: name } = Astro.props;
+---
+
+<div class:list={["carousel", name]}>
+  <ul class="track" tabindex="0" aria-label={label}><slot /></ul>
+  <p class="steps" hidden>
+    <button type="button" aria-label={`Previous: ${label}`}>←</button>
+    <button type="button" aria-label={`Next: ${label}`}>→</button>
+  </p>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>(".carousel")) {
+    const track = box.querySelector<HTMLElement>(".track")!;
+    const steps = box.querySelector<HTMLElement>(".steps")!;
+    const [back, on] = steps.querySelectorAll("button");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const show = () => {
+      const room = track.scrollWidth - track.clientWidth;
+      steps.hidden = room < 2;
+      // aria-disabled keeps the focus on a button that has just reached the end.
+      back.ariaDisabled = String(track.scrollLeft < 2);
+      on.ariaDisabled = String(track.scrollLeft > room - 2);
+    };
+    const step = (way: number) => {
+      const card = track.firstElementChild!.getBoundingClientRect().width;
+      const cards = Math.max(1, Math.floor(track.clientWidth / card));
+      track.scrollBy({ left: way * cards * card, behavior: calm.matches ? "instant" : "smooth" });
+    };
+    back.addEventListener("click", () => step(-1));
+    on.addEventListener("click", () => step(1));
+    track.addEventListener("scroll", show, { passive: true });
+    new ResizeObserver(show).observe(track);
+    show();
+
+    // Drag with a mouse. Fingers already scroll by themselves.
+    let from: { x: number; left: number } | null = null;
+    let dragged = false;
+    track.addEventListener("pointerdown", (event) => {
+      dragged = false;
+      if (event.pointerType === "mouse" && event.button === 0) from = { x: event.clientX, left: track.scrollLeft };
+    });
+    addEventListener("pointermove", (event) => {
+      if (!from) return;
+      const moved = event.clientX - from.x;
+      if (!dragged && Math.abs(moved) < 6) return;
+      dragged = true;
+      track.classList.add("dragging");
+      track.scrollLeft = from.left - moved;
+    });
+    const drop = () => {
+      from = null;
+      track.classList.remove("dragging");
+    };
+    addEventListener("pointerup", drop);
+    addEventListener("pointercancel", drop);
+    track.addEventListener("dragstart", (event) => event.preventDefault());
+    // The end of a drag is not a click on the card under it.
+    track.addEventListener("click", (event) => dragged && event.preventDefault(), true);
+  }
+</script>

@@ -4,10 +4,10 @@ interface Props {
   full?: boolean;
 }
 const { full = false } = Astro.props;
-const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby/artists.tsv | head -3", "neofetch"];
+const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby/artists.txt | head -5", "neofetch"];
 ---
 
-<div class:list={["term", { full }]} data-theme={full ? undefined : "dark"}>
+<div data-lenis-prevent class:list={["term", { full }]} data-theme={full ? undefined : "dark"}>
   <div class="screen"><p>Starting bash…</p></div>
   <div class="keys" hidden>
     {full && <a href="/">Home</a>}
@@ -99,7 +99,7 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
 <script>
   const ALIASES: Record<string, string> = {
     "#about": "cat about.md",
-    "#linktree": "cat links.tsv",
+    "#linktree": "cat links.txt",
     "#projects": "ls work",
     "#vision": "cat vision.md",
     "#contact": "cat contact.md",

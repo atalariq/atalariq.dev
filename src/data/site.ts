@@ -1,4 +1,6 @@
 import type { ImageMetadata } from "astro";
+import themr from "../work/img/themr-compare.webp";
+import wana from "../work/img/wana-dark.webp";
 
 // The disk. Each letter of the name is a partition, and each partition opens a
 // section. `size` is its share of the disk, `tone` a Wana colour. The letters
@@ -15,7 +17,7 @@ export const parts = [
 ];
 
 export const NAME = "Atalariq Barra Hadinugraha";
-export const PITCH = "I build backends, and tools for people who live in the terminal.";
+export const PITCH = "I build backends and terminal tools, and I'm moving to Rust.";
 export const LINE =
   "More than five years on Linux, comfortable in the terminal, and yes, I can use Vim. I work with AI agents and keep sharpening my fundamentals.";
 export const OPEN_TO = "Open to internships, research collaboration, and interesting open-source work.";
@@ -23,57 +25,70 @@ export const OPEN_TO = "Open to internships, research collaboration, and interes
 export const links = {
   GitHub: "https://github.com/atalariq",
   LinkedIn: "https://linkedin.com/in/atalariq",
-  Medium: "https://atalariq.medium.com/",
+  Instagram: "https://www.instagram.com/atalariq.dev/",
+  YouTube: "https://www.youtube.com/@atalariqfn",
   Threads: "https://www.threads.com/@atalariq__",
+  Medium: "https://atalariq.medium.com/",
+  GitLab: "https://gitlab.com/atalariq",
+  Codeberg: "https://codeberg.org/atalariq",
   Letterboxd: "https://letterboxd.com/atalariq/",
   ListenBrainz: "https://listenbrainz.org/user/atalariq/",
   Hardcover: "https://hardcover.app/@atalariq",
-  Codeberg: "https://codeberg.org/atalariq",
-  GitLab: "https://gitlab.com/atalariq",
 };
+/** The row at the bottom of the homepage. */
+export const social = ["GitHub", "LinkedIn", "Instagram", "YouTube", "Threads", "GitLab", "Codeberg"] as const;
 
-export const works = [
-  { name: "wana", url: "https://www.atalariq.dev/wana/", text: "One palette for my terminal, editor, websites and this page." },
-  { name: "agents.fn", url: "https://github.com/atalariq/agents.fn", text: "The skills, settings and pinned tools that my coding agents share." },
-  { name: "dev-journey", url: "https://journey.atalariq.dev", text: "My notes and journal. I write in a private vault, and only what I mark gets published." },
-];
+// Projects are Markdown files in src/work/, one case study each.
 
-// From cv/main.typ in atalariq/atalariq. Newest first.
-export const experience = [
+// Newest first. `when` stays empty until the date is certain. Put a photo in
+// src/photos/, import it here and add `photo: { src, alt }`.
+interface Job {
+  place: string;
+  when?: string;
+  what: string;
+  role: string;
+  text: string;
+  links?: Record<string, string>;
+  photo?: { src: ImageMetadata; alt: string };
+}
+export const experience: Job[] = [
   {
+    place: "UGM",
+    what: "ASSETS",
+    role: "Techdev member, Association of Software Engineering Technology Students",
+    text: "On the committee of ORBIT Academy, and a judge for ORBIT Repository Branch Developer.",
+  },
+  {
+    place: "UGM",
     when: "Dec 2025 – now",
-    what: "Google Developer Group on Campus UGM",
-    role: "Hacker, backend",
-    text: "Building backend APIs together: a menu catalogue, a recruitment screening platform, and an app about waste.",
-    links: { "menu-api": "https://github.com/atalariq/menu-api", sift: "https://github.com/atalariq/sift", sipilah: "https://github.com/ayashar/sipilah" },
-  },
-  {
-    when: "Jan – Feb 2026",
-    what: "Sift",
+    what: "Google Developer Group on Campus",
     role: "Backend developer",
-    text: "A REST API in Express.js for screening job applicants. It scores CVs with the Gemini API.",
-    links: { sift: "https://github.com/atalariq/sift" },
+    text: "In teams, I worked on the backends of Sift, which screens job applicants and scores their CVs, and Nyalara, which turns the devices in a house into electricity use and carbon.",
+    links: { Sift: "https://github.com/atalariq/sift", Nyalara: "https://github.com/atalariq/nyalara" },
   },
   {
-    when: "Aug 2025 – now",
-    what: "Universitas Gadjah Mada",
-    role: "Bachelor of Applied Science, software engineering",
-    text: "Data structures and algorithms, databases, and web programming, among others.",
-    links: {},
-  },
-  {
+    place: "High school",
     when: "Jun – Jul 2024",
     what: "Si Perisai",
-    role: "Mobile developer",
-    text: "Drowsiness detection for drivers. I rewrote the app from MIT App Inventor to Flutter, with face detection from ML Kit.",
-    links: { "flutter-drowsiness-detection": "https://github.com/atalariq/flutter-drowsiness-detection" },
+    role: "Mobile developer, for a friend's competition team",
+    text: "An app that notices when a driver is falling asleep. It began in MIT App Inventor, and I rewrote it in Flutter with face detection from ML Kit.",
+    links: { Code: "https://github.com/atalariq/flutter-drowsiness-detection" },
+  },
+  {
+    place: "High school",
+    when: "2023 – 2024",
+    what: "Informatics Olympiad team",
+    role: "Competitive programming",
+    text: "Algorithms and data structures in C++.",
+    links: { Code: "https://github.com/atalariq/cp" },
   },
 ];
 
-// Photos arrive with the gallery collection. Until then the frames stay empty.
-export const gallery: { title: string; photo?: ImageMetadata; shape: "wide" | "tall" | "square" }[] = [
-  { title: "Competitions", shape: "wide" },
-  { title: "Projects", shape: "tall" },
-  { title: "Places I've worked", shape: "square" },
-  { title: "Teams", shape: "wide" },
+// Frames without a photo stay empty until there is one.
+export const gallery: { title: string; photo?: ImageMetadata; url?: string }[] = [
+  { title: "themr studio", photo: themr, url: "/work/themr-studio/" },
+  { title: "Competitions" },
+  { title: "wana", photo: wana, url: "/work/wana/" },
+  { title: "Teams" },
+  { title: "Places I've worked" },
 ];
