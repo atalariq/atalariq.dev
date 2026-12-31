@@ -1,25 +1,12 @@
-// Every published note and journal entry, newest first, with its address here.
+// Everything in src/writing/, newest first, with its address.
 import { getCollection } from "astro:content";
-import { address } from "./address.mjs";
-import { onlyPublished, sortByDateDesc } from "./collections";
-
-const KINDS = ["log", "notes"] as const;
+import { KINDS } from "./kinds";
 
 export async function writing() {
-  const all = await Promise.all(
-    KINDS.map(async (kind) =>
-      onlyPublished(await getCollection(kind)).map((entry) => ({
-        entry,
-        kind,
-        data: entry.data,
-        title: entry.data.title,
-        summary: "summary" in entry.data ? entry.data.summary : entry.data.description,
-        lang: entry.data.lang,
-        path: address(kind, entry.id),
-      })),
-    ),
-  );
-  return sortByDateDesc(all.flat());
+  const all = await getCollection("writing");
+  return all
+    .map((entry) => ({ ...entry.data, entry, name: KINDS[entry.data.kind][0], path: `/writing/${entry.id}/` }))
+    .sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.path.localeCompare(b.path));
 }
 export type Piece = Awaited<ReturnType<typeof writing>>[number];
 

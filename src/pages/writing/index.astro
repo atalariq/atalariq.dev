@@ -1,48 +1,37 @@
 ---
-import live from "../../data/live.json";
 import { links } from "../../data/site";
 import Page from "../../layouts/Page.astro";
+import { KINDS, type Kind } from "../../lib/kinds";
 import { LANGUAGE, day, writing } from "../../lib/writing";
 
 const pieces = await writing();
-const shelves = [
-  {
-    id: "articles",
-    name: "Articles",
-    about: "On Medium.",
-    items: live.articles.map((post) => ({ ...post, lang: "id" as const, url: post.url })),
-  },
-  ...(
-    [
-      { id: "notes", kind: "notes", name: "Notes", about: "" },
-      { id: "log", kind: "log", name: "Journal", about: "Weekly." },
-    ] as const
-  ).map((shelf) => ({
-    ...shelf,
-    items: pieces
-      .filter(({ kind }) => kind === shelf.kind)
-      .map(({ data, path, ...piece }) => ({ ...piece, date: data.date, url: path })),
-  })),
-].filter(({ items }) => items.length);
+const years = Map.groupBy(pieces, ({ date }) => date.getUTCFullYear());
+const kinds = (Object.keys(KINDS) as Kind[])
+  .map((kind) => ({ kind, count: pieces.filter((piece) => piece.kind === kind).length }))
+  .filter(({ count }) => count);
 ---
 
-<Page title="Writing" description="Articles, notes and a weekly journal by Atalariq." path="/writing/">
+<Page title="Writing" description="Essays, rants, notes, research, learning logs and a diary by Atalariq." path="/writing/">
   <div class="shelves">
+    <nav class="kinds" aria-label="Kinds of writing" hidden>
+      <a href="#all" aria-current="true">All <span>{pieces.length}</span></a>
+      {kinds.map(({ kind, count }) => <a href={`#${kind}`}>{KINDS[kind][1]} <span>{count}</span></a>)}
+    </nav>
     {
-      shelves.map((shelf) => (
-        <section id={shelf.id}>
-          <h2>{shelf.name}</h2>
-          {shelf.about && <p class="about">{shelf.about}</p>}
+      [...years].map(([year, list]) => (
+        <section>
+          <h2>{year}</h2>
           <ul>
-            {shelf.items.map((post) => (
-              <li>
-                <a href={post.url} hreflang={post.lang} lang={post.lang}>
-                  <h3>{post.title}</h3>
-                  <p>{post.summary}</p>
+            {list.map((piece) => (
+              <li data-kind={piece.kind}>
+                <a href={piece.path} hreflang={piece.lang} lang={piece.lang}>
+                  <h3>{piece.title}</h3>
+                  <p>{piece.summary}</p>
                 </a>
                 <p class="meta">
-                  <time datetime={new Date(post.date).toISOString()}>{day(post.date)}</time>
-                  <abbr title={`In ${LANGUAGE[post.lang]}`}>{post.lang.toUpperCase()}</abbr>
+                  <span>{piece.name}</span>
+                  <time datetime={piece.date.toISOString()}>{day(piece.date)}</time>
+                  <abbr title={`In ${LANGUAGE[piece.lang]}`}>{piece.lang.toUpperCase()}</abbr>
                 </p>
               </li>
             ))}
@@ -51,9 +40,30 @@ const shelves = [
       ))
     }
     <p class="links">
+      <a href="/rss.xml">RSS</a>
       <a href={links.Medium}>Medium</a>
       <a href={links.Threads}>Threads</a>
-      <a href="/rss.xml">RSS</a>
     </p>
   </div>
 </Page>
+
+<script>
+  // One kind at a time. The address remembers it: /writing/#rant.
+  const nav = document.querySelector<HTMLElement>(".kinds")!;
+  const tabs = [...nav.querySelectorAll("a")];
+  function filter() {
+    const kind = (tabs.find((tab) => tab.hash === location.hash) ?? tabs[0]).hash.slice(1);
+    for (const tab of tabs) {
+      if (tab.hash === `#${kind}`) tab.setAttribute("aria-current", "true");
+      else tab.removeAttribute("aria-current");
+    }
+    for (const section of document.querySelectorAll<HTMLElement>(".shelves section")) {
+      const items = [...section.querySelectorAll<HTMLElement>("li[data-kind]")];
+      for (const item of items) item.hidden = kind !== "all" && item.dataset.kind !== kind;
+      section.hidden = items.every((item) => item.hidden);
+    }
+  }
+  nav.hidden = false;
+  addEventListener("hashchange", filter);
+  filter();
+</script>

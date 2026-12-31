@@ -1,8 +1,10 @@
-# The lists of the old Journey site live on one page now.
+# Notes and journal entries of the old Journey site.
 /log /writing/#log 301
 /log/ /writing/#log 301
-/notes /writing/#notes 301
-/notes/ /writing/#notes 301
+/log/* /writing/:splat 301
+/notes /writing/#note 301
+/notes/ /writing/#note 301
+/notes/* /writing/:splat 301
 
 # Repositories with their own GitHub Pages site. They used to share this domain.
 # 302 until the move is proven: browsers never forget a 301. They may also still

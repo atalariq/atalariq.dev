@@ -138,8 +138,7 @@ a:hover {
   --tone: var(--text);
 }
 .block {
-  min-height: 100svh;
-  padding: calc(var(--bar) + 1.5rem) var(--gutter) 5rem;
+  padding: 3rem var(--gutter) 4rem;
   background: var(--tone);
   color: var(--bg-dim);
 }
@@ -152,9 +151,6 @@ a:hover {
   font-weight: 800;
   line-height: 0.86;
   letter-spacing: -0.045em;
-}
-.play .block > h2 {
-  font-stretch: calc(62% + 63% * var(--in, 1));
 }
 .lead {
   max-width: 24ch;
@@ -175,4 +171,10 @@ a:hover {
 .free {
   background: var(--hatch), var(--bg);
   color: var(--text);
+}
+@media (min-width: 64rem) {
+  .block {
+    min-height: calc(100svh - var(--bar));
+    padding-block: 4rem 5rem;
+  }
 }

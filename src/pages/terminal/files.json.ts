@@ -1,10 +1,9 @@
 // The home directory of the terminal, built from the same data as the homepage.
-// Only published notes are in the collections: see content.config.ts.
 import { getCollection } from "astro:content";
 import live from "../../data/live.json";
 import { LINE, NAME, OPEN_TO, PITCH, experience, links } from "../../data/site";
 import { cells } from "../../terminal/line";
-import { onlyPublished } from "../../lib/collections";
+import { writing } from "../../lib/writing";
 
 const doc = (title: string, url: string | undefined, ...body: string[]) =>
   `# ${title}\n\n${body.filter(Boolean).join("\n\n")}\n${url ? `\n${url}\n` : ""}`;
@@ -53,10 +52,12 @@ export async function GET() {
       job.text,
       ...Object.values(job.links ?? {}),
     );
-  for (const post of live.articles)
-    files[`writing/articles/${slug(post.title)}.md`] = doc(post.title, post.url, `${date(post.date)}, on Medium`, post.summary);
-  for (const kind of ["log", "notes"] as const)
-    for (const note of onlyPublished(await getCollection(kind)))
-      files[`writing/notes/${note.id}.md`] = `# ${note.data.title}\n\n${note.body?.trim()}\n`;
+  for (const piece of await writing())
+    files[`writing/${piece.entry.id}.md`] = doc(
+      piece.title,
+      "",
+      `${piece.name}, ${date(piece.date)}`,
+      piece.entry.body!.trim(),
+    );
   return new Response(JSON.stringify(files), { headers: { "Content-Type": "application/json" } });
 }

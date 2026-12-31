@@ -5,13 +5,14 @@ import { writing } from "../lib/writing";
 export const GET = async ({ site }: APIContext) =>
   rss({
     title: "Atalariq",
-    description: "Notes and a weekly journal by Atalariq.",
+    description: "Essays, rants, notes, research, learning logs and a diary by Atalariq.",
     site: site!,
-    items: (await writing()).map(({ title, summary, path, data, lang }) => ({
+    items: (await writing()).map(({ title, summary, path, date, lang, name }) => ({
       title,
       description: summary,
       link: path,
-      pubDate: data.date,
+      pubDate: date,
+      categories: [name],
       customData: `<dc:language>${lang}</dc:language>`,
     })),
     xmlns: { dc: "http://purl.org/dc/elements/1.1/" },

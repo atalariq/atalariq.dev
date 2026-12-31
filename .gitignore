@@ -33,8 +33,7 @@ blob-report/
 # original brainstorm note (not part of the site)
 TODO.md
 
-# Astro build, and the private Grimoire vault the build reads through symlinks
+# Astro build
 dist/
 .astro/
 .wrangler/
-src/content/

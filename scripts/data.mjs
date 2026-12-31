@@ -9,7 +9,7 @@ const POSTERS = new URL("../public/posters/", import.meta.url);
 const COVERS = new URL("../public/covers/", import.meta.url);
 const FILMS = 5;
 // Public repositories only. A private one must never be added here.
-const REPOS = ["wana", "agents.fn", "nvim.fn", "atalariq.github.io", "dev-journey", "themr-studio"];
+const REPOS = ["wana", "agents.fn", "nvim.fn", "atalariq.github.io", "themr-studio"];
 
 const get = async (url, options) => {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000), ...options });
@@ -56,23 +56,6 @@ async function films() {
   }
   if (!list.length) throw new Error("Letterboxd returned no films");
   await prune(POSTERS, list.map((film) => film.poster.split("/").pop()));
-  return list;
-}
-
-async function articles() {
-  const rss = await (await get("https://atalariq.medium.com/feed")).text();
-  const list = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
-    const tag = (name) => item.match(new RegExp(`<${name}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${name}>`))?.[1] ?? "";
-    // Medium puts the subtitle in the first element of the story.
-    const subtitle = tag("content:encoded").match(/^\s*<(h\d|p)>([\s\S]*?)<\/\1>/)?.[2] ?? "";
-    return {
-      title: decode(tag("title")).replace(/(\S)— /, "$1: "),
-      summary: decode(subtitle.replace(/<[^>]+>/g, "")).trim(),
-      url: tag("link").split("?")[0],
-      date: new Date(tag("pubDate")).toISOString(),
-    };
-  });
-  if (!list.length) throw new Error("Medium returned no stories");
   return list;
 }
 

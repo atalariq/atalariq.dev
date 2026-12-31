@@ -69,8 +69,7 @@ export function stand(disk, parts) {
   if (!gl) return null;
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true });
   canvas.className = "letters";
-  const phone = matchMedia("(pointer: coarse)").matches;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
 
@@ -78,7 +77,7 @@ export function stand(disk, parts) {
   const camera = new Camera();
   const lamp = new DirectionalLight(0xffffff, 2.6);
   lamp.castShadow = true;
-  lamp.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+  lamp.shadow.mapSize.setScalar(1024);
   lamp.shadow.radius = 2;
   lamp.shadow.bias = -0.002;
   const floor = new Mesh(new PlaneGeometry(1, 1), new ShadowMaterial({ opacity: 0.34 }));
@@ -110,16 +109,20 @@ export function stand(disk, parts) {
   const size = () => {
     width = disk.clientWidth;
     height = disk.clientHeight;
+    if (!width || !height) return;
     renderer.setSize(width, height);
     floor.scale.set(width * 1.2, height * 1.2, 1);
     const shadow = lamp.shadow.camera;
     Object.assign(shadow, { left: -width / 2 - 200, right: width / 2 + 200, top: height / 2 + 200, bottom: -height / 2 - 200, near: 10, far: 4000 });
     shadow.updateProjectionMatrix();
+    letters.forEach(shape);
   };
 
-  function shape(letter, up) {
+  /** Builds a letter one unit high. Its height is a scale, so a frame costs little. */
+  function shape(letter) {
     const { part, svg, lines, spans, geometry } = letter;
-    const stroke = parseFloat(getComputedStyle(svg).strokeWidth);
+    const stroke = (letter.stroke = parseFloat(getComputedStyle(svg).strokeWidth));
+    const up = 1;
     // Where the flat letter is, measured from the middle of the disk.
     const left = part.offsetLeft + part.offsetParent.offsetLeft + stroke * 1.05 - width / 2;
     const top = height / 2 - part.offsetTop - stroke * 1.05;
@@ -142,7 +145,7 @@ export function stand(disk, parts) {
         front = quad(front, ax, ay, up, bx, by, up, cx, cy, up, dx, dy, up);
         // The walls stop just under the face, or they would show through it
         // where two strokes meet. Only the open ends of a line have an end wall.
-        const wall = Math.max(0, up - 1.5);
+        const wall = 0.97;
         const first = !line.closed && i === 0 ? wall : 0;
         const final = !line.closed && i === last - 1 ? wall : 0;
         rest = quad(rest, ax, ay, 0, dx, dy, 0, dx, dy, wall, ax, ay, wall);
@@ -159,7 +162,7 @@ export function stand(disk, parts) {
   let eyeY = 0;
   let ready = false;
   size();
-  addEventListener("resize", size);
+  new ResizeObserver(size).observe(disk);
   canvas.addEventListener("webglcontextlost", () => {
     disk.classList.remove("standing");
     ready = false;
@@ -169,10 +172,8 @@ export function stand(disk, parts) {
   ready = true;
 
   /** Draws one frame. `look` is the pointer, from -1 to 1 on both axes. */
-  return function draw(look, room, seen) {
-    if (!ready) return;
-    // The disk may have been folded into the navigation when it was measured.
-    if (disk.clientHeight > height || disk.clientWidth !== width) size();
+  return function draw(look, lift, seen) {
+    if (!ready || !width) return;
     eyeX += (look.x * 900 - eyeX) * 0.06;
     eyeY += (-look.y * 420 - eyeY) * 0.06;
     // The disk stays exactly on the page while the eye moves around it.
@@ -186,12 +187,11 @@ export function stand(disk, parts) {
     lamp.position.set(look.x * width * 0.45 - 260, -look.y * height * 0.5 + 520, 1100);
 
     letters.forEach((letter, i) => {
-      const goal = (1 + 1.15 * (room[i] - 1)) * seen[i];
+      const goal = (1 + 1.15 * (lift[i] - 1)) * seen[i];
       letter.height += (goal - letter.height) * 0.09;
       letter.mesh.visible = seen[i] > 0.01;
       if (!letter.mesh.visible) return;
-      const stroke = parseFloat(getComputedStyle(letter.svg).strokeWidth);
-      shape(letter, Math.max(0.5, letter.height * stroke));
+      letter.mesh.scale.z = Math.max(0.5, letter.height * letter.stroke);
       for (const material of letter.materials) Object.assign(material, { opacity: seen[i], transparent: seen[i] < 1 });
     });
     renderer.render(scene, camera);

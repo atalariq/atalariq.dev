@@ -1,0 +1,55 @@
+---
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { LANGUAGE, day, writing, type Piece } from "../../lib/writing";
+
+export async function getStaticPaths() {
+  const pieces = await writing();
+  return pieces.map((piece, i) => ({
+    params: { slug: piece.entry.id },
+    props: { piece, newer: pieces[i - 1], older: pieces[i + 1] },
+  }));
+}
+interface Props {
+  piece: Piece;
+  newer?: Piece;
+  older?: Piece;
+}
+const { piece, newer, older } = Astro.props;
+const { Content, headings } = await render(piece.entry);
+const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const also = Object.entries(piece.also);
+---
+
+<Page title={piece.title} description={piece.summary} path={piece.path} lang={piece.lang} type="article">
+  <p slot="meta" class="meta" lang="en">
+    <a href={`/writing/#${piece.kind}`}>{piece.name}</a>
+    <time datetime={piece.date.toISOString()}>{day(piece.date)}</time>
+    {piece.updated && <span>updated <time datetime={piece.updated.toISOString()}>{day(piece.updated)}</time></span>}
+    <abbr title={`In ${LANGUAGE[piece.lang]}`}>{piece.lang.toUpperCase()}</abbr>
+  </p>
+  <div class="post">
+    {
+      outline.length > 3 && (
+        <details class="outline">
+          <summary lang="en">On this page</summary>
+          <ul lang={piece.lang}>
+            {outline.map(({ depth, slug, text }) => (
+              <li class={`h${depth}`}><a href={`#${slug}`}>{text}</a></li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+    <article class="prose" lang={piece.lang}><Content /></article>
+    {
+      also.length > 0 && (
+        <p lang="en">Also on {also.map(([name, url], i) => <>{i > 0 && ", "}<a href={url}>{name}</a></>)}.</p>
+      )
+    }
+    <nav class="around" aria-label="More writing">
+      {newer && <a href={newer.path} lang={newer.lang}><span lang="en">Newer</span>{newer.title}</a>}
+      {older && <a href={older.path} lang={older.lang}><span lang="en">Older</span>{older.title}</a>}
+    </nav>
+  </div>
+</Page>

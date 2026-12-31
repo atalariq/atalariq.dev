@@ -1,4 +1,4 @@
-// Scroll drives the page. This file turns scroll and pointer positions into
+// The homepage. This file turns scroll and pointer positions into transforms and
 // CSS custom properties; home.css decides what they look like.
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -10,75 +10,150 @@ const span = (p, a, b) => {
   const t = clamp((p - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+/** Set in index.astro: a wide screen with a mouse, and motion allowed. */
+const animated = () => root.classList.contains("play");
 
+// ── Where you are ───────────────────────────────────────────────────
 const bar = document.querySelector(".bar");
-const links = [...bar.querySelectorAll("a")];
+const links = [...bar.querySelectorAll(".tabs a")];
+const here = bar.querySelector(".here");
 const sections = links.map((link) => document.querySelector(link.hash));
-const blocks = [...document.querySelectorAll(".block")];
+const onScreen = new Set();
+const middle = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) onScreen[isIntersecting ? "add" : "delete"](target);
+    const at = sections.findIndex((section) => onScreen.has(section));
+    links.forEach((link, i) => (i === at ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
+    here.textContent = links[at]?.textContent ?? "";
+    here.className = `here ${links[at]?.className ?? ""}`;
+  },
+  { rootMargin: "-50% 0px -49.9% 0px" }, // the line across the middle
+);
 
-// Which partition is on screen. Runs with reduced motion too.
-function mark() {
-  const middle = innerHeight / 2;
-  const at = sections.findIndex((section) => {
-    const { top, bottom } = section.getBoundingClientRect();
-    return top <= middle && bottom > middle;
-  });
-  links.forEach((link, i) => {
-    if (i === at) link.setAttribute("aria-current", "true");
-    else link.removeAttribute("aria-current");
-  });
-}
+for (const section of sections) middle.observe(section);
 
+// ── The story ───────────────────────────────────────────────────────
 const stage = document.querySelector(".stage");
 const windows = stage.querySelector(".windows");
 const disk = stage.querySelector(".disk");
 const parts = [...stage.querySelectorAll(".new .part")];
 const lines = [...stage.querySelectorAll(".line")];
 // Where each line takes over, as a share of the story.
-const CUES = [-1, -0.05, 0.17, 0.31, 0.47, 0.56, 0.65];
-const narrow = matchMedia("(max-width: 47.99rem)");
-const seen = parts.map(() => 1); // how much of each letter shows
+const CUES = [-1, 0.08, 0.26, 0.4, 0.54, 0.66, 0.8];
+const shown = parts.map(() => 1); // how much of each letter shows
+let covered = false; // the first block lies over the whole disk
 
 function play() {
-  const { top: scrolled, height } = stage.getBoundingClientRect();
-  // The name has the first screen to itself. Then the story runs from 0 to 1.
-  const p = (-scrolled / (height - innerHeight) - 0.12) / 0.88;
+  // The last screen of the stage belongs to the first block sliding over it.
+  const height = innerHeight;
+  const p = scrollY / (stage.offsetHeight - 2 * height);
+  covered = scrollY > stage.offsetHeight - height;
   // Windows takes the whole disk, makes some room, stops, and then does not stop.
-  const left = p < 0.05 ? span(p, -0.08, 0.02) : 1 - 0.4 * span(p, 0.09, 0.2) - 0.6 * span(p, 0.3, 0.47);
-  windows.style.setProperty("--left", left.toFixed(4));
+  const left = p < 0.2 ? span(p, 0.04, 0.16) : 1 - 0.4 * span(p, 0.26, 0.36) - 0.6 * span(p, 0.42, 0.54);
   windows.hidden = left <= 0.002;
+  windows.style.transform = `scaleX(${left.toFixed(4)})`;
   parts.forEach((part, i) => {
-    const start = 0.64 + i * 0.013;
-    seen[i] = p < 0.05 ? 1 : span(p, start, start + 0.06);
-    part.style.setProperty("--in", seen[i].toFixed(4));
+    const start = 0.72 + i * 0.016;
+    const size = p < 0.18 ? 1 : span(p, start, start + 0.09);
+    part.style.transform = size === 1 ? "" : `scaleX(${size.toFixed(4)})`;
+    // A letter appears once its partition has nearly its full width.
+    shown[i] = clamp((size - 0.8) / 0.2);
+    part.style.setProperty("--in", shown[i].toFixed(3));
   });
-  // The first block covers the disk, which is folded once they touch.
-  const { top } = sections[0].getBoundingClientRect();
-  const fold = clamp((innerHeight - top) / (innerHeight - bar.offsetHeight));
-  stage.style.setProperty("--fold", fold.toFixed(4));
-  // The same as the flat letters in home.css. A phone doesn't fold the disk.
-  // Once the first block covers it, nothing shows.
-  const folded = fold === 1 ? 1 : narrow.matches ? 0 : fold;
-  parts.forEach((_, i) => (seen[i] = clamp(((seen[i] - 0.4) / 0.6) * (1 - 1.6 * folded))));
   const cue = CUES.findLastIndex((at) => p >= at);
   lines.forEach((line, i) => line.classList.toggle("on", i === cue));
-  bar.classList.toggle("on", top <= bar.offsetHeight + 1);
-
-  for (const block of blocks) {
-    const { top } = block.getBoundingClientRect();
-    block.style.setProperty("--in", clamp(1.15 - top / innerHeight).toFixed(4));
-  }
+  wake();
+}
+function rest() {
+  for (const element of [windows, ...parts]) element.style.transform = "";
+  for (const part of parts) part.style.removeProperty("--in");
+  shown.fill(1);
 }
 
-const moving = root.classList.contains("play");
+let queued = false;
+const queue = () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    if (animated()) play();
+  });
+};
+addEventListener("scroll", queue, { passive: true });
+addEventListener("resize", queue);
+
+// ── The letters stand up, and the pointer is the lamp ───────────────
+const lift = parts.map(() => 1);
+const look = { x: 0, y: 0 };
+let pointer = null;
+let draw = null;
+let awake = false;
+addEventListener(
+  "pointermove",
+  ({ clientX, clientY, pointerType }) => {
+    if (pointerType !== "mouse") return;
+    const x = clientX / innerWidth;
+    const y = clientY / innerHeight;
+    look.x = clamp(x) * 2 - 1;
+    look.y = clamp(y) * 2 - 1;
+    pointer = y > 0.75 ? null : x * parts.length - 0.5;
+  },
+  { passive: true },
+);
+root.addEventListener("pointerleave", () => (pointer = null));
+function breathe(time) {
+  const showing = animated() && !covered && shown.some((share) => share > 0.01);
+  // Without a pointer, the lift travels along the name by itself.
+  const at = pointer ?? 3.5 - 4.2 * Math.cos(time / 2600);
+  parts.forEach((_, i) => {
+    const goal = 1 + (pointer === null ? 1.1 : 2.2) * Math.exp(-(((i - at) / 0.95) ** 2));
+    lift[i] += (goal - lift[i]) * 0.09;
+  });
+  if (pointer === null) {
+    look.x = -0.8 * Math.cos(time / 2600);
+    look.y = 0.5 * Math.sin(time / 3400);
+  }
+  draw(look, lift, shown);
+  // Out of sight, the last frame has cleared the letters. Then this rests.
+  if (showing) requestAnimationFrame(breathe);
+  else awake = false;
+}
+function wake() {
+  if (awake || !draw || covered) return;
+  awake = true;
+  requestAnimationFrame(breathe);
+}
+
+// ── Moving through the page ─────────────────────────────────────────
 let lenis = null;
-if (!moving) bar.classList.add("on");
-// Smooth wheel scrolling, and anchors that stop under the navigation. Touch
-// keeps the phone's own scrolling, and a sideways wheel belongs to a carousel.
-else {
+let asked = false; // for the letters
+function setUp() {
+  lenis?.destroy();
+  lenis = null;
+  if (!animated()) return rest();
+  // Smooth wheel scrolling. A sideways wheel belongs to a carousel.
   const virtualScroll = ({ deltaX, deltaY }) => Math.abs(deltaY) >= Math.abs(deltaX);
   lenis = new Lenis({ autoRaf: true, anchors: true, virtualScroll });
+  play();
+  // The letters stand up once everything else is on the page. Not on a
+  // connection that asks for less data.
+  if (asked || navigator.connection?.saveData) return;
+  asked = true;
+  const raise = async () => {
+    try {
+      draw = (await import("./letters.js")).stand(disk, parts);
+      wake();
+    } catch {
+      // The file didn't load: the letters stay flat.
+    }
+  };
+  const soon = () => (window.requestIdleCallback ?? setTimeout)(raise);
+  if (document.readyState === "complete") soon();
+  else addEventListener("load", soon);
 }
+setUp();
+new MutationObserver(() => animated() !== Boolean(lenis) && setUp()).observe(root, { attributeFilter: ["class"] });
+
 /** A click that opens a new tab or window. This page stays where it is. */
 const elsewhere = (event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 document.addEventListener("click", (event) => elsewhere(event) && event.stopPropagation()); // Lenis listens on window
@@ -86,74 +161,6 @@ document.addEventListener("click", (event) => elsewhere(event) && event.stopProp
 function jump(top) {
   if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
   else scrollTo({ top, behavior: "instant" });
-}
-let queued = false;
-function update() {
-  queued = false;
-  mark();
-  if (moving) play();
-}
-const queue = () => {
-  if (!queued) requestAnimationFrame(update);
-  queued = true;
-};
-addEventListener("scroll", queue, { passive: true });
-addEventListener("resize", queue);
-update();
-
-// The partition under the pointer takes room from the others. Without a
-// pointer, the room travels along the name by itself.
-if (moving) {
-  const room = parts.map(() => 1);
-  let pointer = null;
-  const look = { x: 0, y: 0 };
-  let draw = null;
-  addEventListener("pointermove", ({ clientX, clientY }) => {
-    const box = disk.getBoundingClientRect();
-    const x = clientX / box.width;
-    const y = (clientY - box.top) / box.height;
-    look.x = clamp(x) * 2 - 1;
-    look.y = clamp(y) * 2 - 1;
-    if (y > 1) pointer = null;
-    else pointer = narrow.matches ? (y > 0.5 ? 4 : 0) + x * 4 - 0.5 : x * parts.length - 0.5;
-  });
-  root.addEventListener("pointerleave", () => (pointer = null));
-  addEventListener("touchend", () => (pointer = null), { passive: true });
-  let blank = false;
-  const breathe = (time) => {
-    requestAnimationFrame(breathe);
-    // Out of sight, one last frame clears the letters. Then this rests.
-    const showing = seen.some((share) => share > 0.01);
-    if (!showing && blank) return;
-    blank = !showing;
-    const at = pointer ?? 3.5 - 4.2 * Math.cos(time / 2600);
-    parts.forEach((part, i) => {
-      const goal = 1 + (pointer === null ? 1.1 : 2.2) * Math.exp(-(((i - at) / 0.95) ** 2));
-      room[i] += (goal - room[i]) * 0.09;
-      part.style.setProperty("--room", room[i].toFixed(3));
-    });
-    if (pointer === null) {
-      look.x = -0.8 * Math.cos(time / 2600);
-      look.y = 0.5 * Math.sin(time / 3400);
-    }
-    draw?.(look, room, seen);
-  };
-  requestAnimationFrame(breathe);
-
-  // The letters stand up once everything else is on the page. Not on a
-  // connection that asks for less data.
-  const raise = async () => {
-    try {
-      draw = (await import("./letters.js")).stand(disk, parts);
-    } catch {
-      // The file didn't load: the letters stay flat.
-    }
-  };
-  if (!navigator.connection?.saveData) {
-    const soon = () => (window.requestIdleCallback ?? setTimeout)(raise);
-    if (document.readyState === "complete") soon();
-    else addEventListener("load", soon);
-  }
 }
 
 // The hobbies are tabs. Without JavaScript they stay four sections.

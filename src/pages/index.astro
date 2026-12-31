@@ -1,10 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
+import Bar from "../components/Bar.astro";
 import Carousel from "../components/Carousel.astro";
 import Head from "../components/Head.astro";
 import Terminal from "../components/Terminal.astro";
-import ThemeButton from "../components/ThemeButton.astro";
 import live from "../data/live.json";
 import { LINE, NAME, OPEN_TO, PITCH, experience, gallery, links, parts, social } from "../data/site";
 import { LANGUAGE, day, writing } from "../lib/writing";
@@ -12,23 +12,32 @@ import "../styles/home.css";
 
 const works = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
 
-// Articles first: they are the longer reads. /writing/ has everything.
-const cards = [
-  ...live.articles.map((post) => ({ ...post, kind: "Article", lang: "id" as const })),
-  ...(await writing()).slice(0, 5).map((piece) => ({
-    title: piece.title,
-    summary: piece.summary,
-    lang: piece.lang,
-    url: piece.path,
-    date: piece.data.date,
-    kind: piece.kind === "log" ? "Journal" : "Note",
-  })),
-];
+const latest = (await writing()).slice(0, 6);
 
 const number = new Intl.NumberFormat("en-GB").format;
 
 // Two halves: phones stack the disk in two rows.
 const rows = [parts.slice(0, 4), parts.slice(4)];
+
+// The story, and how much of the disk Windows still has.
+const story: [string, number][] = [
+  ["It started during Covid, with a tutorial from belajarlinux.org.", 1],
+  ["I wanted Linux Mint next to Windows. A dual boot.", 0.6],
+  ["I knew nothing about partitions.", 0.25],
+  ["Windows was gone.", 0],
+  ["I had no choice but to use Linux.", 0],
+  ["More than five years later, this is what's on the disk.", 0],
+];
+const whole = parts.reduce((sum, { size }) => sum + size, 0);
+let end = 0;
+const disk = parts
+  .map(({ tone, size }) => {
+    const color = tone === "free" ? "transparent" : `var(--${tone})`;
+    const start = end;
+    end += (100 * size) / whole;
+    return `${color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+  })
+  .join(", ");
 ---
 
 <!doctype html>
@@ -39,28 +48,21 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
       if (["#linktree", "#vision"].includes(location.hash)) location.replace("/terminal/" + location.hash);
       if (location.hash === "#link-lama") location.replace("/lab/link-lama/");
       if (location.hash === "#projects") location.replace("#work");
-      // The scroll story needs JavaScript and motion. Without either, it reads as plain text.
-      var still = matchMedia("(prefers-reduced-motion: reduce)");
-      if (!still.matches) document.documentElement.classList.add("play");
-      still.addEventListener("change", () => location.reload());
+      // The disk plays its story on a wide screen with a mouse. A phone, a page
+      // without JavaScript and reduced motion get it as something to read.
+      var wide = matchMedia("(min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference)");
+      var play = function () {
+        document.documentElement.classList.toggle("play", wide.matches);
+      };
+      play();
+      wide.addEventListener("change", play);
     </script>
     <Head title={NAME} description={`Software engineering student at UGM. ${PITCH} ${OPEN_TO}`} path="/" />
   </head>
   <body>
     <a class="skip" href="#work">Skip to work</a>
 
-    <header class="bar" data-theme="dark">
-      <nav aria-label="Sections">
-        {
-          parts.map((part) => (
-            <a href={`#${part.id}`} class:list={["part", part.tone]} style={`--size:${part.size}`}>
-              <span>{part.name}</span>
-            </a>
-          ))
-        }
-      </nav>
-      <ThemeButton />
-    </header>
+    <Bar />
 
     <main>
       <section class="stage" aria-label="Introduction">
@@ -71,12 +73,12 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
                 rows.map((row) => (
                   <div class="row">
                     {row.map((part) => (
-                      <div class:list={["part", part.tone]} style={`--size:${part.size}`}>
+                      <a class:list={["part", part.tone]} style={`--size:${part.size}`} href={`#${part.id}`} tabindex="-1">
                         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
                           <path d={part.path} />
                         </svg>
-                        <b>{part.name}</b>
-                      </div>
+                        <b>{part.short ?? part.name}</b>
+                      </a>
                     ))}
                   </div>
                 ))
@@ -92,15 +94,15 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
                 <a class="button" href="#work">See my work</a>
                 <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
                 <a href={links.GitHub}>GitHub</a>
-                <ThemeButton label />
               </p>
             </div>
-            <p class="line">It started during Covid, with a tutorial from belajarlinux.org.</p>
-            <p class="line">I wanted Linux Mint next to Windows. A dual boot.</p>
-            <p class="line">I knew nothing about partitions.</p>
-            <p class="line">Windows was gone.</p>
-            <p class="line">I had no choice but to use Linux.</p>
-            <p class="line">More than five years later, this is what's on the disk.</p>
+            <div class="story" data-theme="dark" style={`--disk: linear-gradient(90deg, ${disk})`}>
+              {
+                story.map(([text, windows], i) => (
+                  <p class="line" style={`--windows:${windows};--before:${story[i - 1]?.[1] ?? 1}`}>{text}</p>
+                ))
+              }
+            </div>
           </div>
         </div>
       </section>
@@ -125,7 +127,7 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
       </section>
 
       <section id="work" class="block accent" data-theme="dark">
-        <h2 style="--em:3.1">Work</h2>
+        <h2 style="--em:6.2">Works <span>&amp; Projects</span></h2>
         <ul class="works">
           {
             works.map(({ id, data }) => (
@@ -163,7 +165,7 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
       </section>
 
       <section id="experience" class="block error" data-theme="dark">
-        <h2 style="--em:6.7">Experience</h2>
+        <h2 style="--em:7.4">Experiences</h2>
         <ol class="jobs">
           {
             experience.map((job) => (
@@ -190,17 +192,17 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
 
       <section id="writing" class="block success" data-theme="dark">
         <h2 style="--em:4.1">Writing</h2>
-        <p class="lead">Articles on Medium, plus short notes and a journal kept here. Mostly in Indonesian.</p>
+        <p class="lead">I write in public: essays, rants, notes, research, learning logs and a diary. Mostly in Indonesian.</p>
         <Carousel label="Writing" class="cards">
           {
-            cards.map((post) => (
+            latest.map((post) => (
               <li>
-                <a class="card" href={post.url} hreflang={post.lang} lang={post.lang}>
-                  <span class="kind" lang="en">{post.kind}</span>
+                <a class="card" href={post.path} hreflang={post.lang} lang={post.lang}>
+                  <span class="kind" lang="en">{post.name}</span>
                   <h3>{post.title}</h3>
                   <p>{post.summary}</p>
                   <span class="meta" lang="en">
-                    <time datetime={new Date(post.date).toISOString()}>{day(post.date)}</time>
+                    <time datetime={post.date.toISOString()}>{day(post.date)}</time>
                     <abbr title={`In ${LANGUAGE[post.lang]}`}>{post.lang.toUpperCase()}</abbr>
                   </span>
                 </a>
@@ -302,6 +304,7 @@ const rows = [parts.slice(0, 4), parts.slice(4)];
 
       <section id="terminal" class="block text" data-theme="dark">
         <h2 style="--em:5.15">Terminal</h2>
+        <p class="lead">A real bash, running in your browser. Look around: everything on this page is a file.</p>
         <Terminal />
         <p class="more"><a href="/terminal/">Open it full screen</a></p>
       </section>

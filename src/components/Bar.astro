@@ -1,0 +1,47 @@
+---
+// The navigation of every page. A wide screen shows all sections. A small one
+// shows where you are, and a menu that fills the screen. The menu is a popover,
+// so it also opens without JavaScript.
+import ThemeButton from "./ThemeButton.astro";
+import { parts } from "../data/site";
+import "../styles/bar.css";
+interface Props {
+  /** The section this page belongs to. The homepage finds it while scrolling. */
+  current?: string;
+}
+const { current } = Astro.props;
+const home = Astro.url.pathname === "/";
+const address = (id: string) => (id === "writing" && !home ? "/writing/" : `/#${id}`);
+const here = parts.find(({ id }) => id === current);
+---
+
+<header class="bar" data-theme="dark" lang="en">
+  <a class="brand" href="/">Atalariq</a>
+  <nav class="tabs" aria-label="Sections">
+    {
+      parts.map(({ id, name, tone }) => (
+        <a class:list={["part", tone]} href={address(id)} aria-current={id === current ? "true" : undefined}>{name}</a>
+      ))
+    }
+  </nav>
+  <span class:list={["here", "part", here?.tone]} aria-hidden="true">{here?.name}</span>
+  <button type="button" class="open" popovertarget="menu" aria-label="Menu">
+    <span class="shut">Menu</span><span class="done">Close</span>
+  </button>
+  <ThemeButton />
+  <nav id="menu" class="menu" popover aria-label="Menu" data-lenis-prevent>
+    {
+      parts.map(({ id, name, tone, size }) => (
+        <a class:list={["part", tone]} style={`--size:${size}`} href={address(id)}>{name}</a>
+      ))
+    }
+  </nav>
+</header>
+
+<script>
+  // A link to a section of this page has to close the menu itself.
+  const menu = document.querySelector<HTMLElement>("#menu")!;
+  menu.addEventListener("click", (event) => (event.target as Element).closest("a") && menu.hidePopover());
+  // The menu button goes away on a wide screen, and the menu with it.
+  matchMedia("(min-width: 64rem)").addEventListener("change", () => menu.hidePopover());
+</script>

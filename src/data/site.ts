@@ -7,17 +7,17 @@ import wana from "../work/img/wana-dark.webp";
 // are strokes in a 100 x 100 box that stretches with the partition.
 export const parts = [
   { id: "about", name: "About", letter: "A", size: 12, tone: "warning", path: "M0 100V30L50 6L100 30V100M0 64H100" },
-  { id: "work", name: "Work", letter: "T", size: 15, tone: "accent", path: "M0 0H100M50 0V100" },
-  { id: "experience", name: "Experience", letter: "A", size: 13, tone: "error", path: "M0 100V30L50 6L100 30V100M0 64H100" },
+  { id: "work", name: "Works & Projects", short: "Works", letter: "T", size: 15, tone: "accent", path: "M0 0H100M50 0V100" },
+  { id: "experience", name: "Experiences", letter: "A", size: 13, tone: "error", path: "M0 100V30L50 6L100 30V100M0 64H100" },
   { id: "writing", name: "Writing", letter: "L", size: 14, tone: "success", path: "M0 0V100H100" },
   { id: "gallery", name: "Gallery", letter: "A", size: 12, tone: "info", path: "M0 100V30L50 6L100 30V100M0 64H100" },
   { id: "hobby", name: "Hobby", letter: "R", size: 13, tone: "warning", path: "M0 100V0H100V52H0M46 52L100 100" },
   { id: "terminal", name: "Terminal", letter: "I", size: 11, tone: "text", path: "M0 0H100M50 0V100M0 100H100" },
-  { id: "contact", name: "Free", letter: "Q", size: 12, tone: "free", path: "M0 0H100V100H0ZM62 72L100 100" },
+  { id: "contact", name: "Contact", letter: "Q", size: 12, tone: "free", path: "M0 0H100V100H0ZM62 72L100 100" },
 ];
 
 export const NAME = "Atalariq Barra Hadinugraha";
-export const PITCH = "I build backends and terminal tools, and I'm moving to Rust.";
+export const PITCH = "Backend and DevOps, mostly from a terminal. I'm moving to Rust, and I write down what I learn.";
 export const LINE =
   "More than five years on Linux, comfortable in the terminal, and yes, I can use Vim. I work with AI agents and keep sharpening my fundamentals.";
 export const OPEN_TO = "Open to internships, research collaboration, and interesting open-source work.";

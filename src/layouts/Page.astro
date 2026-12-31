@@ -1,7 +1,7 @@
 ---
 // Every page below the homepage: a small bar, a title block in colour, then the text.
 import Head from "../components/Head.astro";
-import ThemeButton from "../components/ThemeButton.astro";
+import Bar from "../components/Bar.astro";
 import { NAME } from "../data/site";
 import "../styles/post.css";
 interface Props {
@@ -22,16 +22,11 @@ const { title, description, path, lang = "en", type, tone = "success" } = Astro.
   </head>
   <body>
     <a class="skip" href="#content:text" lang="en">Skip to text</a>
-    <header class:list={["top", "block", tone]} data-theme="dark">
-      <nav aria-label="Site" lang="en">
-        <a href="/">Atalariq</a>
-        <a href="/#work" aria-current={path.startsWith("/work/") ? "true" : undefined}>Work</a>
-        <a href="/writing/" aria-current={path === "/writing/" ? "page" : undefined}>Writing</a>
-        <ThemeButton />
-      </nav>
+    <Bar current={path.split("/")[1]} />
+    <div class:list={["top", "block", tone]} data-theme="dark">
       <h1 lang={lang}>{title}</h1>
       <slot name="meta" />
-    </header>
+    </div>
     <main id="content:text">
       <slot />
     </main>

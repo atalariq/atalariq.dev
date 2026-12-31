@@ -5,10 +5,10 @@
   "type": "module",
   "description": "atalariq.dev: Atalariq's work, writing and interests",
   "scripts": {
-    "setup:content": "bash scripts/setup-content.sh",
+    "new": "bun scripts/new.mjs",
     "data": "bun scripts/data.mjs",
     "dev": "astro dev",
-    "build": "astro build --force && bun scripts/check-private.mjs",
+    "build": "astro build --force",
     "publish": "bun scripts/publish.mjs",
     "preview": "astro preview",
     "test": "bun test",
@@ -19,7 +19,6 @@
     "wrangler": "^4.102.0"
   },
   "dependencies": {
-    "@astrojs/internal-helpers": "0.10.0",
     "@astrojs/rss": "^4.0.18",
     "@fontsource-variable/archivo": "^6.0.2",
     "@fontsource-variable/fira-code": "^6.0.1",

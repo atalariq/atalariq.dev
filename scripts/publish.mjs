@@ -23,7 +23,6 @@ function run(...command) {
 }
 
 if (flags.includes("--fresh")) run("bun", "run", "data");
-// The build fails by itself when it holds anything from a private note.
 run("bun", "run", "build");
 
 const response = await fetch(`${LIVE}/sitemap.xml`).catch((error) => stop(`Cannot reach ${LIVE}: ${error.message}`));

@@ -1,11 +1,11 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { logSchema, notesSchema } from "./lib/content-schema";
-import { publishedOnly } from "./lib/published.mjs";
+import { KINDS } from "./lib/kinds";
 
+// Everything here is public, and so is this repository. Private notes and
+// drafts stay in another place.
 export const collections = {
-  // Case studies. These are public and live in this repository.
   work: defineCollection({
     loader: glob({ pattern: "*.md", base: "./src/work" }),
     schema: ({ image }) =>
@@ -21,12 +21,19 @@ export const collections = {
         gallery: z.array(z.object({ src: image(), alt: z.string(), caption: z.string() })).min(1),
       }),
   }),
-  log: defineCollection({
-    loader: glob({ pattern: publishedOnly("./src/content/log"), base: "./src/content/log" }),
-    schema: logSchema,
-  }),
-  notes: defineCollection({
-    loader: glob({ pattern: publishedOnly("./src/content/notes"), base: "./src/content/notes" }),
-    schema: notesSchema,
+  writing: defineCollection({
+    loader: glob({ pattern: "*.md", base: "./src/writing" }),
+    schema: z.object({
+      title: z.string().trim().min(1),
+      summary: z.string().trim().min(1),
+      date: z.date(),
+      updated: z.date().optional(),
+      kind: z.enum(Object.keys(KINDS) as [keyof typeof KINDS]),
+      // The language of the text. The menus around it stay in English.
+      lang: z.enum(["id", "en"]).default("id"),
+      tags: z.array(z.string()).default([]),
+      // Other places that carry the same text.
+      also: z.record(z.string(), z.url()).default({}),
+    }),
   }),
 };
