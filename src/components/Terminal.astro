@@ -1,13 +1,16 @@
 ---
 // A terminal window. The emulator and the shell load when it comes into view.
 interface Props {
+  /** A page of its own. */
   full?: boolean;
+  /** Behind the ":" key: see Status.astro. */
+  drawer?: boolean;
 }
-const { full = false } = Astro.props;
-const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby/artists.txt | head -5", "neofetch"];
+const { full = false, drawer = false } = Astro.props;
+const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby/artists.txt | head -5", "neofetch", "fortune"];
 ---
 
-<div data-lenis-prevent class:list={["term", { full }]} data-theme={full ? undefined : "dark"}>
+<div data-lenis-prevent class:list={["term", { full, behind: drawer }]} data-theme={full ? undefined : "dark"}>
   <div class="screen"><p>Starting bash…</p></div>
   <div class="keys" hidden>
     {full && <a href="/">Home</a>}
@@ -100,21 +103,35 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
   const ALIASES: Record<string, string> = {
     "#about": "cat about.md",
     "#linktree": "cat links.txt",
-    "#projects": "ls work",
+    "#projects": "ls works",
     "#vision": "cat vision.md",
     "#contact": "cat contact.md",
   };
+  /** What the homepage types by itself, until someone else does. */
+  const DEMO = [
+    "neofetch",
+    "git log | awk '{print $3}' | sort | uniq -c | sort -rn",
+    "sort -rn hobby/artists.txt | head -3 | sed 's/^/♪ /'",
+  ];
   for (const box of document.querySelectorAll<HTMLElement>(".term")) {
     const screen = box.querySelector<HTMLElement>(".screen")!;
     const keys = box.querySelector<HTMLElement>(".keys")!;
     const full = box.classList.contains("full");
+    const drawer = box.classList.contains("behind");
+    let ready: Promise<{ type(data: string): unknown; focus(): void }>;
     new IntersectionObserver(
-      async ([entry], observer) => {
-        if (!entry.isIntersecting) return;
+      (entries, observer) => {
+        // One call can report "hidden" and "visible" together, while a page loads.
+        if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
+        ready = (async () => {
         try {
           const { mount } = await import("../terminal/view");
-          const terminal = await mount(screen, { first: full ? (ALIASES[location.hash] ?? "neofetch") : "", focus: full });
+          const terminal = await mount(screen, {
+            first: full ? (ALIASES[location.hash] ?? "neofetch") : "",
+            focus: full || drawer,
+            leave: drawer ? () => box.dispatchEvent(new Event("leave")) : undefined,
+          });
           keys.hidden = false;
           keys.addEventListener("click", (event) => {
             const button = (event.target as Element).closest<HTMLButtonElement>("button");
@@ -124,12 +141,34 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
             // Keep the phone's keyboard as it was: only the key buttons need it.
             if (button.closest(".touch") || matchMedia("(pointer: fine)").matches) terminal.focus();
           });
+          if (!full && !drawer && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+            new IntersectionObserver(
+              (entries, observer) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return;
+                observer.disconnect();
+                terminal.play(DEMO);
+              },
+              { threshold: 0.5 },
+            ).observe(box);
+          return terminal;
         } catch (error) {
           console.error(error);
           screen.innerHTML = "<p>The terminal didn't load. Check your connection and reload the page.</p>";
+          throw error;
         }
+        })();
+        ready.catch(() => {});
       },
       { rootMargin: "100% 0px" },
     ).observe(box);
+    // The frame opens the drawer, sometimes with the start of a command.
+    box.addEventListener("shell", async (event) => {
+      await new Promise(requestAnimationFrame); // the drawer has to be on screen first
+      while (!ready) await new Promise((done) => setTimeout(done, 20));
+      const terminal = await ready.catch(() => null);
+      terminal?.focus();
+      const text = (event as CustomEvent<string>).detail;
+      if (text) terminal?.type(text);
+    });
   }
 </script>

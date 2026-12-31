@@ -64,8 +64,10 @@ function colour(css) {
 
 export function stand(disk, parts) {
   const canvas = document.createElement("canvas");
-  // Asked for here, because three.js logs an error when there is no WebGL.
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+  // Asked for here, because three.js logs an error when there is no WebGL. A
+  // browser that would draw this on the processor keeps the flat letters: the
+  // rest of the page, the terminal too, would have to wait for every frame.
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true });
   canvas.className = "letters";

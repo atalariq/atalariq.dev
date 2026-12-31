@@ -1,7 +1,7 @@
 // Puts the site online: build, show what changes for readers, ask, upload.
 //   bun run publish          asks first
 //   bun run publish --dry    stops after showing the changes
-//   bun run publish --fresh  also refreshes films, music, articles and commits
+//   bun run publish --fresh  also refreshes films, music and commits
 // The Cloudflare login comes from `bunx wrangler login`.
 import { readFileSync } from "node:fs";
 import { changes, pages } from "../src/lib/changes.mjs";

@@ -2,6 +2,8 @@
 // The navigation of every page. A wide screen shows all sections. A small one
 // shows where you are, and a menu that fills the screen. The menu is a popover,
 // so it also opens without JavaScript.
+import Mark from "./Mark.astro";
+import Status from "./Status.astro";
 import ThemeButton from "./ThemeButton.astro";
 import { parts } from "../data/site";
 import "../styles/bar.css";
@@ -16,7 +18,7 @@ const here = parts.find(({ id }) => id === current);
 ---
 
 <header class="bar" data-theme="dark" lang="en">
-  <a class="brand" href="/">Atalariq</a>
+  <a class="brand" href="/"><Mark />Atalariq</a>
   <nav class="tabs" aria-label="Sections">
     {
       parts.map(({ id, name, tone }) => (
@@ -37,6 +39,7 @@ const here = parts.find(({ id }) => id === current);
     }
   </nav>
 </header>
+<Status path={home ? "~" : `~${Astro.url.pathname.replace(/\/$/, "")}`} />
 
 <script>
   // A link to a section of this page has to close the menu itself.

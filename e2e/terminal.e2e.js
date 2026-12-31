@@ -14,9 +14,9 @@ const type = async (page, ...lines) => {
 
 test("runs what you type, as bash would", async ({ page }) => {
   const rows = await open(page);
-  await type(page, "clear", "sort -rn hobby/artists.txt | head -2 | wc -l", "cd work && pwd", "nope");
-  await expect(rows).toContainText("/home/guest/work");
-  await expect(rows).toContainText("~/work ❯");
+  await type(page, "clear", "sort -rn hobby/artists.txt | head -2 | wc -l", "cd works && pwd", "nope");
+  await expect(rows).toContainText("/home/guest/works");
+  await expect(rows).toContainText("~/works ❯");
   await expect(rows).toContainText("bash: nope: command not found");
 });
 
@@ -55,7 +55,8 @@ test("the keyboard can always leave the terminal", async ({ page, isMobile }) =>
   expect(await inside()).toBe(false);
 });
 
-test("the homepage terminal runs its suggestions, and doesn't take the focus", async ({ page }) => {
+test("the homepage terminal runs its suggestions, and doesn't take the focus", async ({ page, isMobile }) => {
+  test.skip(isMobile); // A phone gets a link to the terminal's own page.
   const rows = await open(page, "/#terminal");
   expect(await page.evaluate(() => !!document.activeElement.closest(".xterm"))).toBe(false);
   await page.getByRole("button", { name: "sort -rn" }).click();

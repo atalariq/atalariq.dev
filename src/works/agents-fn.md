@@ -1,4 +1,5 @@
 ---
+year: 2026
 name: agents.fn
 order: 3
 tone: info

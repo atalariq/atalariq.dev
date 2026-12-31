@@ -8,13 +8,14 @@
     "new": "bun scripts/new.mjs",
     "data": "bun scripts/data.mjs",
     "dev": "astro dev",
-    "build": "astro build --force",
+    "build": "astro build --force && bun scripts/headers.mjs",
     "publish": "bun scripts/publish.mjs",
     "preview": "astro preview",
     "test": "bun test",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.61.1",
     "wrangler": "^4.102.0"
   },

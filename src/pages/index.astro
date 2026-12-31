@@ -1,18 +1,20 @@
 ---
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import Bar from "../components/Bar.astro";
-import Carousel from "../components/Carousel.astro";
 import Head from "../components/Head.astro";
+import Pane from "../components/Pane.astro";
 import Terminal from "../components/Terminal.astro";
 import live from "../data/live.json";
-import { LINE, NAME, OPEN_TO, PITCH, experience, gallery, links, parts, social } from "../data/site";
-import { LANGUAGE, day, writing } from "../lib/writing";
+import { LINE, NAME, OPEN_TO, PITCH, links, parts, social } from "../data/site";
+import { creations, experiences, works } from "../lib/content";
+import { KINDS, type Kind } from "../lib/kinds";
+import { day, writing } from "../lib/writing";
 import "../styles/home.css";
 
-const works = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
 
-const latest = (await writing()).slice(0, 6);
+const [projects, jobs, frames, pieces] = await Promise.all([works(), experiences(), creations(), writing()]);
+const kinds = (Object.keys(KINDS) as Kind[]).filter((kind) => pieces.some((piece) => piece.kind === kind));
+const studies = projects.filter(({ study }) => study).length;
 
 const number = new Intl.NumberFormat("en-GB").format;
 
@@ -47,7 +49,8 @@ const disk = parts
       // Old links, such as atalariq.dev/#linktree, still lead somewhere.
       if (["#linktree", "#vision"].includes(location.hash)) location.replace("/terminal/" + location.hash);
       if (location.hash === "#link-lama") location.replace("/lab/link-lama/");
-      if (location.hash === "#projects") location.replace("#work");
+      var moved = { "#projects": "#works", "#work": "#works", "#experience": "#experiences" }[location.hash];
+      if (moved) location.replace(moved);
       // The disk plays its story on a wide screen with a mouse. A phone, a page
       // without JavaScript and reduced motion get it as something to read.
       var wide = matchMedia("(min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference)");
@@ -60,7 +63,7 @@ const disk = parts
     <Head title={NAME} description={`Software engineering student at UGM. ${PITCH} ${OPEN_TO}`} path="/" />
   </head>
   <body>
-    <a class="skip" href="#work">Skip to work</a>
+    <a class="skip" href="#works">Skip to work</a>
 
     <Bar />
 
@@ -91,7 +94,8 @@ const disk = parts
               <h1>{NAME}</h1>
               <p>Software engineering student at UGM, Yogyakarta. {PITCH}</p>
               <p class="quick">
-                <a class="button" href="#work">See my work</a>
+                <a class="button" href="#works">See my work</a>
+                <a class="shell" href="/terminal/" data-shell>Open a terminal</a>
                 <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
                 <a href={links.GitHub}>GitHub</a>
               </p>
@@ -116,7 +120,7 @@ const disk = parts
             <div>
               <dt>Focusing on</dt>
               <dd>
-                Rust, and still learning it. <a href="/work/themr-studio/">themr studio</a> is written in it, and
+                Rust, and still learning it. <a href="/works/themr-studio/">themr studio</a> is written in it, and
                 my fork of <a href="https://github.com/atalariq/comprehensive-rust">Comprehensive Rust</a> is in Indonesian.
               </dd>
             </div>
@@ -126,64 +130,59 @@ const disk = parts
         </div>
       </section>
 
-      <section id="work" class="block accent" data-theme="dark">
+      <section id="works" class="block accent" data-theme="dark">
         <h2 style="--em:6.2">Works <span>&amp; Projects</span></h2>
-        <ul class="works">
+        <ul class="panes">
           {
-            works.map(({ id, data }) => (
-              <li>
-                <div>
-                  <h3><a href={`/work/${id}/`}>{data.name}</a></h3>
-                  <p>{data.summary}</p>
-                  <p class="stack">{data.stack.join(", ")}</p>
-                  <p class="links">
-                    <a class="button" href={`/work/${id}/`} aria-label={`Case study: ${data.name}`}>Case study</a>
-                    {Object.entries(data.links).map(([text, url]) => <a href={url}>{text}</a>)}
-                  </p>
-                </div>
-                <a class="shot" href={`/work/${id}/`} tabindex="-1" aria-hidden="true">
-                  <Image src={data.gallery[0].src} alt="" widths={[640, 1080, 1800]} sizes="(min-width: 48rem) 55vw, 92vw" />
-                </a>
+            projects.map((work, i) => (
+              <li class:list={{ main: i === 0 }}>
+                <Pane name={`works/${work.id}.md`} href={work.url} tone={work.tone}>
+                  {i === 0 && <Image src={work.gallery[0].src} alt="" widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />}
+                  <h3>{work.name}</h3>
+                  <p>{work.summary}</p>
+                  <p class="small">{work.stack.slice(0, 3).join(", ")}</p>
+                </Pane>
               </li>
             ))
           }
+          <li class="wide-2 one">
+            <Pane name="ls works | wc -l" class="dark">
+              <b class="count">{projects.length}</b>
+              <p>projects, {studies} with a case study</p>
+            </Pane>
+          </li>
+          <li class="wide-2 three-of-four lately">
+            <Pane name="git log --oneline" class="dark">
+              <ul>
+                {
+                  live.commits.slice(0, 5).map((commit) => (
+                    <li><span>{commit.repo}</span> <a href={commit.url}>{commit.message}</a></li>
+                  ))
+                }
+              </ul>
+            </Pane>
+          </li>
         </ul>
-        <div class="lately">
-          <h3>Lately on GitHub</h3>
-          <ul>
-            {
-              live.commits.map((commit) => (
-                <li>
-                  <span>{commit.repo}</span>
-                  <a href={commit.url}>{commit.message}</a>
-                  <time datetime={commit.date}>{day(commit.date)}</time>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
       </section>
 
-      <section id="experience" class="block error" data-theme="dark">
+      <section id="experiences" class="block error" data-theme="dark">
         <h2 style="--em:7.4">Experiences</h2>
-        <ol class="jobs">
+        <ol class="panes jobs">
           {
-            experience.map((job) => (
-              <li>
-                <p class="when"><b>{job.place}</b>{job.when && <span>{job.when}</span>}</p>
-                <div>
+            jobs.map(({ id, body, data: job }) => (
+              <li class="wide-2">
+                <Pane name={`experiences/${id}.md`} tone="error">
+                  {job.photo && <Image class="photo" src={job.photo} alt={job.alt} widths={[640, 1080]} sizes="(min-width: 48rem) 48vw, 92vw" />}
+                  <p class="small"><b>{job.place}</b>{job.when && `, ${job.when}`}</p>
                   <h3>{job.what}</h3>
                   <p class="role">{job.role}</p>
-                </div>
-                <div>
-                  <p>{job.text}</p>
-                  {job.links && (
+                  <p>{body}</p>
+                  {Object.keys(job.links).length > 0 && (
                     <p class="links">
                       {Object.entries(job.links).map(([name, url]) => <a href={url} aria-label={`${name}: ${job.what}`}>{name}</a>)}
                     </p>
                   )}
-                </div>
-                {job.photo && <Image class="photo" src={job.photo.src} alt={job.photo.alt} widths={[640, 1080, 1800]} sizes="92vw" />}
+                </Pane>
               </li>
             ))
           }
@@ -193,51 +192,50 @@ const disk = parts
       <section id="writing" class="block success" data-theme="dark">
         <h2 style="--em:4.1">Writing</h2>
         <p class="lead">I write in public: essays, rants, notes, research, learning logs and a diary. Mostly in Indonesian.</p>
-        <Carousel label="Writing" class="cards">
+        <ul class="panes">
           {
-            latest.map((post) => (
-              <li>
-                <a class="card" href={post.path} hreflang={post.lang} lang={post.lang}>
-                  <span class="kind" lang="en">{post.name}</span>
-                  <h3>{post.title}</h3>
-                  <p>{post.summary}</p>
-                  <span class="meta" lang="en">
-                    <time datetime={post.date.toISOString()}>{day(post.date)}</time>
-                    <abbr title={`In ${LANGUAGE[post.lang]}`}>{post.lang.toUpperCase()}</abbr>
-                  </span>
-                </a>
+            pieces.slice(0, 6).map((piece, i) => (
+              <li class:list={{ main: i === 0 }}>
+                <Pane name={piece.name} href={piece.path} class="dark" lang={piece.lang} hreflang={piece.lang}>
+                  <h3>{piece.title}</h3>
+                  <p>{piece.summary}</p>
+                  <p class="small" lang="en">
+                    <time datetime={piece.date.toISOString()}>{day(piece.date)}</time>, {piece.lang.toUpperCase()}
+                  </p>
+                </Pane>
               </li>
             ))
           }
-        </Carousel>
-        <p class="links more">
-          <a href="/writing/">All writing</a>
-          <a href={links.Medium}>Medium</a>
-          <a href={links.Threads}>Threads</a>
-        </p>
+          <li>
+            <Pane name="ls writing" href="/writing/" tone="success">
+              <b class="count">{pieces.length}</b>
+              <p>All writing</p>
+            </Pane>
+          </li>
+          <li class="wide-2">
+            <Pane name="ls writing/*" tone="success">
+              <p class="kinds">{kinds.map((kind) => <a href={`/writing/#${kind}`}>{KINDS[kind][1]}</a>)}</p>
+              <p class="kinds"><a href={links.Medium}>Medium</a><a href={links.Threads}>Threads</a><a href="/rss.xml">RSS</a></p>
+            </Pane>
+          </li>
+        </ul>
       </section>
 
       <section id="gallery" class="block info" data-theme="dark">
         <h2 style="--em:4.15">Gallery</h2>
-        <Carousel label="Gallery" class="frames">
+        <ul class="panes three frames">
           {
-            gallery.map((frame) => {
-              const Tag = frame.url ? "a" : "div";
-              return (
-                <li>
-                  <Tag href={frame.url}>
-                    {frame.photo ? (
-                      <Image src={frame.photo} alt="" widths={[640, 1080, 1800]} sizes="(min-width: 48rem) 60vw, 82vw" />
-                    ) : (
-                      <span class="empty" />
-                    )}
-                    <b>{frame.title}</b>
-                  </Tag>
-                </li>
-              );
-            })
+            frames.map(({ id, data: frame }, i) => (
+              <li class:list={{ "wide-2": i === 0 }}>
+                <Pane name={`creations/${id}.md`} href={frame.url} tone="info" class={frame.photo ? "photo" : "vacant"}>
+                  {frame.photo && <Image src={frame.photo} alt={frame.alt} widths={[640, 1080, 1800]} sizes={i ? "(min-width: 48rem) 32vw, 92vw" : "(min-width: 48rem) 64vw, 92vw"} />}
+                  <h3>{frame.title}</h3>
+                  <p class="small">{frame.photo ? frame.kind : "Unallocated"}</p>
+                </Pane>
+              </li>
+            ))
           }
-        </Carousel>
+        </ul>
       </section>
 
       <section id="hobby" class="block warning hobby" data-theme="dark">
@@ -251,7 +249,7 @@ const disk = parts
 
         <section id="film" class="sub error">
           <h3>Film</h3>
-          <ul class="films" tabindex="0" aria-label="Recently watched">
+          <ul class="films" aria-label="Recently watched">
             {
               live.films.map((film) => (
                 <li>
@@ -303,8 +301,10 @@ const disk = parts
       </section>
 
       <section id="terminal" class="block text" data-theme="dark">
-        <h2 style="--em:5.15">Terminal</h2>
-        <p class="lead">A real bash, running in your browser. Look around: everything on this page is a file.</p>
+        <div class="top">
+          <h2 style="--em:5.15">Terminal</h2>
+          <p class="lead">A real bash, running in your browser. Everything on this page is a file in it.</p>
+        </div>
         <Terminal />
         <p class="more"><a href="/terminal/">Open it full screen</a></p>
       </section>

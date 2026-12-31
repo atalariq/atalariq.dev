@@ -1,0 +1,44 @@
+---
+// The line at the bottom of a wide screen, as in Vim, and the terminal behind
+// the ":" key. Phones have neither: their terminal is a page of its own.
+import Terminal from "./Terminal.astro";
+import "../styles/status.css";
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const KEYS = [
+  ["j  k", "down, up"],
+  ["d  u", "half a screen"],
+  ["gg  G", "first, last"],
+  ["1 … 8", "a section"],
+  [":  `", "the terminal"],
+  ["/", "search everything"],
+  ["t", "the theme"],
+  ["?", "this list"],
+];
+---
+
+<aside class="status" data-theme="dark" lang="en" aria-label="Status line">
+  <b class="mode" aria-hidden="true">NORMAL</b>
+  <span class="where" aria-hidden="true">{path}</span>
+  <button type="button" data-shell aria-keyshortcuts=":">: terminal</button>
+  <button type="button" popovertarget="keys" aria-keyshortcuts="?">? keys</button>
+  <span class="ruler" aria-hidden="true">1,1</span>
+  <span class="percent" aria-hidden="true">Top</span>
+</aside>
+
+<div id="keys" class="keys-help" popover data-theme="dark" lang="en" role="dialog" aria-label="Keys">
+  <dl>
+    {KEYS.map(([key, what]) => <div><dt>{key}</dt><dd>{what}</dd></div>)}
+  </dl>
+  <p><label><input type="checkbox" data-pref="keys" checked /> Use these keys</label></p>
+  <p><label><input type="checkbox" data-pref="cursor" checked /> Draw the block cursor</label></p>
+</div>
+
+<div class="drawer" role="dialog" aria-label="Terminal" data-theme="dark" data-lenis-prevent lang="en" hidden>
+  <p class="title"><span>guest@atalariq.dev</span><button type="button" data-close>Close</button></p>
+  <Terminal drawer />
+</div>
+
+<script src="../scripts/frame.js"></script>

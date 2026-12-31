@@ -10,7 +10,7 @@ interface Props {
   path: string;
   lang?: "id" | "en";
   type?: "website" | "article";
-  tone?: "warning" | "accent" | "error" | "success" | "info";
+  tone?: "warning" | "accent" | "error" | "success" | "info" | "text";
 }
 const { title, description, path, lang = "en", type, tone = "success" } = Astro.props;
 ---
@@ -23,12 +23,14 @@ const { title, description, path, lang = "en", type, tone = "success" } = Astro.
   <body>
     <a class="skip" href="#content:text" lang="en">Skip to text</a>
     <Bar current={path.split("/")[1]} />
-    <div class:list={["top", "block", tone]} data-theme="dark">
-      <h1 lang={lang}>{title}</h1>
-      <slot name="meta" />
-    </div>
-    <main id="content:text">
-      <slot />
+    <main>
+      <div class:list={["top", "block", tone]} data-theme="dark">
+        <h1 lang={lang}>{title}</h1>
+        <slot name="meta" />
+      </div>
+      <div class="page" id="content:text">
+        <slot />
+      </div>
     </main>
     <footer lang="en">
       <a href="/writing/">All writing</a>

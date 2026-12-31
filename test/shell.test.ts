@@ -12,7 +12,7 @@ const run = async (line: string) => {
 beforeEach(async () => {
   opened = [];
   shell = new Shell(
-    { "about.md": "# Hi\nlinux\n", "work/wana.md": "# wana\n\nhttps://example.com/wana\n", ".commits": "abc1234\t2026-12-30\twana\tfix: x\n" },
+    { "about.md": "# Hi\nlinux\n", "works/wana.md": "# wana\n\nhttps://example.com/wana\n", ".commits": "abc1234\t2026-12-30\twana\tfix: x\n" },
     { open: (url) => opened.push(url), theme: (mode) => (mode === "dark" ? "dark" : null) },
   );
   await shell.start();
@@ -27,9 +27,9 @@ test("a commit message cannot control the terminal", async () => {
 
 describe("the shell", () => {
   test("keeps the folder and the variables between commands", async () => {
-    await run("cd work; X=5");
-    expect(shell.cwd).toBe(`${HOME}/work`);
-    expect((await run("echo $X; pwd")).out).toBe(`5\n${HOME}/work\n`);
+    await run("cd works; X=5");
+    expect(shell.cwd).toBe(`${HOME}/works`);
+    expect((await run("echo $X; pwd")).out).toBe(`5\n${HOME}/works\n`);
     await run("cd");
     expect(shell.cwd).toBe(HOME);
   });
@@ -41,7 +41,7 @@ describe("the shell", () => {
   });
 
   test("ls hides dotfiles, and passes harder questions on to bash", async () => {
-    expect((await run("ls")).out.trim().split(/\s+/)).toEqual(["about.md", "work"]);
+    expect((await run("ls")).out.trim().split(/\s+/)).toEqual(["about.md", "works"]);
     expect((await run("ls -a")).out).toContain(".commits");
     expect((await run("ls -l")).out).toMatch(/^total|^[-d]rw/);
     expect((await run("ls nowhere")).code).not.toBe(0);
@@ -49,11 +49,11 @@ describe("the shell", () => {
   });
 
   test("open follows the link in a file", async () => {
-    await run("open work/wana.md");
+    await run("open works/wana.md");
     await run("open https://example.com/");
     expect(opened).toEqual(["https://example.com/wana", "https://example.com/"]);
     expect((await run("open about.md")).code).toBe(1);
-    expect((await run("open work")).code).toBe(1);
+    expect((await run("open works")).code).toBe(1);
   });
 
   test("a script address is not a link", async () => {
@@ -74,13 +74,13 @@ describe("the shell", () => {
     await run("rm about.md");
     expect((await run("cat about.md")).code).toBe(1);
     expect((await run("rm -rf /")).out).toBe("Already did that once, to Windows.\n");
-    expect((await run("ls work")).out).toContain("wana.md");
+    expect((await run("ls works")).out).toContain("wana.md");
   });
 
   test("completes commands and paths", async () => {
     expect(await shell.complete("neof", true)).toEqual(["neofetch "]);
-    expect(await shell.complete("wo", false)).toEqual(["work/"]);
-    expect(await shell.complete("work/w", false)).toEqual(["work/wana.md "]);
+    expect(await shell.complete("wo", false)).toEqual(["works/"]);
+    expect(await shell.complete("works/w", false)).toEqual(["works/wana.md "]);
     expect(await shell.complete("~/ab", false)).toEqual(["~/about.md "]);
     expect(await shell.complete("missing/x", false)).toEqual([]);
     expect(await shell.complete("about.md/", false)).toEqual([]);
@@ -92,6 +92,6 @@ describe("the shell", () => {
     expect(await shell.read("nothing")).toBeNull();
     await shell.write("new.md", "a\n");
     expect((await run("cat new.md")).out).toBe("a\n");
-    expect(shell.read("work")).rejects.toThrow("Is a directory");
+    expect(shell.read("works")).rejects.toThrow("Is a directory");
   });
 });

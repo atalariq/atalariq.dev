@@ -7,9 +7,11 @@ const PORT = 4321;
 
 // Use the system browser instead of downloading one. Where Chrome is not at
 // its usual path (NixOS), point CHROME_PATH at a Chromium-based binary.
+// The arguments let it use the graphics card without a window.
+const args = ["--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan"];
 const browser = process.env.CHROME_PATH
-  ? { launchOptions: { executablePath: process.env.CHROME_PATH } }
-  : { channel: "chrome" };
+  ? { launchOptions: { executablePath: process.env.CHROME_PATH, args } }
+  : { channel: "chrome", launchOptions: { args } };
 
 export default defineConfig({
   testDir: "./e2e",
@@ -24,7 +26,7 @@ export default defineConfig({
   },
   // Serve the built site for the duration of the run: `bun run build` first.
   webServer: {
-    command: `python3 -m http.server ${PORT} -d dist`,
+    command: `bun e2e/serve.mjs ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
     stdout: "ignore",

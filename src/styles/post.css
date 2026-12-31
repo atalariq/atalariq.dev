@@ -3,6 +3,7 @@
 /* ── Title ──────────────────────────────────────────────────────── */
 .top.block {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   min-height: 0;
   padding: calc(var(--bar) + clamp(2.5rem, 9vw, 7rem)) var(--gutter) 2.5rem;
@@ -10,7 +11,7 @@
 .top.block > h1 {
   max-width: 18ch;
   margin: 0;
-  font-size: clamp(2.5rem, 8vw, 7.5rem);
+  font-size: clamp(2.25rem, 8vw, 7.5rem);
   line-height: 0.95;
   letter-spacing: -0.04em;
   overflow-wrap: break-word;
@@ -33,7 +34,7 @@
   background: var(--bg-dim);
   color: var(--tone);
 }
-main {
+.page {
   padding: 2.5rem var(--gutter) 5rem;
 }
 footer {
@@ -284,8 +285,6 @@ footer a {
 .case {
   display: grid;
   gap: 3rem;
-  --steps-bg: var(--text);
-  --steps-fg: var(--bg);
 }
 .top .lead {
   max-width: 34ch;
@@ -302,7 +301,17 @@ footer a {
   font-weight: 750;
 }
 .shots {
-  --card: min(86vw, 58rem);
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 48rem) {
+  .shots {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shots li:first-child,
+  .shots li:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
 }
 .shots figure {
   margin: 0;

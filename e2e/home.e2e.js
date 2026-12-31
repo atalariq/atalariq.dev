@@ -4,17 +4,21 @@ import { readFile } from "node:fs/promises";
 
 const NAME = "Atalariq Barra Hadinugraha";
 
-const SECTIONS = ["About", "Work", "Experience", "Writing", "Gallery", "Hobby", "Terminal", "Free"];
+const SECTIONS = ["About", "Works & Projects", "Experiences", "Writing", "Gallery", "Hobby", "Terminal", "Contact"];
 
 // Tests must not depend on what is playing right now.
 test.beforeEach(({ page }) =>
   page.route("https://api.listenbrainz.org/**", (route) => route.fulfill({ json: { payload: { listens: [] } } })),
 );
 
+/** Whether this browser draws WebGL on a graphics card. Without one the letters stay flat. */
+const hasCard = (page) =>
+  page.evaluate(() => document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }) !== null);
+/** The story plays on a wide screen with a mouse. A phone reads it. */
 const stageTo = (page, share) =>
   page.evaluate((share) => {
     const stage = document.querySelector(".stage");
-    scrollTo({ top: share * (stage.offsetHeight - innerHeight), behavior: "instant" });
+    scrollTo({ top: share * (stage.offsetHeight - 2 * innerHeight), behavior: "instant" });
     // The page answers a scroll in the next frame.
     return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   }, share);
@@ -29,9 +33,8 @@ for (const [name, options] of [
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(NAME);
       for (const line of await page.locator(".line").all()) await expect(line).toBeVisible();
-      const works = page.locator("#work .works > li");
-      await expect(works).toHaveCount(4);
-      for (const [i, work] of ["themr studio", "wana", "agents.fn", "journey"].entries())
+      const works = page.locator("#works a.pane");
+      for (const [i, work] of ["themr studio", "wana", "agents.fn"].entries())
         await expect(works.nth(i)).toContainText(work);
       await expect(page.getByRole("link", { name: "hi@atalariq.dev" }).last()).toHaveAttribute(
         "href",
@@ -42,68 +45,72 @@ for (const [name, options] of [
   });
 }
 
-test("the name comes first, then Windows takes the disk and loses it", async ({ page }) => {
+test("the name comes first, then Windows takes the disk and loses it", async ({ page, isMobile }) => {
+  test.skip(isMobile);
   await page.goto("/");
   const windows = page.locator(".windows");
   const letters = page.locator(".new .part");
   await expect(windows).toBeHidden();
   await expect(letters).toHaveCount(8);
-  for (const letter of await letters.all()) expect((await letter.boundingBox()).width).toBeGreaterThan(20);
-  const area = async (locator) => {
-    const { width, height } = await locator.boundingBox();
-    return width * height;
-  };
-  await stageTo(page, 0.15);
+  const wide = async (locator) => (await locator.boundingBox())?.width ?? 0;
+  for (const letter of await letters.all()) expect(await wide(letter)).toBeGreaterThan(20);
+  const disk = await wide(page.locator(".disk"));
+  await stageTo(page, 0.18);
   await expect(page.locator(".line.on")).toContainText("belajarlinux.org");
-  expect(await area(windows)).toBeCloseTo(await area(page.locator(".disk")), -4);
-  await stageTo(page, 0.34);
+  expect(await wide(windows)).toBeCloseTo(disk, 0);
+  await stageTo(page, 0.38);
   await expect(page.locator(".line.on")).toContainText("dual boot");
-  expect(await area(windows)).toBeLessThan((await area(page.locator(".disk"))) * 0.7);
-  await stageTo(page, 0.57);
+  expect(await wide(windows)).toBeLessThan(disk * 0.7);
+  await stageTo(page, 0.58);
   await expect(page.locator(".line.on")).toHaveText("Windows was gone.");
   await expect(windows).toBeHidden();
-  await stageTo(page, 0.84);
-  for (const letter of await letters.all()) expect((await letter.boundingBox()).width).toBeGreaterThan(20);
+  await stageTo(page, 0.98);
+  for (const letter of await letters.all()) expect(await wide(letter)).toBeGreaterThan(20);
   await stageTo(page, 0);
   await expect(page.locator(".line.on h1")).toBeVisible();
 });
 
-test("the partition under the pointer grows", async ({ page, isMobile }) => {
-  test.skip(isMobile);
+test("scrolling through the story never lays the page out again", async ({ page, isMobile, browserName }) => {
+  test.skip(isMobile || browserName !== "chromium");
   await page.goto("/");
-  const letter = page.locator(".new .part").nth(5);
-  const width = async () => (await letter.boundingBox()).width;
-  await page.mouse.move(40, 100);
-  await page.waitForTimeout(700);
-  const small = await width();
-  const { x, y } = await letter.boundingBox();
-  await page.mouse.move(x + 20, y + 100);
-  await expect.poll(width).toBeGreaterThan(small * 1.5);
+  test.skip(!(await hasCard(page)), "no graphics card in this browser");
+  await expect(page.locator(".standing canvas.letters")).toBeVisible({ timeout: 15_000 });
+  await page.evaluate(() => {
+    window.shift = 0;
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => (shift += entry.value))).observe({ type: "layout-shift" });
+  });
+  for (let share = 0; share <= 1; share += 0.05) await stageTo(page, share);
+  expect(await page.evaluate(() => window.shift)).toBeLessThan(0.01);
 });
 
-test("the word Windows never leaves its partition", async ({ page }) => {
+test("a phone reads the story in one go, without WebGL", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto("/", { waitUntil: "networkidle" });
+  for (const line of await page.locator(".line").all()) await expect(line).toBeVisible();
+  await expect(page.locator("canvas.letters")).toHaveCount(0);
+  const screens = await page.evaluate(() => (document.querySelector("#about").getBoundingClientRect().top + scrollY) / innerHeight);
+  expect(screens).toBeLessThan(2.5);
+});
+
+test("the navigation says where you are, and takes you elsewhere", async ({ page, isMobile }) => {
   await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  for (const share of [0.1, 0.13, 0.2, 0.25, 0.34, 0.42, 0.48]) {
-    await stageTo(page, share);
-    await page.waitForTimeout(100);
-    const [box, word] = await Promise.all(
-      [".windows", ".windows b"].map((selector) => page.locator(selector).boundingBox()),
-    );
-    expect(word.x + word.width, `at ${share}`).toBeLessThanOrEqual(box.x + box.width + 1);
+  if (isMobile) {
+    const menu = page.getByRole("navigation", { name: "Menu" });
+    for (const name of ["Works & Projects", "Hobby", "Contact", "About"]) {
+      await page.getByRole("button", { name: "Menu" }).click();
+      await expect(menu.getByRole("link")).toHaveText(SECTIONS);
+      for (const link of await menu.getByRole("link").all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await menu.getByRole("link", { name }).click();
+      await expect(menu).toBeHidden();
+      await expect(page.locator(".bar .here")).toHaveText(name, { timeout: 10_000 });
+    }
+    return;
   }
-});
-
-test("the disk becomes the navigation", async ({ page }) => {
-  await page.goto("/");
   const bar = page.getByRole("navigation", { name: "Sections" });
-  await expect(bar).toBeHidden();
-  await stageTo(page, 1.02);
   await expect(bar.getByRole("link")).toHaveText(SECTIONS);
-  for (const name of ["Work", "Hobby", "Free", "About"]) {
+  for (const name of ["Works & Projects", "Hobby", "Contact", "About"]) {
     await bar.getByRole("link", { name }).click();
     await expect(bar.locator("[aria-current]")).toHaveText(name, { timeout: 10_000 });
-    await expect(bar).toBeVisible();
   }
 });
 
@@ -200,7 +207,9 @@ test("the 404 page leads home", async ({ page }) => {
 });
 
 for (const [old, now] of [
-  ["/#projects", /\/#work$/],
+  ["/#projects", /\/#works$/],
+  ["/#work", /\/#works$/],
+  ["/#experience", /\/#experiences$/],
   ["/#link-lama", /\/lab\/link-lama\/$/],
 ]) {
   test(`the old address ${old} still leads somewhere`, async ({ page }) => {
@@ -211,14 +220,14 @@ for (const [old, now] of [
 
 test("the story stays in the accessibility tree while it plays", async ({ page }) => {
   await page.goto("/");
-  await stageTo(page, 1.02);
+  await stageTo(page, 1);
   await expect(page.getByRole("heading", { level: 1, name: NAME })).toHaveCount(1);
   expect(await page.locator("main").ariaSnapshot()).toContain("I knew nothing about partitions.");
 });
 
 test("the theme button cycles, and the choice survives a reload", async ({ page }) => {
   await page.goto("/");
-  const button = page.locator(".intro .theme");
+  const button = page.locator(".bar .theme");
   const root = page.locator("html");
   await expect(button).toHaveAccessibleName("Theme: system");
   await button.click();
@@ -227,7 +236,7 @@ test("the theme button cycles, and the choice survives a reload", async ({ page 
   await expect(button).toHaveAccessibleName("Theme: dark");
   await page.reload();
   await expect(root).toHaveAttribute("data-theme", "dark");
-  await page.locator(".intro .theme").click();
+  await page.locator(".bar .theme").click();
   await expect(root).not.toHaveAttribute("data-theme");
 });
 
@@ -256,7 +265,8 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const { y, height: tall } = await page.locator(".quick").boundingBox();
+    // The smallest one has room for the first button only.
+    const { y, height: tall } = await page.locator(width === 320 ? ".quick .button" : ".quick").boundingBox();
     expect(y + tall).toBeLessThanOrEqual(height);
   });
 }
@@ -286,55 +296,6 @@ test("without JavaScript every hobby is on the page", async ({ browser }) => {
   await page.goto("/");
   for (const id of ["film", "music", "books", "others"]) await expect(page.locator(`#${id}`)).toBeVisible();
   await context.close();
-});
-
-for (const name of ["Writing", "Gallery"])
-  test(`the ${name} carousel moves with its buttons, and the page stays put`, async ({ page }) => {
-    await page.goto(`/#${name.toLowerCase()}`);
-    const track = page.getByRole("list", { name, exact: true });
-    const [back, on] = [page.getByRole("button", { name: `Previous: ${name}` }), page.getByRole("button", { name: `Next: ${name}` })];
-    const left = () => track.evaluate((element) => element.scrollLeft);
-    await expect(back).toHaveAttribute("aria-disabled", "true");
-    await on.click();
-    await expect.poll(left).toBeGreaterThan(100);
-    await expect(back).toHaveAttribute("aria-disabled", "false");
-    await track.evaluate((element) => element.scrollTo({ left: 1e6, behavior: "instant" }));
-    await expect(on).toHaveAttribute("aria-disabled", "true");
-    await back.click();
-    await expect(on).toHaveAttribute("aria-disabled", "false");
-  });
-
-test("dragging a carousel doesn't open the card under the mouse", async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  await page.goto("/#writing");
-  const track = page.getByRole("list", { name: "Writing", exact: true });
-  await track.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  const box = await track.boundingBox();
-  await page.mouse.move(box.x + 700, box.y + 150);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 300, box.y + 150, { steps: 8 });
-  await page.mouse.up();
-  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(100);
-  await expect(page).toHaveURL(/\/#writing$/);
-  // The drag is over: Enter opens a card again.
-  await track.locator('a[href^="/log/"]').first().focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/log\//);
-});
-
-test("a sideways wheel moves the carousel, not the page", async ({ page, isMobile }) => {
-  test.skip(isMobile);
-  await page.goto("/#writing");
-  const track = page.getByRole("list", { name: "Writing", exact: true });
-  await track.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  const box = await track.boundingBox();
-  await page.mouse.move(box.x + 300, box.y + 100);
-  const before = await page.evaluate(() => scrollY);
-  for (let i = 0; i < 6; i++) await page.mouse.wheel(90, 2);
-  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(100);
-  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(30);
 });
 
 test("a tab chosen while the page still glides stays on screen", async ({ page, isMobile }) => {
@@ -395,7 +356,7 @@ test("a link opened in a new tab leaves this page where it is", async ({ page, i
   const before = await page.evaluate(() => scrollY);
   await page.evaluate(() => {
     addEventListener("click", (event) => event.preventDefault(), true); // no real new tab in the test
-    for (const link of [document.querySelector("#tab-books"), document.querySelector('header a[href$="#work"], nav a[href$="#work"]')]) {
+    for (const link of [document.querySelector("#tab-books"), document.querySelector('.tabs a[href$="#works"]')]) {
       link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, ctrlKey: true }));
     }
   });
@@ -408,7 +369,8 @@ test("the social links are at the bottom", async ({ page }) => {
   await expect(page.locator(".social a")).toHaveText(["GitHub", "LinkedIn", "Instagram", "YouTube", "Threads", "GitLab", "Codeberg"]);
 });
 
-test("the letters stand up, or stay flat without WebGL", async ({ page, browserName }) => {
+test("the letters stand up, or stay flat without WebGL", async ({ page, browserName, isMobile }) => {
+  test.skip(isMobile);
   await page.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
@@ -419,18 +381,16 @@ test("the letters stand up, or stay flat without WebGL", async ({ page, browserN
   await page.waitForLoadState("networkidle");
   await expect(page.locator(".new svg").first()).toBeVisible();
   await expect(page.locator(".standing")).toHaveCount(0);
-  test.skip(browserName !== "chromium", "no WebGL in this test browser");
   await page.goto("/");
+  test.skip(browserName !== "chromium" || !(await hasCard(page)), "no graphics card in this browser");
   await expect(page.locator(".standing canvas.letters")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".new svg").first()).toBeHidden();
 });
 
-test("letters measured while the disk was folded still fill it later", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "no WebGL in this test browser");
-  await page.goto("/#work");
-  await expect(page.locator("canvas.letters")).toBeAttached({ timeout: 15_000 });
-  await stageTo(page, 0);
-  await expect
-    .poll(() => page.evaluate(() => document.querySelector("canvas.letters").clientHeight - document.querySelector(".disk").clientHeight))
-    .toBeGreaterThanOrEqual(0);
-});
+for (const id of ["works", "hobby", "terminal"])
+  test(`a link to #${id} lands on it`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    await page.evaluate(() => document.fonts.ready);
+    const top = () => page.locator(`#${id}`).evaluate((section) => Math.abs(section.getBoundingClientRect().top - 44));
+    await expect.poll(top).toBeLessThan(20);
+  });

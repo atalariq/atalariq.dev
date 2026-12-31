@@ -18,13 +18,15 @@ const plain = (text: string) => text.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, "
 export interface Host {
   open(url: string): void;
   theme(mode?: string): string | null;
+  /** Something for the whole page. Says whether it happened. */
+  effect?(name: string): boolean;
 }
 
 const HELP: [string, string][] = [
   ["ls, cd, tree, cat", "look around"],
   ["vim about.md", "read or edit a file. Changes last until you reload"],
   ["grep -ri linux .", "search. Pipes, loops and variables work too"],
-  ["open work/wana.md", "open the link in a file"],
+  ["open works/wana.md", "open the link in a file"],
   ["git log", "my latest commits"],
   ["neofetch", "about this machine"],
   ["theme dark", "system, light or dark"],
@@ -98,6 +100,7 @@ export class Shell {
             .join(""),
         );
       }),
+      ...eggs(host),
       defineCommand("neofetch", async () => ok(neofetch())),
       defineCommand("fastfetch", async () => ok(neofetch())),
       defineCommand("sudo", async () => fail("guest is not in the sudoers file. This incident will be reported.\n")),
@@ -111,7 +114,10 @@ export class Shell {
 
   async run(line: string, cols: number, signal?: AbortSignal) {
     // The most famous mistake on this disk.
-    if (/^\s*(sudo\s+)?rm\s+(-\w+\s+)+\/\*?\s*$/.test(line)) return { out: "Already did that once, to Windows.\n", code: 1 };
+    if (/^\s*(sudo\s+)?rm\s+(-\w+\s+)+\/\*?\s*$/.test(line)) {
+      this.host.effect?.("wipe");
+      return { out: "Already did that once, to Windows.\n", code: 1 };
+    }
     if (line.trim() === "help") return { out: help(cols), code: 0 }; // bash has its own, longer one
     const list = await this.#list(line, cols);
     if (list !== null) return { out: list, code: 0 };
@@ -171,6 +177,45 @@ export class Shell {
     const place = this.cwd === HOME || this.cwd.startsWith(`${HOME}/`) ? `~${this.cwd.slice(HOME.length)}` : this.cwd;
     return { text: `${green("guest")}${dim("@")}${green(HOST)} ${blue(place)} `, width: `guest@${HOST} ${place} `.length };
   }
+}
+
+/** Lines from my own essays. */
+export const FORTUNES = [
+  ["Menulislah untuk diri sendiri.", "menulis-itu-susah"],
+  ["Menulis itu susah karena aku menganggapnya susah.", "menulis-itu-susah"],
+  ["Aku memilih untuk abadi dengan menulis.", "kenapa-menulis"],
+  ["Tulisan itu mengabadikan buah pemikiran dan curahan perasaan.", "kenapa-menulis"],
+  ["Buku merupakan investasi terbaik yang banyak menyelamatkan waktu mereka.", "kenapa-kamu-harus-membaca-buku"],
+  ["Jangan dulu menambahkan beban kerja ke otak!", "information-overload"],
+];
+
+/** Commands that `help` keeps quiet about. `ls -a` has a hint. */
+function eggs(host: Host): CustomCommand[] {
+  const say = (name: string, text: string) => defineCommand(name, async () => ok(text));
+  return [
+    defineCommand("fortune", async () => {
+      const [line, file] = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+      return ok(`${line}\n${dim(`  writing/${file}.md`)}\n`);
+    }),
+    defineCommand("cmatrix", async () => (host.effect?.("rain") ? ok("Wake up.\n") : ok("You asked for less motion, so imagine it.\n"))),
+    defineCommand("spice", async () => {
+      host.effect?.("spice");
+      return ok("The spice must flow. Again to stop.\n");
+    }),
+    say("btw", "I use NixOS, btw.\n"),
+    say("emacs", "A fine operating system. This one runs Vim.\n"),
+    say("windows", "Gone since Covid. See `rm -rf /`.\n"),
+    say("mint", "Where it started: Linux Mint, next to a Windows that didn't make it.\n"),
+    say("rustc", `\x1b[31;1merror[E0382]\x1b[0m: use of moved value: \`weekend\`\n  ${dim("= help: still learning, see works/themr-studio.md")}\n`),
+    say("moon", prism()),
+    say("prism", prism()),
+  ];
+}
+/** A record that is on repeat: hobby/artists.txt. */
+function prism() {
+  const ray = [1, 3, 2, 6, 4].map((n) => `\x1b[3${n}m`);
+  const rows = ["        /\\", "       /  \\", "      /    \\", "     /      \\", "    /________\\"];
+  return `\n${rows.map((row, i) => `  ${i === 3 ? "────" + row.slice(4) : row}${" ".repeat(Math.max(0, 15 - row.length))}${ray[i]}${"━".repeat(6 + i * 2)}\x1b[0m`).join("\n")}\n\n`;
 }
 
 function help(cols: number) {

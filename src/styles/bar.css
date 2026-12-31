@@ -27,6 +27,18 @@
   font-stretch: 112%;
   font-weight: 800;
 }
+.mark {
+  width: 1.35rem;
+  height: 1.5rem;
+}
+.mark .stroke {
+  fill: var(--accent);
+  transition: fill 0.2s;
+}
+.brand {
+  grid-auto-flow: column;
+  gap: 0.5rem;
+}
 .brand:hover {
   text-decoration: underline;
 }

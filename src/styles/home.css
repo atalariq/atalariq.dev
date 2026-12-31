@@ -1,4 +1,5 @@
 @import "./base.css";
+@import "./panes.css";
 
 /* Only transform and opacity change while the page scrolls. Anything that moves
    other things, such as a width, a height or the width of a letter, makes the
@@ -172,7 +173,7 @@ h1 {
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-rows: 1fr 17rem;
+  grid-template-rows: 1fr 18.75rem;
   height: 100svh;
   overflow: clip;
 }
@@ -289,189 +290,73 @@ dl > div {
   border-top: 2px solid;
 }
 
-/* ── Work ───────────────────────────────────────────────────────── */
-.works > li {
+/* ── Works, experiences, writing, gallery: panes.css ───────────────── */
+#works h2 span {
+  display: block;
+}
+#works .main img {
+  flex: 1;
+  min-height: 0;
+  margin-block: 0.5rem 0.25rem;
+  aspect-ratio: 16 / 9;
+}
+.lately ul {
   display: grid;
-  gap: 1.5rem;
-  padding-block: 1.25rem 3rem;
-  border-top: 3px solid;
+  gap: 0.35rem;
 }
-.works > li > div {
-  display: grid;
-  align-content: start;
-  gap: 0.75rem;
+.lately .pane li {
+  overflow: hidden;
+  font: 400 0.875rem / 1.45 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.works h3 {
-  font-size: clamp(2.25rem, 5vw, 5rem);
-  font-weight: 750;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+.lately .pane li span {
+  color: var(--accent);
 }
-.works h3 a {
+.lately .pane li a {
   text-decoration: none;
 }
-.works h3 a:hover {
+.lately .pane li a:hover {
   text-decoration: underline;
 }
-.works p:not(.links) {
-  max-width: 40ch;
-  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
-  line-height: 1.4;
-}
-.works .stack {
-  font-weight: 700;
-}
-.works .links {
-  align-items: center;
-  margin-top: 0.5rem;
-}
-.works .button {
-  padding: 0.6rem 1.1rem;
-  background: var(--bg-dim);
-  color: var(--tone);
-}
-.shot {
-  overflow: clip;
-  align-self: start;
-}
-.shot img {
-  width: 100%;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.works > li:hover .shot img {
-  transform: scale(1.03);
-}
-.lately {
-  margin-top: 2rem;
-}
-.lately h3 {
-  margin-bottom: 0.75rem;
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-.lately li {
-  display: grid;
-  gap: 0 1.5rem;
-  padding-block: 0.6rem;
-  border-top: 1px solid;
-}
-.lately span {
-  font-weight: 700;
-}
-.lately a {
-  overflow-wrap: anywhere;
-  text-decoration: none;
-}
-.lately a:hover {
-  text-decoration: underline;
-}
-time,
-.when {
+time {
   font-variant-numeric: tabular-nums;
 }
-
-/* ── Experience ─────────────────────────────────────────────────── */
-.jobs li {
-  display: grid;
-  gap: 0.5rem 2.5rem;
-  padding-block: 1.25rem 2rem;
-  border-top: 3px solid;
+.jobs .pane {
+  min-height: 0;
 }
-.jobs .when {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-}
-.jobs .photo {
-  width: 100%;
-  margin-top: 1rem;
+.jobs .name {
+  margin-bottom: 1.5rem;
 }
 .jobs h3 {
-  max-width: 18ch;
-  font-size: clamp(1.6rem, 3.2vw, 3rem);
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
 }
 .jobs .role {
-  margin-top: 0.4rem;
+  font-weight: 650;
 }
-.jobs div > p:not(.role, .links) {
-  max-width: 44ch;
+.jobs p:not(.small) {
+  max-width: 48ch;
+  font-size: 1.0625rem;
 }
-
-/* ── Writing ────────────────────────────────────────────────────── */
-#writing .lead,
-#gallery .lead {
+.jobs .links {
+  margin-top: auto;
+}
+#writing .lead {
   max-width: 32ch;
   margin-bottom: 2rem;
 }
-.cards {
-  --card: min(82vw, 27rem);
-}
-.card {
+.pane .kinds {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  height: 100%;
-  min-height: min(26rem, 60svh);
-  padding: 1.25rem 1.5rem 1.5rem;
-  background: var(--bg-dim);
-  color: var(--text);
-  text-decoration: none;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
 }
-.card .kind {
-  margin-bottom: auto;
-  color: var(--tone);
-  font-weight: 700;
+.pane .kinds a {
+  padding-block: 0.3rem;
 }
-.card h3 {
-  font-size: clamp(1.6rem, 2.5vw, 2.25rem);
-  font-weight: 750;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-.card:hover h3 {
-  text-decoration: underline;
-}
-.meta abbr {
-  margin-left: 0.35rem;
-  padding: 0.1rem 0.4rem;
-  background: var(--tone);
-  color: var(--bg-dim);
-  font-weight: 700;
-  text-decoration: none;
-}
-.links.more {
-  margin-top: 1.5rem;
-}
-
-/* ── Gallery ────────────────────────────────────────────────────── */
-.frames {
-  --card: min(82vw, 58rem);
-}
-.frames li > * {
-  display: grid;
-  gap: 0.6rem;
-  text-decoration: none;
-}
-.frames a:hover b {
-  text-decoration: underline;
-}
-.frames img,
-.frames .empty {
-  width: 100%;
+.frames .photo img {
+  flex: 1;
+  min-height: 0;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top;
-  background: var(--hatch), var(--bg-dim);
-}
-.frames b {
-  font-size: 1.25rem;
 }
 
 /* ── Hobby: one partition, four subvolumes ──────────────────────── */
@@ -541,17 +426,16 @@ time,
 }
 .films {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(58vw, 34svh);
-  gap: 1rem;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 4px var(--gutter);
-  overflow-x: auto;
-  scroll-padding-inline: var(--gutter);
-  scroll-snap-type: x proximity;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.25rem 0.75rem;
 }
 .films li {
-  scroll-snap-align: start;
+  min-width: 0;
+  grid-column: span 2;
+  overflow-wrap: anywhere;
+}
+.films li:nth-child(-n + 2) {
+  grid-column: span 3;
 }
 .films a {
   display: grid;
@@ -566,6 +450,24 @@ time,
   width: 100%;
   margin-bottom: 0.6rem;
   background: var(--bg-dim);
+}
+.films img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+/* A cover lifts off the page, and leaves its colour behind. */
+:is(.films, .albums) li img {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s;
+}
+@media (hover: hover) {
+  :is(.films, .albums) li:hover img {
+    box-shadow:
+      5px 5px 0 var(--warning),
+      10px 10px 0 var(--bg-dim);
+    transform: translate(-10px, -10px);
+  }
 }
 .albums img {
   aspect-ratio: 1;
@@ -608,8 +510,10 @@ time,
 
 /* ── Terminal and contact ───────────────────────────────────────── */
 #terminal .lead {
-  max-width: 32ch;
-  margin-bottom: 1.5rem;
+  max-width: 28ch;
+}
+#terminal .top {
+  margin-bottom: 1.75rem;
 }
 #terminal .more {
   margin-top: 1rem;
@@ -633,36 +537,52 @@ time,
   font-size: clamp(1.25rem, 2.2vw, 2rem);
 }
 
+/* The shell is the point here, so it gets the screen and the title steps aside. */
+@media (min-width: 64rem) {
+  #terminal {
+    padding: 2.25rem 0 0;
+  }
+  #terminal :is(.top, .more) {
+    margin-inline: var(--gutter);
+  }
+  #terminal .top {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+  #terminal h2 {
+    margin: 0 0 0 -0.04em;
+    font-size: min(14vw, 24svh);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+  #terminal .lead {
+    font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  }
+  #terminal .term {
+    height: calc(100svh - var(--bar) - var(--status) - min(14vw, 24svh) - 4rem);
+    min-height: 24rem;
+  }
+  #terminal .more {
+    padding-block: 1rem;
+    margin-top: 0;
+  }
+}
+
 @media (min-width: 48rem) {
   .about {
     grid-template-columns: 7fr 6fr;
     gap: 4rem;
   }
-  .works > li {
-    grid-template-columns: 5fr 7fr;
-    column-gap: 3rem;
-  }
-  .lately li {
-    grid-template-columns: 13rem 1fr auto;
-  }
-  .jobs li {
-    grid-template-columns: 11rem 6fr 6fr;
-  }
-  .jobs .when {
-    display: block;
-  }
-  .jobs .when > * {
-    display: block;
-  }
-  .jobs .photo {
-    grid-column: 2 / -1;
-  }
   .films {
-    grid-auto-flow: row;
     grid-template-columns: repeat(5, 1fr);
-    margin: 0;
-    padding: 0;
-    overflow: visible;
+    gap: 1rem;
+  }
+  .films li:nth-child(n) {
+    grid-column: auto;
   }
   .albums {
     grid-template-columns: repeat(4, 1fr);
@@ -678,12 +598,6 @@ time,
     display: flex;
     flex: 1;
     min-height: 0;
-  }
-  .lately li:nth-child(n + 5) {
-    display: none;
-  }
-  .card {
-    min-height: 20rem;
   }
   .subvolumes a {
     padding-inline: 0;
@@ -707,6 +621,13 @@ time,
   }
 }
 
+/* A very short screen: thinner strokes, or the letters fill up. */
+@media (max-height: 34rem) and (max-width: 48rem) {
+  .new svg {
+    --stroke: 0.5rem;
+  }
+}
+
 /* A phone on its side. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .disk {
@@ -726,8 +647,5 @@ time,
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
-  }
-  .shot img {
-    transition: none;
   }
 }

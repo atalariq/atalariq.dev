@@ -1,4 +1,5 @@
 ---
+year: 2026
 name: wana
 order: 2
 tone: warning

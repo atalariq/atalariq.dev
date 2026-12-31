@@ -1,5 +1,5 @@
 // Writes public/assets/og.png, the card that chat apps show for a link: the disk
-// after it is partitioned, with the name under it. Run `bun run dev` first, then
+// with the name under it. Run `bun run build` and `bun run preview` first, then
 //   bun scripts/og.mjs http://localhost:4321/
 import { chromium } from "@playwright/test";
 
@@ -8,26 +8,20 @@ const browser = await chromium.launch(
     ? { executablePath: process.env.CHROME_PATH }
     : { channel: "chrome" },
 );
-const page = await browser.newPage({
-  // 1200 x 630 with everything half as big again: cards are shown small.
-  viewport: { width: 800, height: 420 },
-  deviceScaleFactor: 1.5,
-  colorScheme: "light",
-});
-await page.goto(process.argv[2]);
-await page.evaluate(() => {
-  const stage = document.querySelector(".stage");
-  scrollTo({ top: 0.835 * (stage.offsetHeight - innerHeight), behavior: "instant" });
-});
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "light", reducedMotion: "reduce" });
+await page.goto(process.argv[2], { waitUntil: "networkidle" });
+// Cards are shown small, so everything that isn't the name goes.
 await page.addStyleTag({
   content: `
-    .stage .pin { grid-template-rows: 1fr 8.5rem !important }
-    .line { display: none }
-    .line.intro { display: block; opacity: 1 !important; visibility: visible !important; transform: none !important; transition: none !important }
-    .quick, .intro .quick { display: none !important }`,
+    .bar, .status, .quick, .story, .new .part b { display: none !important }
+    .pin { padding: 0 !important }
+    .disk { height: 28.4rem !important }
+    .says { padding: 1.5rem 2rem !important }
+    .line { font-size: 4.5rem !important }
+    .intro p { font-size: 2rem !important; max-width: none !important }`,
 });
 await page.evaluate(() => {
-  document.querySelector(".intro p").textContent = "Software engineering student at UGM, Yogyakarta.";
+  document.querySelector(".intro p").textContent = "Backend and DevOps, mostly from a terminal.";
 });
 await page.waitForTimeout(500);
 await page.screenshot({ path: "public/assets/og.png" });

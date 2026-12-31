@@ -1,7 +1,9 @@
 /* Shared by every page of the site. Colours come from /tokens/base.css. */
 :root {
   --display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --mono: "Fira Code Variable", ui-monospace, monospace;
   --bar: 2.75rem;
+  --status: 1.75rem;
   --gutter: clamp(1rem, 4vw, 3.5rem);
   /* One small tile: Firefox drops most lines of a repeating gradient this wide. */
   --hatch: linear-gradient(
@@ -142,7 +144,8 @@ a:hover {
   background: var(--tone);
   color: var(--bg-dim);
 }
-.block > :is(h1, h2) {
+.block > :is(h1, h2),
+.block > .top > h2 {
   /* --em: how wide the word is at full stretch, in ems. */
   --set: calc((100vw - 2 * var(--gutter)) / var(--em));
   margin: 0 0 0.28em -0.04em;
@@ -177,4 +180,95 @@ a:hover {
     min-height: calc(100svh - var(--bar));
     padding-block: 4rem 5rem;
   }
+}
+
+/* One page slides into the next, and the frame stays. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 0.22s;
+  }
+}
+.bar {
+  view-transition-name: bar;
+}
+.status {
+  view-transition-name: status;
+}
+
+/* ── Backgrounds ────────────────────────────────────────────────────
+   Each section is a buffer of its own characters. The ink is the dark of the
+   coloured blocks, which is the same in both themes. */
+#about {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E~%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E~%3C/text%3E%3C/svg%3E");
+}
+#works {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3Efn%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%7B%20%7D%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E=%26gt%3B%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E::%3C/text%3E%3C/svg%3E");
+}
+#experiences {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%94%9C%E2%94%80%E2%94%80%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%94%82%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%94%9C%E2%94%80%E2%94%80%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%E2%94%94%E2%94%80%E2%94%80%3C/text%3E%3C/svg%3E");
+}
+#writing {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%C2%B6%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%C2%A7%3C/text%3E%3C/svg%3E");
+}
+#gallery {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%96%91%E2%96%91%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%96%92%E2%96%92%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%96%93%E2%96%93%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%E2%96%92%E2%96%92%3C/text%3E%3C/svg%3E");
+}
+#hobby {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%E2%99%AA%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E");
+}
+#terminal {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2296%22%20font-family=%22monospace%22%20font-size=%2217%22%20fill=%22%231c2325%22%20fill-opacity=%22.13%22%3E%3Ctext%20x=%226%22%20y=%2220%22%3E%24%3C/text%3E%3Ctext%20x=%2254%22%20y=%2244%22%3E%E2%9D%AF%3C/text%3E%3Ctext%20x=%226%22%20y=%2268%22%3E_%3C/text%3E%3Ctext%20x=%2254%22%20y=%2292%22%3E%7C%3C/text%3E%3C/svg%3E");
+}
+
+/* ── Things to find: eggs.js ────────────────────────────────────── */
+.wipe {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  display: grid;
+  place-content: end start;
+  overflow: clip;
+  background: var(--hatch), var(--bg-dim);
+  color: var(--text);
+}
+.wipe div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  background: var(--info);
+  color: var(--bg-dim);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.wipe b {
+  padding: 0 0 0.06em 0.14em;
+  font-size: 17.4vw;
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+.wipe p {
+  padding: 0 0 0.3em 0.3em;
+  font-size: clamp(2.5rem, 9vw, 9rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.rain {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  pointer-events: none;
+}
+.spice,
+.spice [data-theme] {
+  --accent: oklch(0.72 0.13 245);
+  --warning: oklch(0.8 0.1 235);
+  --error: oklch(0.68 0.14 262);
+  --success: oklch(0.78 0.1 215);
 }

@@ -1,0 +1,20 @@
+---
+// One pane of a grid, as in tmux: a border, a name on it, and what it holds.
+// With an `href` the whole pane is a link, and it fills with ink from the point
+// where the mouse comes in.
+interface Props {
+  /** The name on the border: a file, or a command. */
+  name?: string;
+  href?: string;
+  tone?: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+const { name, href, tone, class: more, ...rest } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+
+<Tag class:list={["pane", tone, more]} href={href} {...rest}>
+  {name && <span class="name" lang="en"><i>{name}</i>{href && <span aria-hidden="true">{/^https?:/.test(href) ? "↗" : "→"}</span>}</span>}
+  <slot />
+</Tag>

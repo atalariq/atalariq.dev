@@ -5,6 +5,7 @@ import "@xterm/xterm/css/xterm.css";
 import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
+import { effect } from "../scripts/eggs.js";
 import { MODES, type Mode, mode, setTheme } from "../scripts/theme";
 import { cells, common, keysOf, Line, unquote, wordAt, wrap } from "./line";
 import { Shell } from "./shell";
@@ -30,7 +31,7 @@ function palette(element: HTMLElement) {
   };
 }
 
-export async function mount(element: HTMLElement, { first = "", focus = false } = {}) {
+export async function mount(element: HTMLElement, { first = "", focus = false, leave: close }: { first?: string; focus?: boolean; leave?: () => void } = {}) {
   const [files] = await Promise.all([
     fetch("/terminal/files.json").then((response) => response.json() as Promise<Record<string, string>>),
     document.fonts.load(`16px ${FONT}`).catch(() => {}),
@@ -57,11 +58,22 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
   // Keys pressed while the shell starts are not lost.
   let send = (data: string): unknown => waiting.push(data);
   const waiting: string[] = [];
-  term.onData((data) => send(data));
+  let touched = false; // someone has used it, so the demo stops
+  term.onData((data) => {
+    touched = true;
+    send(data);
+  });
   if (focus) term.focus();
 
   const shell = new Shell(files, {
-    open: (url) => (url.startsWith("mailto:") ? (location.href = url) : open(url, "_blank", "noopener")),
+    open: (url) => {
+      const { origin, protocol, href, pathname, hash } = new URL(url);
+      // A page of this site opens here, wherever this copy of it runs.
+      if (origin === "https://www.atalariq.dev" && /^\/(writing|works|terminal|lab)\//.test(pathname)) location.href = pathname + hash;
+      else if (protocol === "mailto:") location.href = href;
+      else open(url, "_blank", "noopener");
+    },
+    effect,
     theme: (to = "") => {
       if (!MODES.includes(to as Mode)) return null;
       setTheme(to as Mode);
@@ -135,7 +147,10 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
       } else if (text.trim() === "history") {
         term.write(line.history.map((old, i) => `${String(i + 1).padStart(4)}  ${old}\n`).join(""));
         code = 0;
-      } else if (/^\s*(exit|logout)\s*$/.test(text)) term.write("There is no way out. Close the tab, or try :q in Vim.\n");
+      } else if (/^\s*(exit|logout|:q!?)\s*$/.test(text)) {
+        if (close) close();
+        else term.write("There is no way out. Close the tab, or try :q in Vim.\n");
+      }
       else if (text.trim()) {
         running = new AbortController();
         const result = await shell.run(page ? page[1] : text, term.cols, running.signal);
@@ -186,6 +201,8 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
     } else if (key?.type === "clear") {
       term.write("\x1b[2J\x1b[H");
       fresh();
+    } else if (key?.type === "leave" && close) {
+      close();
     } else if (key?.type === "leave") {
       term.write("\r\nThere is no way out. Close the tab, or try :q in Vim.\r\n");
       fresh();
@@ -234,6 +251,22 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
     await type(`${command}\r`);
   }
 
+  /** Types commands at the speed of a person, until a person takes over. */
+  async function play(commands: string[]) {
+    const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    for (const command of commands) {
+      for (const letter of command) {
+        if (touched) return;
+        await type(letter);
+        await pause(28 + 40 * Math.random());
+      }
+      await pause(350);
+      if (touched) return;
+      await type("\r");
+      await pause(1500);
+    }
+  }
+
   term.attachCustomKeyEventHandler((event) => {
     // Tab completes a word. On an empty line it moves on, so a keyboard is
     // never stuck here. Keys that still wait may be about to fill that line.
@@ -258,5 +291,10 @@ export async function mount(element: HTMLElement, { first = "", focus = false } 
   send = type;
   for (const data of waiting.splice(0)) await type(data);
   element.dataset.ready = "";
-  return { type, run, focus: () => term.focus() };
+  const used = <T extends unknown[]>(act: (...args: T) => unknown) => (...args: T) => {
+    if (!touched) line.set("");
+    touched = true;
+    return act(...args);
+  };
+  return { type: used(type), run: used(run), play, focus: () => term.focus() };
 }

@@ -210,14 +210,21 @@ function follow() {
   jump(document.querySelector("#hobby").getBoundingClientRect().top + scrollY - bar.offsetHeight);
   return true;
 }
-if (!follow()) pick(0);
+if (!follow()) {
+  pick(0);
+  // A link from elsewhere to a section: closing three tabs moved what is below
+  // them, and Firefox doesn't follow. A reload or Back restores its own place.
+  const target = sections.find((section) => `#${section.id}` === location.hash);
+  if (target && performance.getEntriesByType("navigation")[0]?.type === "navigate")
+    jump(target.getBoundingClientRect().top + scrollY - bar.offsetHeight);
+}
 addEventListener("hashchange", follow);
 
 // What I'm playing right now, straight from ListenBrainz. The page already
 // shows the last song from the build, so a failure changes nothing.
 const playing = document.querySelector(".playing");
-new IntersectionObserver(async ([entry], observer) => {
-  if (!entry.isIntersecting) return;
+new IntersectionObserver(async (entries, observer) => {
+  if (!entries.some((entry) => entry.isIntersecting)) return;
   observer.disconnect();
   const ask = async (path) =>
     (await (await fetch(`https://api.listenbrainz.org/1/user/atalariq/${path}`)).json()).payload.listens[0]?.track_metadata;
