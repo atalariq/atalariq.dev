@@ -19,6 +19,7 @@
       "/terminal/*",
       "/rss.xml",
       "/sitemap.xml",
+      "/search.json",
       "/_server-islands/*",
       "/api/*",
       "/writing",

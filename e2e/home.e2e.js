@@ -104,8 +104,8 @@ test("every coloured section has its pattern, and its first words keep their dis
   const plain = await page.locator("main > .block:not(.free)").evaluateAll((sections) =>
     sections.filter((section) => getComputedStyle(section).backgroundImage === "none").map(({ id }) => id));
   expect(plain).toEqual([]);
-  const gaps = await page.locator(".block > .lead + .panes").evaluateAll((lists) =>
-    lists.map((list) => list.getBoundingClientRect().top - list.previousElementSibling.getBoundingClientRect().bottom));
+  const gaps = await page.locator(".block > .top + *").evaluateAll((lists) =>
+    lists.map((list) => list.getBoundingClientRect().top - list.previousElementSibling.lastElementChild.getBoundingClientRect().bottom));
   expect(gaps.length).toBeGreaterThan(0);
   for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(16);
 });
@@ -423,3 +423,59 @@ for (const late of [60, 200, 900])
     expect(gap).toBeGreaterThan(0);
     expect(gap).toBeLessThan(200);
   });
+
+test("every section fits one screen on a laptop, with nothing cut off", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const blocks = await page.evaluate(() =>
+      [...document.querySelectorAll("main > .block")].map((block) => ({
+        id: block.id,
+        screens: block.offsetHeight / innerHeight,
+        cut: [...block.querySelectorAll(".pane")].filter((pane) => pane.scrollHeight > pane.clientHeight + 1).length,
+      })),
+    );
+    expect(blocks).toHaveLength(SECTIONS.length);
+    for (const { id, screens, cut } of blocks) {
+      expect(screens, `${id} at ${width}`).toBeGreaterThan(0.85);
+      expect(screens, `${id} at ${width}`).toBeLessThan(1.1);
+      expect(cut, `${id} at ${width}`).toBe(0);
+    }
+  }
+});
+
+test("the disk shows what was on it in each era", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.setViewportSize({ width: 1366, height: 650 }); // the least room there is
+  await page.goto("/");
+  await expect(page.locator(".on-disk.on")).toHaveCount(0);
+  for (const [at, first] of [
+    [0.18, "Plants vs. Zombies"],
+    [0.4, "Point Blank"],
+    [0.6, "Linux Mint"],
+    [0.75, "Competitive programming"],
+  ]) {
+    await stageTo(page, at);
+    await expect(page.locator(".on-disk.on")).toHaveCount(1);
+    const items = page.locator(".on-disk.on li");
+    await expect(items.first()).toHaveText(first);
+    await expect(items.last()).toHaveCSS("transform", "none"); // the last one has landed
+    // Nothing falls off the disk, or onto the word Windows.
+    const inside = await page.evaluate(() => {
+      const list = document.querySelector(".on-disk.on");
+      const disk = document.querySelector(".disk").getBoundingClientRect();
+      const word = document.querySelector(".windows:not([hidden]) b")?.getBoundingClientRect();
+      const items = [...list.children].map((li) => li.getBoundingClientRect());
+      const floor = word && ["TK", "SD"].includes(list.dataset.era) ? word.top : disk.bottom;
+      return items.every((item) => item.bottom <= floor + 1 && item.right <= disk.right);
+    });
+    expect(inside, first).toBe(true);
+  }
+  await stageTo(page, 0.98);
+  await expect(page.locator(".on-disk.on")).toHaveCount(0);
+});

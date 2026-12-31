@@ -38,6 +38,7 @@ const windows = stage.querySelector(".windows");
 const disk = stage.querySelector(".disk");
 const parts = [...stage.querySelectorAll(".new .part")];
 const lines = [...stage.querySelectorAll(".line")];
+const contents = [...stage.querySelectorAll(".on-disk")];
 // Where each line takes over, as a share of the story (intro + 5 chapters).
 const CUES = [-1, 0.14, 0.32, 0.5, 0.68, 0.82];
 const shown = parts.map(() => 1); // how much of each letter shows
@@ -62,6 +63,7 @@ function play() {
   });
   const cue = CUES.findLastIndex((at) => p >= at);
   lines.forEach((line, i) => line.classList.toggle("on", i === cue));
+  for (const list of contents) list.classList.toggle("on", list.dataset.era === lines[cue].dataset.era);
   wake();
 }
 function rest() {
@@ -272,4 +274,22 @@ if (lightbox) {
   lightbox.addEventListener("click", (event) => {
     if (event.target === lightbox) lightbox.close();
   });
+}
+
+// Second signature Three.js scene on #contact — lazy-loaded when approaching
+// the footer, paused when offscreen, skipped on reduced motion / save-data.
+const contactSection = document.querySelector("#contact");
+if (contactSection && animated() && !navigator.connection?.saveData) {
+  new IntersectionObserver(
+    async (entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      try {
+        (await import("./contact3d.js")).mountContact3D(contactSection);
+      } catch {
+        // Fallback: static hatch background stays intact.
+      }
+    },
+    { rootMargin: "240px" },
+  ).observe(contactSection);
 }

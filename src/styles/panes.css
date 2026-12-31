@@ -75,6 +75,9 @@
 .wide-2 {
   grid-column: span 2;
 }
+.whole {
+  grid-column: 1 / -1;
+}
 .main {
   grid-column: span 2;
 }
@@ -184,12 +187,6 @@ a.pane:active::before {
   grid-column: 1 / -1;
 }
 @media (min-width: 48rem) {
-  .panes .one {
-    grid-column: span 1;
-  }
-  .panes .three-of-four {
-    grid-column: span 3;
-  }
   .panes {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

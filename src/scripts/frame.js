@@ -1,6 +1,7 @@
 // What every page has around it: the cursor, the status line, the keys, the
 // terminal behind ":", the favicon, and a few things to find.
 import { greet, listen } from "./eggs.js";
+import { initNeovimUI } from "./telescope.ts";
 import { next, setTheme } from "./theme.ts";
 
 const root = document.documentElement;
@@ -85,7 +86,10 @@ async function paint(tone, awake = true) {
 }
 let now = "";
 function enter(tab) {
-  now = tab ? getComputedStyle(tab).getPropertyValue("--tone") : "";
+  // Contact uses `tone: "free"` (dark hatch/bg-dim), which would disappear
+  // against the dark status bar. Swap to high-contrast `--text` pill ink there.
+  const isFree = tab?.classList.contains("free");
+  now = tab ? (isFree ? getComputedStyle(status).getPropertyValue("--text") : getComputedStyle(tab).getPropertyValue("--tone")) : "";
   if (now) status.style.setProperty("--now", now);
   else status.style.removeProperty("--now");
   if (tab && location.pathname === "/") set(where, `~/${tab.hash.slice(1)}`);
@@ -138,10 +142,40 @@ document.addEventListener("click", (event) => {
 
 // ── Keys, as in a pager ─────────────────────────────────────────────
 const help = $("#keys");
+const neovim = initNeovimUI({
+  openShell,
+  toggleCursor: () => {
+    const nextVal = !pref.get("cursor");
+    pref.set("cursor", nextVal);
+    const cb = help.querySelector('[data-pref="cursor"]');
+    if (cb) cb.checked = nextVal;
+    cursor();
+  },
+  setMode: (label) => set(mode, label),
+});
+document.addEventListener("click", (event) => {
+  if (event.target.closest?.("[data-telescope]")) {
+    event.preventDefault();
+    neovim.openTelescope("all");
+  } else if (event.target.closest?.("[data-whichkey]")) {
+    event.preventDefault();
+    neovim.openWhichKey();
+  }
+});
+
 let pending = "";
 addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !pref.get("keys") || !wide.matches || !drawer.hidden) return;
-  if (event.target.closest?.("input, textarea, select, [contenteditable], .xterm, .drawer")) return;
+  if (event.target.closest?.("input, textarea, select, [contenteditable], .xterm, .drawer, dialog.telescope")) return;
+  if (neovim.handleWhichKeyPress(event.key)) {
+    event.preventDefault();
+    return;
+  }
+  if (event.key === " " && !pending) {
+    event.preventDefault();
+    neovim.openWhichKey();
+    return;
+  }
   const key = pending + event.key;
   pending = "";
   const move = (top) => scrollTo({ top, behavior: calm.matches ? "instant" : "smooth" });

@@ -1,10 +1,12 @@
 /* Shared by every page of the site. Colours come from /tokens/base.css. */
+@import "./craft.css";
 :root {
   --display: "Archivo Variable", "Archivo", system-ui, sans-serif;
   --mono: "Fira Code Variable", ui-monospace, monospace;
   --bar: 2.75rem;
   --status: 1.75rem;
   --gutter: clamp(1rem, 4vw, 3.5rem);
+  --screen: calc(100svh - var(--bar) - var(--status));
   /* One small tile: Firefox drops most lines of a repeating gradient this wide. */
   --hatch: linear-gradient(
       -45deg,
@@ -176,9 +178,17 @@ a:hover {
   color: var(--text);
 }
 @media (min-width: 64rem) {
+  /* A section is one screen: what shows between the two bars. */
   .block {
-    min-height: calc(100svh - var(--bar));
-    padding-block: 4rem 5rem;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--screen);
+    padding-block: 1.75rem 2rem;
+  }
+  .block > :is(h1, h2),
+  .block > .top > h2 {
+    margin-bottom: 0.14em;
+    font-size: min(var(--set), 20svh, 14rem);
   }
 }
 

@@ -15,7 +15,8 @@
   overflow: clip;
   background: var(--hatch), var(--bg-dim);
 }
-.windows {
+.windows,
+.on-disk {
   display: none;
 }
 .new {
@@ -200,6 +201,7 @@ h1 {
   top: 0;
   display: grid;
   grid-template-rows: 1fr 18.75rem;
+  --tall: calc(100svh - var(--bar) - 18.75rem); /* the disk */
   height: 100svh;
   overflow: clip;
 }
@@ -227,8 +229,8 @@ h1 {
   display: none;
 }
 .windows b {
-  padding: 0 0 0.06em 0.14em;
-  font-size: min(17.4vw, 58svh);
+  padding: 0 0 0.1em var(--gutter);
+  font-size: min(9vw, 0.3 * var(--tall));
   font-stretch: 125%;
   font-weight: 800;
   line-height: 0.9;
@@ -278,7 +280,8 @@ h1 {
       animation-timeline: view();
       animation-range: entry 100% cover 45%;
     }
-    .block > h2 {
+    .block > h2,
+    .block > .top > h2 {
       transform-origin: left;
       animation: widen linear both;
       animation-timeline: view();
@@ -295,6 +298,60 @@ h1 {
   from {
     transform: scaleX(0.7);
   }
+}
+
+/* What was on the disk in those years. */
+.play .on-disk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: min(0.9vw, 1.6svh);
+  padding: min(2.2vw, 4svh) var(--gutter);
+}
+.play .on-disk[data-era="SD"] {
+  right: 40%; /* Windows has made some room by then */
+}
+.on-disk li {
+  padding: 0.22em 0.4em 0.26em;
+  background: var(--bg-dim);
+  color: var(--info);
+  font-size: min(4.2vw, 0.142 * var(--tall));
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(0.4em) scale(0.94);
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.on-disk[data-era="SD"] li {
+  font-size: min(3.4vw, 0.115 * var(--tall));
+}
+.on-disk:is([data-era="SMP"], [data-era="SMA"]) li {
+  background: var(--tone);
+  color: var(--bg-dim);
+  font-size: min(6.2vw, 0.21 * var(--tall));
+}
+.on-disk li:nth-child(4n + 1) {
+  --tone: var(--success);
+}
+.on-disk li:nth-child(4n + 2) {
+  --tone: var(--warning);
+}
+.on-disk li:nth-child(4n + 3) {
+  --tone: var(--error);
+}
+.on-disk li:nth-child(4n) {
+  --tone: var(--accent);
+}
+.on-disk.on li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 60ms);
 }
 
 /* ── About ──────────────────────────────────────────────────────── */
@@ -361,7 +418,7 @@ time {
 .jobs .links {
   margin-top: auto;
 }
-.block > .lead:has(+ .panes) {
+.top .lead {
   max-width: 32ch;
   margin-bottom: 2rem;
 }
@@ -630,9 +687,6 @@ time {
   font-size: 1.15rem;
   font-weight: 750;
 }
-.now-grid {
-  margin-top: 1.5rem;
-}
 .now-focus {
   display: grid;
   gap: 0.45rem;
@@ -749,5 +803,197 @@ time {
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
+  }
+}
+
+/* ── One section, one screen ────────────────────────────────────── */
+@media (min-width: 64rem) {
+  .top {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 1.25rem;
+  }
+  .block > .top > h2,
+  .top .lead {
+    margin-bottom: 0;
+  }
+  .top .lead {
+    max-width: 30ch;
+    font-size: clamp(1.25rem, 2vw, 2.1rem);
+  }
+  /* The panes share the height that is left. */
+  .block > .panes,
+  .now-grid,
+  .now-grid > .panes {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+  .now-grid {
+    display: flex;
+  }
+  .pane {
+    min-height: 0;
+    padding: 0.75rem 1rem 0.9rem;
+  }
+  .panes.five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .five .lately {
+    grid-column: span 2;
+  }
+
+  /* The story runs from left to right, one school after the other. */
+  .about {
+    flex: 1;
+    grid-template-columns: none;
+    align-content: space-between;
+    gap: 1.5rem;
+  }
+  .chapters {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .chapters li {
+    align-content: start;
+    gap: 0.6rem;
+    border-top-width: 4px;
+    border-color: currentColor;
+  }
+  .chapters h3 {
+    font-size: clamp(1.3rem, 2vw, 2.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .chapters p {
+    font-size: clamp(1rem, 1.15vw, 1.3rem);
+    line-height: 1.42;
+  }
+  .about dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 2fr;
+    gap: 1.5rem;
+  }
+
+  /* Text sets how tall a row is. A picture takes what is left. */
+  .block > .panes .pane img {
+    height: 0;
+    min-height: 100%;
+    aspect-ratio: auto;
+  }
+  #works .main img {
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .block > .panes:not(.jobs) :not(.main) > .pane h3 {
+    font-size: clamp(1.15rem, 1.55vw, 1.75rem);
+  }
+  .block > .panes:not(.jobs) :not(.main) > .pane p:not(.small) {
+    font-size: clamp(0.9rem, 1.05vw, 1.125rem);
+  }
+  .jobs h3 {
+    font-size: clamp(1.75rem, 2.8vw, 3rem);
+  }
+  .jobs .name {
+    margin-bottom: auto;
+  }
+  .now-grid > .panes {
+    grid-template-rows: 1fr 1fr auto;
+    grid-auto-rows: auto;
+  }
+  .now-grid .main h3 {
+    font-size: clamp(1.75rem, 3.2vw, 3.75rem);
+  }
+
+  /* After Hours: the name and the latest on one row, the covers under it. */
+  .sub[role="tabpanel"] {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-items: end;
+    gap: 1.25rem 2.5rem;
+    padding-block: 1.75rem 2rem;
+  }
+  .sub h3 {
+    font-size: min(6vw, 11svh);
+  }
+  .sub > :is(.films, .albums, .panes, .album-list) {
+    grid-column: 1 / -1;
+  }
+  .sub > :is(.more, .playing) {
+    grid-column: 2;
+    justify-self: end;
+    text-align: right;
+  }
+  .albums img {
+    height: clamp(13rem, var(--screen) - 32rem, 30rem);
+    aspect-ratio: auto;
+  }
+  /* Nothing here yet: free space, like the vacant panes. */
+  .sub[role="tabpanel"]:has(> .album-empty) {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+  .sub[role="tabpanel"]:has(> .panes) {
+    grid-template-rows: auto auto 1fr;
+  }
+  .sub > .album-empty {
+    display: grid;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    align-items: end;
+    min-height: 9rem;
+    padding: 1rem 1.15rem;
+    border: 2px solid var(--bg-dim);
+    background: var(--hatch), var(--bg-dim);
+    color: var(--text);
+    font-size: clamp(1.25rem, 2vw, 2.1rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    opacity: 1;
+  }
+  .sub.free > .album-empty {
+    border-color: var(--text);
+  }
+  .playing b {
+    font-size: clamp(1.5rem, 2.6vw, 3rem);
+  }
+  .films img {
+    height: clamp(14rem, var(--screen) - 27.5rem, 34rem);
+    aspect-ratio: auto;
+  }
+
+  #contact .lead {
+    max-width: 26ch;
+    font-size: clamp(2rem, 4vw, 4.5rem);
+    line-height: 1.02;
+  }
+  #contact {
+    grid-template-rows: auto auto 1fr auto;
+    align-content: stretch;
+  }
+  #contact .big {
+    align-self: end;
+  }
+}
+/* A low laptop screen: everything a size smaller, so it still fits. */
+@media (min-width: 64rem) and (max-height: 54rem) {
+  .block {
+    padding-block: 1.1rem 1.25rem;
+  }
+  .block > .top {
+    margin-bottom: 1rem;
+  }
+  .pane {
+    gap: 0.3rem;
+    padding: 0.55rem 0.8rem 0.65rem;
+  }
+  .block > .panes:not(.jobs) :not(.main) > .pane p:not(.small),
+  .jobs p:not(.small) {
+    font-size: 0.875rem;
+    line-height: 1.3;
   }
 }

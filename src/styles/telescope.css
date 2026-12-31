@@ -1,0 +1,318 @@
+/* Telescope.nvim fuzzy finder + which-key.nvim chord sheet.
+   Reads exclusively from Wana tokens (/tokens/base.css). */
+
+/* ── which-key.nvim bottom chord drawer ─────────────────────────── */
+.whichkey:not([hidden]) {
+  position: fixed;
+  z-index: 40;
+  inset: auto var(--gutter) calc(var(--status) + 0.6rem) var(--gutter);
+  max-width: 58rem;
+  margin-inline: auto;
+  padding: 0.9rem 1.15rem 1rem;
+  background: var(--bg-dim);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+.whichkey-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+.whichkey-crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.whichkey-hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.whichkey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 0.35rem 1.25rem;
+}
+.whichkey-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.whichkey-item:is(:hover, :focus-visible) {
+  background: var(--border);
+  outline: 0;
+}
+.whichkey-key {
+  min-width: 1.8rem;
+  color: var(--warning);
+  font-weight: 700;
+}
+.whichkey-arrow {
+  color: var(--muted);
+}
+.whichkey-label {
+  color: var(--text);
+}
+.whichkey-item[data-group="true"] .whichkey-label {
+  color: var(--info);
+  font-weight: 600;
+}
+
+/* ── Telescope.nvim fuzzy-finder modal ──────────────────────────── */
+dialog.telescope {
+  width: min(64rem, 94vw);
+  max-height: min(42rem, 84svh);
+  margin: auto;
+  padding: 0;
+  border: 2px solid var(--accent);
+  background: var(--bg-dim);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.6);
+  font-family: var(--mono);
+  overflow: hidden;
+}
+dialog.telescope::backdrop {
+  background: rgb(10 12 16 / 0.72);
+  backdrop-filter: blur(4px);
+}
+.tele-shell {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  height: min(42rem, 84svh);
+}
+.tele-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 2px solid var(--border);
+  background: color-mix(in oklch, var(--bg-dim) 82%, var(--border));
+}
+.tele-caret {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1rem;
+}
+.tele-prompt input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 0.98rem / 1.4 var(--mono);
+  outline: 0;
+}
+.tele-prompt input::placeholder {
+  color: var(--muted);
+}
+.tele-count {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.tele-close {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.75rem / 1 var(--mono);
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+}
+.tele-close:is(:hover, :focus-visible) {
+  color: var(--text);
+  border-color: var(--text);
+  outline: 0;
+}
+
+.tele-filters {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tele-filters button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 500 0.78rem / 1.2 var(--mono);
+  padding: 0.25rem 0.55rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tele-filters button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg-dim);
+  font-weight: 700;
+}
+.tele-filters button:is(:hover, :focus-visible):not([aria-pressed="true"]) {
+  border-color: var(--border);
+  color: var(--text);
+  outline: 0;
+}
+
+.tele-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  min-height: 0;
+}
+.tele-results {
+  overflow-y: auto;
+  padding: 0.45rem 0.5rem;
+  border-right: 1px solid var(--border);
+}
+.tele-row {
+  display: grid;
+  grid-template-columns: 1rem 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.48rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 0.86rem / 1.35 var(--mono);
+  text-align: left;
+  cursor: pointer;
+}
+.tele-row[aria-selected="true"] {
+  background: color-mix(in oklch, var(--accent) 22%, var(--bg-dim));
+  color: var(--text);
+}
+.tele-row .tele-ptr {
+  color: var(--accent);
+  font-weight: 800;
+  visibility: hidden;
+}
+.tele-row[aria-selected="true"] .tele-ptr {
+  visibility: visible;
+}
+.tele-row .tele-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tele-row mark {
+  background: transparent;
+  color: var(--warning);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tele-row .tele-badge {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tele-empty {
+  padding: 1.5rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.tele-preview {
+  overflow-y: auto;
+  padding: 1rem 1.15rem;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+.tele-preview-kicker {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--warning);
+  font-weight: 700;
+}
+.tele-preview h3 {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--text);
+}
+.tele-preview-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.tele-preview-body {
+  font-family: var(--display);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--text);
+  margin-top: 0.25rem;
+}
+.tele-preview-url {
+  font-size: 0.76rem;
+  color: var(--info);
+  word-break: break-all;
+  margin-top: 0.4rem;
+}
+
+.tele-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.tele-foot kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Toast notification (e.g. "Copied hi@atalariq.dev") */
+.wk-toast {
+  position: fixed;
+  z-index: 50;
+  right: var(--gutter);
+  bottom: calc(var(--status) + 0.75rem);
+  padding: 0.5rem 0.85rem;
+  background: var(--success);
+  color: var(--bg-dim);
+  font: 700 0.82rem / 1.2 var(--mono);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 52rem) {
+  .tele-body {
+    grid-template-columns: 1fr;
+  }
+  .tele-results {
+    border-right: 0;
+  }
+  .tele-preview {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .whichkey:not([hidden]) {
+    animation: wk-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes wk-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

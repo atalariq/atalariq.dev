@@ -15,7 +15,14 @@ export const parts = [
 export const NAME = "Atalariq Barra Hadinugraha";
 export const PITCH = "Backend and DevOps, mostly from a terminal. I'm moving to Rust, and I write down what I learn.";
 export const LINE =
-  "It started with games on the family PC — watching my mom play and following my brother into computers, games, and web code. More than five years on Linux later, I still live in the terminal, work with AI agents, and keep sharpening my fundamentals.";
+  "I got into computers the way most programmers do: I wanted to play games.";
+/** What was on the disk in those years, for the story. University is the name itself. */
+export const ON_DISK = {
+  TK: ["Plants vs. Zombies", "Yu-Gi-Oh!", "Digimon", "Warcraft", "Counter-Strike", "Need for Speed"],
+  SD: ["Point Blank", "Elsword", "Mobile Legends", "Free Fire", "Arena of Valor"],
+  SMP: ["Linux Mint", "Scratch", "HTML", "CSS", "JS", "Ricing"],
+  SMA: ["Competitive programming", "IoT", "Networking", "SiPerisai"],
+};
 export const OPEN_TO = "Open to internships, research collaboration, and interesting open-source work.";
 
 export const links = {

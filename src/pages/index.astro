@@ -5,7 +5,7 @@ import Bar from "../components/Bar.astro";
 import Head from "../components/Head.astro";
 import NowPanel from "../components/NowPanel.astro";
 import Pane from "../components/Pane.astro";
-import { LINE, NAME, OPEN_TO, PITCH, links, parts, social } from "../data/site";
+import { ON_DISK, LINE, NAME, OPEN_TO, PITCH, links, parts, social } from "../data/site";
 import { albumsBySpace, frames as loadFrames, journey as loadJourney, works as loadWorks } from "../lib/content";
 import { KINDS, type Kind } from "../lib/kinds";
 import { day, journal as loadJournal } from "../lib/writing";
@@ -44,6 +44,8 @@ const [
 
 const kinds = (Object.keys(KINDS) as Kind[]).filter((kind) => pieces.some((piece) => piece.kind === kind));
 const studies = projects.filter(({ study }) => study).length;
+// Films and records already fill these two; the others say that they are empty.
+const shot = (albums: typeof cinemaAlbums) => albums.some(({ photos }) => photos.length > 0);
 const number = new Intl.NumberFormat("en-GB").format;
 const rows = [parts.slice(0, 4), parts.slice(4)];
 
@@ -102,7 +104,29 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
                 ))
               }
             </div>
+            <div class="hero-stickers" aria-hidden="true">
+              <div class="hero-stickers-row">
+                <span class="sticker" style="--tilt:-1.4deg"><span class="sticker-dot"></span>/dev/nvme0n1 · 8 partitions</span>
+                <span class="sticker-group">
+                  <span class="sticker accent-chip" style="--tilt:1.8deg">NixOS</span>
+                  <span class="sticker" style="--tilt:-1.2deg">Rust</span>
+                  <span class="sticker" style="--tilt:1.1deg">Neovim</span>
+                  <span class="sticker" style="--tilt:-0.9deg">since 2021</span>
+                </span>
+              </div>
+              <div class="hero-stickers-row bottom">
+                <span class="sticker" style="--tilt:0.9deg">Press ␣ for chords · Ctrl+K Telescope</span>
+                <span class="sticker" style="--tilt:-1.1deg">YOGYAKARTA // 7.79°S 110.37°E</span>
+              </div>
+            </div>
             <div class="windows"><b>Windows</b></div>
+            {
+              Object.entries(ON_DISK).map(([era, names]) => (
+                <ul class="on-disk" data-era={era}>
+                  {names.map((name, i) => <li style={`--i:${i}`}>{name}</li>)}
+                </ul>
+              ))
+            }
           </div>
           <div class="says">
             <div class="line intro on">
@@ -111,6 +135,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
               <p class="quick">
                 <a class="button" href="#works">See my works</a>
                 <a class="shell" href="/terminal/" data-shell>Open a terminal</a>
+                <button type="button" class="find-pill" data-telescope>Ctrl+K Find</button>
                 <a href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
                 <a href={links.GitHub}>GitHub</a>
               </p>
@@ -120,6 +145,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
                 storyChapters.map((chapter, i) => (
                   <p
                     class="line"
+                    data-era={chapter.era}
                     style={`--windows:${chapter.windowsShare};--before:${storyChapters[i - 1]?.windowsShare ?? 1}`}
                   >
                     <span class="era">{chapter.era}</span> {chapter.title}
@@ -132,9 +158,11 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
       </section>
 
       <section id="story" class="block warning" data-theme="dark">
-        <h2 style="--em:3.6">Story</h2>
-        <div class="about">
+        <div class="top">
+          <h2 style="--em:3.6">Story</h2>
           <p class="lead">{LINE}</p>
+        </div>
+        <div class="about">
           <ol class="chapters">
             {
               storyChapters.map((chapter) => (
@@ -162,8 +190,11 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
       </section>
 
       <section id="works" class="block accent" data-theme="dark">
-        <h2 style="--em:4.1">Works</h2>
-        <ul class="panes">
+        <div class="top">
+          <h2 style="--em:4.1">Works</h2>
+          <p class="lead">{projects.length} builds, {studies} with the full story behind them.</p>
+        </div>
+        <ul class="panes five">
           {
             projects.map((work, i) => (
               <li class:list={{ main: i === 0 }}>
@@ -182,13 +213,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
               </li>
             ))
           }
-          <li class="wide-2 one">
-            <Pane name="ls works | wc -l" class="dark">
-              <b class="count">{projects.length}</b>
-              <p>projects, {studies} with a case study</p>
-            </Pane>
-          </li>
-          <li class="wide-2 three-of-four lately">
+          <li class="whole lately">
             <Pane name="git log --oneline" class="dark">
               <ul>
                 {
@@ -203,7 +228,10 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
       </section>
 
       <section id="journey" class="block error" data-theme="dark">
-        <h2 style="--em:4.8">Journey</h2>
+        <div class="top">
+          <h2 style="--em:4.8">Journey</h2>
+          <p class="lead">Places I've shipped, organised, and broken things with good people.</p>
+        </div>
         <ol class="panes jobs">
           {
             jobs.map((job) => (
@@ -231,8 +259,10 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
       </section>
 
       <section id="journal" class="block success" data-theme="dark">
-        <h2 style="--em:4.6">Journal</h2>
-        <p class="lead">I write in public: essays, rants, notes, research, learning logs and a diary. Mostly in Indonesian.</p>
+        <div class="top">
+          <h2 style="--em:4.6">Journal</h2>
+          <p class="lead">Essays, rants, quicknotes, and dev logs. Mostly Indonesian, straight from my head.</p>
+        </div>
         <ul class="panes">
           {
             pieces.slice(0, 6).map((piece, i) => (
@@ -263,8 +293,10 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
       </section>
 
       <section id="frames" class="block info" data-theme="dark">
-        <h2 style="--em:4.4">Frames</h2>
-        <p class="lead">Snapshots from competitions, teams, campus, and builds.</p>
+        <div class="top">
+          <h2 style="--em:4.4">Frames</h2>
+          <p class="lead">Proof I leave the terminal sometimes: competitions, teams, campus, and builds.</p>
+        </div>
         <ul class="panes three frames">
           {
             careerFrames.map((frame, i) => {
@@ -306,6 +338,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
 
         <section id="cinema" class="sub error">
           <h3>Cinema</h3>
+          <p class="more"><a href={links.Letterboxd}>Everything I watch is on Letterboxd</a></p>
           <ul class="films" aria-label="Recently watched">
             {
               feeds.films.map((film) => (
@@ -319,8 +352,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
               ))
             }
           </ul>
-          <AlbumGrid albums={cinemaAlbums} emptyText="Cinema & festival ticket stubs and photos live here." />
-          <p class="more"><a href={links.Letterboxd}>Everything I watch is on Letterboxd</a></p>
+          {shot(cinemaAlbums) && <AlbumGrid albums={cinemaAlbums} />}
         </section>
 
         <section id="sound" class="sub info">
@@ -341,7 +373,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
               ))
             }
           </ul>
-          <AlbumGrid albums={soundAlbums} emptyText="Concert & gig photo dumps go here." />
+          {shot(soundAlbums) && <AlbumGrid albums={soundAlbums} />}
           <p class="more">
             <a href={links.ListenBrainz}>{number(feeds.music.total)} plays on ListenBrainz</a>. Most played:
             {feeds.music.artists.slice(0, 3).map(({ name }) => name).join(", ").replace(/, ([^,]*)$/, " and $1")}.
@@ -350,6 +382,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
 
         <section id="library" class="sub success">
           <h3>Library</h3>
+          <p class="more">My shelf is on <a href={links.Hardcover}>Hardcover</a>.</p>
           {
             feeds.books.length > 0 && (
               <ul class="panes compact-cards" aria-label="Books">
@@ -367,7 +400,6 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
             )
           }
           <AlbumGrid albums={libraryAlbums} emptyText="Bookcafé visits and shelf photos live here." />
-          <p class="more">My shelf is on <a href={links.Hardcover}>Hardcover</a>.</p>
         </section>
 
         <section id="gaming" class="sub accent">
@@ -388,31 +420,31 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
               </ul>
             )
           }
-          <AlbumGrid albums={gamingAlbums} emptyText="Screenshots and setup shots go here." />
+          <AlbumGrid albums={gamingAlbums} emptyText="Screenshots, setups, and late-night lobbies go here." />
         </section>
 
         <section id="trails" class="sub warning">
           <h3>Trails</h3>
-          <AlbumGrid albums={trailsAlbums} emptyText="Mountain trips, sunrise summits, and trail dumps live here." />
+          <AlbumGrid albums={trailsAlbums} emptyText="Mountaintops, sunrise summits, and muddy boots go here." />
         </section>
 
         <section id="cafes" class="sub free">
           <h3>Cafés</h3>
-          <AlbumGrid albums={cafesAlbums} emptyText="Third places, late-night coffee runs, and hangout albums live here." />
+          <AlbumGrid albums={cafesAlbums} emptyText="Third places, late-night coffee runs, and bookcafé tables." />
         </section>
       </section>
 
       <section id="now" class="block text" data-theme="dark">
         <div class="top">
           <h2 style="--em:3.2">Now</h2>
-          <p class="lead">What I'm focused on right now, plus live signals from code, music, and film.</p>
+          <p class="lead">What's open on my screen this week — plus live signals from code, music, and film.</p>
         </div>
         <NowPanel />
       </section>
 
       <section id="contact" class="block free">
         <h2 style="--em:7.1">Unallocated</h2>
-        <p class="lead">There's free space here for your problem. {OPEN_TO}</p>
+        <p class="lead">Got a weird problem or something worth building? There's free space right here. {OPEN_TO}</p>
         <p class="links big">
           <a class="button" href="mailto:hi@atalariq.dev">hi@atalariq.dev</a>
         </p>

@@ -204,6 +204,45 @@ test.describe("on a wide screen", () => {
     expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
   });
 
+  test("which-key chords and Telescope fuzzy finder open, filter, and stay readable on #contact", async ({ page }) => {
+    await page.goto("/");
+    // Press Space -> which-key leader menu
+    await page.keyboard.press(" ");
+    const wk = page.getByRole("dialog", { name: "Key chords" });
+    await expect(wk).toBeVisible();
+    await expect(page.locator(".status .mode")).toHaveText("LEADER");
+    // Press f -> +find submenu, then f -> Telescope modal
+    await page.keyboard.press("f");
+    await expect(wk).toContainText("Find anything");
+    await page.keyboard.press("f");
+    const tele = page.getByRole("dialog", { name: "Telescope fuzzy finder" });
+    await expect(tele).toBeVisible();
+    await expect(page.locator(".status .mode")).toHaveText("FIND");
+    await tele.locator("input").fill("dotfiles");
+    await expect(tele.locator(".tele-results")).toContainText("dotfiles-old");
+    await expect(tele.locator(".tele-preview")).toContainText("2021");
+    await page.keyboard.press("Escape");
+    await expect(tele).toBeHidden();
+
+    // Jump to #contact and verify statusbar NORMAL badge has high contrast (>= 4.5:1)
+    await page.keyboard.press("8");
+    await expect(page).toHaveURL(/\/#contact$/);
+    const ratio = await page.evaluate(() => {
+      const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const lum = (css) => {
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const el = document.querySelector(".status .mode");
+      const s = getComputedStyle(el);
+      const [a, b] = [lum(s.color), lum(s.backgroundColor)];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
   test("a choice counts even when storage is blocked", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } }));
     await page.goto("/journal/");
