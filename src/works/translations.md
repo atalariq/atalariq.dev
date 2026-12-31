@@ -13,7 +13,7 @@ links:
   System Design Primer: https://atalariq.dev/system-design-primer/
 ---
 
-Good engineering books shouldn't sit behind a language barrier. While studying Rust, NixOS, system design, and terminal tooling myself, I translated five of the best free open-source references into Indonesian and published them as fast static mirrors.
+Indonesian translations of five free engineering references. Each one is a fork of the original, with its own site.
 
 ## The five translations
 
@@ -24,7 +24,3 @@ Good engineering books shouldn't sit behind a language barrier. While studying R
 | **The Missing Semester** | MIT CSAIL | [atalariq.dev/missing-semester/](https://atalariq.dev/missing-semester/) | [GitHub](https://github.com/atalariq/missing-semester) |
 | **Engineering Practices** | Google | [atalariq.dev/eng-practices/](https://atalariq.dev/eng-practices/) | [GitHub](https://github.com/atalariq/eng-practices) |
 | **System Design Primer** | Donne Martin | [atalariq.dev/system-design-primer/](https://atalariq.dev/system-design-primer/) | [GitHub](https://github.com/atalariq/system-design-primer) |
-
-## Why translate them?
-
-Translating forces you to actually read every sentence instead of skimming past the hard parts. Keeping technical terms natural in Indonesian (knowing what to translate and what to leave as English jargon) turned each repo into both a study notebook and something other Indonesian students can pick up right away.

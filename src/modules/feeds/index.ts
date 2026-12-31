@@ -1,3 +1,4 @@
+import { ON_DISK } from "../../data/site";
 import liveSnapshot from "../../data/live.json";
 import { assetUrl } from "../shared/assets";
 import { getEnv } from "../shared/env";
@@ -16,8 +17,8 @@ export interface BookItem {
 
 export interface GameItem {
   title: string;
-  platform: string;
-  status: "playing" | "finished" | "replaying";
+  platform?: string;
+  status: "playing" | "finished" | "replaying" | "kindergarten" | "elementary";
   note?: string;
   cover?: string;
   url?: string;
@@ -60,10 +61,10 @@ interface PBGameRecord {
   url?: string;
 }
 
+// Until the CMS or Steam has some: the games of the story, and nothing more about them.
 const DEFAULT_GAMES: GameItem[] = [
-  { title: "Plants vs. Zombies", platform: "PC", status: "replaying", note: "Where it all started in kindergarten." },
-  { title: "Counter-Strike", platform: "PC", status: "finished", note: "Childhood LAN & café memories." },
-  { title: "Yu-Gi-Oh!", platform: "PC", status: "finished", note: "Early deck-building obsession." },
+  ...ON_DISK.TK.map((title) => ({ title, status: "kindergarten" as const })),
+  ...ON_DISK.SD.map((title) => ({ title, status: "elementary" as const })),
 ];
 
 async function fetchHardcoverBooks(token: string): Promise<BookItem[] | null> {

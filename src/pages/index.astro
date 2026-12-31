@@ -412,7 +412,7 @@ const hashRedirectJson = JSON.stringify(HASH_REDIRECTS);
                     <Pane name={`gaming/${game.status}`} href={game.url} class="dark">
                       {game.cover && <img src={game.cover} alt="" loading="lazy" />}
                       <h4>{game.title}</h4>
-                      <p class="small">{game.platform}</p>
+                      {game.platform && <p class="small">{game.platform}</p>}
                       {game.note && <p>{game.note}</p>}
                     </Pane>
                   </li>
