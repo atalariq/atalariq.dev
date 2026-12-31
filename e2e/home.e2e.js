@@ -81,6 +81,35 @@ test("scrolling through the story never lays the page out again", async ({ page,
   expect(await page.evaluate(() => window.shift)).toBeLessThan(0.01);
 });
 
+test("the first section slides over the disk, not under it", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto("/");
+  for (const share of [1.1, 1.2, 1.3]) {
+    await stageTo(page, share);
+    // Everything from the top edge of the section down has to belong to it.
+    const under = await page.evaluate(() => {
+      const section = document.querySelector(".stage + .block");
+      const top = Math.max(section.getBoundingClientRect().top, document.querySelector(".bar").offsetHeight);
+      const found = [];
+      for (let y = top + 6; y < innerHeight - 40; y += 40)
+        for (let x = 20; x < innerWidth; x += 90) if (!section.contains(document.elementFromPoint(x, y))) found.push(`${x},${Math.round(y)}`);
+      return { visible: top < innerHeight - 100, found };
+    });
+    expect(under).toEqual({ visible: true, found: [] });
+  }
+});
+
+test("every coloured section has its pattern, and its first words keep their distance", async ({ page }) => {
+  await page.goto("/");
+  const plain = await page.locator("main > .block:not(.free)").evaluateAll((sections) =>
+    sections.filter((section) => getComputedStyle(section).backgroundImage === "none").map(({ id }) => id));
+  expect(plain).toEqual([]);
+  const gaps = await page.locator(".block > .lead + .panes").evaluateAll((lists) =>
+    lists.map((list) => list.getBoundingClientRect().top - list.previousElementSibling.getBoundingClientRect().bottom));
+  expect(gaps.length).toBeGreaterThan(0);
+  for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(16);
+});
+
 test("a phone reads the story in one go, without WebGL", async ({ page, isMobile }) => {
   test.skip(!isMobile);
   await page.goto("/", { waitUntil: "networkidle" });

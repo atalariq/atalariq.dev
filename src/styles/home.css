@@ -190,7 +190,8 @@ h1 {
   /* The first block slides over the disk. */
   margin-bottom: -100svh;
 }
-.play #about {
+/* By its place, not its name: under a new name it would slide below the disk. */
+.play .stage + .block {
   position: relative;
   z-index: 1;
 }
@@ -301,9 +302,6 @@ h1 {
   display: grid;
   gap: 2.5rem;
 }
-#work h2 span {
-  display: block;
-}
 .about .lead {
   max-width: 21ch;
 }
@@ -315,10 +313,7 @@ dl > div {
   border-top: 2px solid;
 }
 
-/* ── Works, experiences, writing, gallery: panes.css ───────────────── */
-#works h2 span {
-  display: block;
-}
+/* ── Works, journey, journal, frames: panes.css ───────────────────── */
 #works .main img {
   flex: 1;
   min-height: 0;
@@ -366,7 +361,7 @@ time {
 .jobs .links {
   margin-top: auto;
 }
-#writing .lead {
+.block > .lead:has(+ .panes) {
   max-width: 32ch;
   margin-bottom: 2rem;
 }
@@ -541,16 +536,7 @@ time {
   line-height: 1.25;
 }
 
-/* ── Terminal and contact ───────────────────────────────────────── */
-#terminal .lead {
-  max-width: 28ch;
-}
-#terminal .top {
-  margin-bottom: 1.75rem;
-}
-#terminal .more {
-  margin-top: 1rem;
-}
+/* ── Contact ────────────────────────────────────────────────────── */
 #contact {
   display: grid;
   align-content: start;
