@@ -18,6 +18,7 @@ func main() {
 
 	registerImageHooks(app)
 	registerMarkdownHooks(app)
+	registerStudioRoutes(app)
 
 	if err := app.Start(); err != nil {
 		log.Fatal(err)
