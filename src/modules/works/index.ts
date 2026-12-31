@@ -42,7 +42,7 @@ interface PBWorkRecord {
 
 export async function loadWorksFromCMS(cmsUrl?: string): Promise<ModuleResult<WorkItem[]> | null> {
   const rows = await pbList<PBWorkRecord>("works", { filter: "published = true", sort: "order" }, cmsUrl);
-  if (!rows || rows.length === 0) return null;
+  if (rows === null) return null;
 
   const { data: workAlbums } = await loadAlbums("works", cmsUrl);
   const photosByWork = new Map<string, PhotoItem[]>();

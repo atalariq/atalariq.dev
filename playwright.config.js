@@ -21,7 +21,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: `CI=1 bunx wrangler dev --config dist/server/wrangler.json --port ${PORT} --ip 127.0.0.1`,
+    command: `CI=1 bunx wrangler dev --config dist/server/wrangler.json --port ${PORT} --ip 127.0.0.1 --var CMS_URL:`,
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: false,
     timeout: 60_000,

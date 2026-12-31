@@ -31,7 +31,7 @@ interface PBNowRecord {
 }
 
 export async function loadNow(cmsUrl?: string): Promise<ModuleResult<NowStatus>> {
-  const rows = await pbList<PBNowRecord>("now_status", { sort: "-updated", perPage: 1 }, cmsUrl);
+  const rows = await pbList<PBNowRecord>("now_status", { sort: "-updated_at", perPage: 1 }, cmsUrl);
   const first = rows?.[0];
   if (first?.headline) {
     return {

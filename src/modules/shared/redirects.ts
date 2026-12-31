@@ -30,6 +30,8 @@ export const REDIRECTS: RedirectRule[] = [
   { from: "/notes/*", to: "/journal/:splat", status: 301 },
 
   // Legacy singular /work/* case studies.
+  { from: "/work", to: "/#works", status: 301 },
+  { from: "/work/", to: "/#works", status: 301 },
   { from: "/work/journey", to: "/#works", status: 301 },
   { from: "/work/journey/", to: "/#works", status: 301 },
   { from: "/work/*", to: "/works/:splat", status: 301 },

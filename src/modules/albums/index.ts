@@ -63,7 +63,7 @@ export async function loadAlbums(space?: AlbumSpace, cmsUrl?: string): Promise<M
   const filter = space ? `published = true && space = "${space}"` : "published = true";
   const albums = await pbList<PBAlbumRecord>("albums", { filter, sort: "order,-date" }, cmsUrl);
   if (albums && albums.length > 0) {
-    const photos = (await pbList<PBPhotoRecord>("photos", { sort: "order,created", perPage: 500 }, cmsUrl)) ?? [];
+    const photos = (await pbList<PBPhotoRecord>("photos", { sort: "order,id", perPage: 200 }, cmsUrl)) ?? [];
     const byAlbum = new Map<string, PhotoItem[]>();
     for (const p of photos) {
       const list = byAlbum.get(p.album_id) ?? [];

@@ -37,7 +37,7 @@ interface PBJournalRecord {
 
 export async function loadJournalFromCMS(cmsUrl?: string): Promise<ModuleResult<JournalEntry[]> | null> {
   const rows = await pbList<PBJournalRecord>("journal", { filter: "published = true", sort: "-date" }, cmsUrl);
-  if (!rows || rows.length === 0) return null;
+  if (rows === null) return null;
 
   return {
     source: "cms",

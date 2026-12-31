@@ -115,10 +115,10 @@ test.describe("on a wide screen", () => {
     await expect(link).toBeFocused();
     // A slash searches: the start of the command is already there.
     await page.keyboard.press("/");
-    await expect(drawer.locator(".xterm-rows")).toContainText('grep -ri "" .');
+    await expect(drawer.locator(".xterm-rows")).toContainText('grep -ri "" ~');
     await page.keyboard.type("tumbler");
     await page.keyboard.press("Enter");
-    await expect(drawer.locator(".xterm-rows")).toContainText('grep -ri "tumbler" .');
+    await expect(drawer.locator(".xterm-rows")).toContainText('grep -ri "tumbler" ~');
   });
 
   test("a search never lands in a file that is open in Vim", async ({ page }) => {

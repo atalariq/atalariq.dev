@@ -40,7 +40,7 @@ interface PBJourneyRecord {
 export async function loadJourneyFromCMS(cmsUrl?: string): Promise<ModuleResult<JourneyItem[]> | null> {
   const { ASSETS_URL } = await getEnv();
   const rows = await pbList<PBJourneyRecord>("journey", { filter: "published = true", sort: "-order" }, cmsUrl);
-  if (!rows || rows.length === 0) return null;
+  if (rows === null) return null;
 
   return {
     source: "cms",

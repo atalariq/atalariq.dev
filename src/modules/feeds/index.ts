@@ -120,8 +120,8 @@ async function fetchSteamGames(apiKey: string, steamId: string): Promise<GameIte
 export async function loadFeeds(cmsUrl?: string): Promise<ModuleResult<LiveFeeds>> {
   const { ASSETS_URL, HARDCOVER_TOKEN, STEAM_API_KEY, STEAM_ID } = await getEnv();
   const [pbBooks, pbGames, hcBooks, steamGames] = await Promise.all([
-    pbList<PBBookRecord>("books", { filter: "published = true", sort: "order,-updated" }, cmsUrl),
-    pbList<PBGameRecord>("games", { filter: "published = true", sort: "order,-updated" }, cmsUrl),
+    pbList<PBBookRecord>("books", { filter: "published = true", sort: "order,title" }, cmsUrl),
+    pbList<PBGameRecord>("games", { filter: "published = true", sort: "order,title" }, cmsUrl),
     fetchHardcoverBooks(HARDCOVER_TOKEN),
     fetchSteamGames(STEAM_API_KEY, STEAM_ID),
   ]);

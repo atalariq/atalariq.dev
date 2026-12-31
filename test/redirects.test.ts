@@ -11,6 +11,8 @@ test("all legacy writing, log, notes, and work addresses redirect to valid desti
   expect(matchRedirect("/writing/")).toEqual({ location: "/journal/", status: 301 });
   expect(matchRedirect("/log/")).toEqual({ location: "/journal/#log", status: 301 });
   expect(matchRedirect("/notes/")).toEqual({ location: "/journal/#note", status: 301 });
+  expect(matchRedirect("/work")).toEqual({ location: "/#works", status: 301 });
+  expect(matchRedirect("/work/")).toEqual({ location: "/#works", status: 301 });
   expect(matchRedirect("/work/journey/")).toEqual({ location: "/#works", status: 301 });
 
   for (const old of ["/work/wana/", "/work/agents-fn/", "/work/themr-studio/"]) {

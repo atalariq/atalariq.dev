@@ -1,6 +1,14 @@
 // Fail-safe 3-way two-way CLI sync between local Markdown (`src/works`,
 // `src/experiences`, `src/writing`) and PocketBase (`works`, `journey`, `journal`).
 //
+// Safety invariants:
+//   - Unpublished CMS drafts (`published = false`) are NEVER pulled into this
+//     public repository unless a local file for that slug already exists.
+//   - Both normalized frontmatter metadata and Markdown body are hashed so
+//     title/summary/tag/published edits sync and detect conflicts cleanly.
+//   - Two-sided edits halt with exit code 2 unless --prefer-local or
+//     --prefer-remote is explicitly specified.
+//
 // Usage:
 //   bun run sync                    # safe 3-way sync; halts on two-sided conflict
 //   bun run sync --prefer-local     # resolve conflicts using local Markdown
@@ -11,6 +19,30 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { basename, extname, join, resolve } from "node:path";
 
 export const hashContent = (value) => createHash("sha256").update(value.replace(/\r\n/g, "\n")).digest("hex");
+
+function sortValue(value) {
+  if (Array.isArray(value)) return value.map(sortValue);
+  if (value && typeof value === "object" && !(value instanceof Date)) {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      const v = value[key];
+      if (v === undefined || v === null || v === "") continue;
+      if (Array.isArray(v) && v.length === 0) continue;
+      if (typeof v === "object" && !Array.isArray(v) && !(v instanceof Date) && Object.keys(v).length === 0) continue;
+      out[key] = sortValue(v);
+    }
+    return out;
+  }
+  return value instanceof Date ? value.toISOString().slice(0, 10) : value;
+}
+
+export function hashRecord(metadata, body) {
+  const canonical = JSON.stringify({
+    meta: sortValue(metadata),
+    body: String(body ?? "").replace(/\r\n/g, "\n").trim(),
+  });
+  return hashContent(canonical);
+}
 
 export function parseMarkdownFile(raw) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -28,7 +60,8 @@ export function serializeMarkdownFile(data, body) {
  * Pure 3-way decision function: given base, local, and remote hashes, returns
  * the action to take without silently overwriting concurrent edits.
  */
-export function decideSyncAction({ base, local, remote, prefer = "none" }) {
+export function decideSyncAction({ base, local, remote, remotePublished = true, prefer = "none" }) {
+  if (!local && remote && !remotePublished) return "skip_unpublished";
   if (local === remote) return "noop";
   if (local && !remote) return "push";
   if (!local && remote) return "pull";
@@ -39,11 +72,24 @@ export function decideSyncAction({ base, local, remote, prefer = "none" }) {
   return "conflict";
 }
 
+const isoDay = (v) => (v ? new Date(v).toISOString().slice(0, 10) : undefined);
+
 export const SYNC_TARGETS = [
   {
     collection: "journal",
     dir: "src/writing",
-    toRemote: (slug, data, body) => ({
+    normalizeMeta: (d) => ({
+      title: d.title ?? "",
+      summary: d.summary ?? "",
+      date: isoDay(d.date),
+      updated: isoDay("updated_at" in d ? d.updated_at : d.updated),
+      kind: d.kind ?? "note",
+      lang: d.lang ?? "id",
+      tags: d.tags ?? [],
+      also: d.also ?? {},
+      published: d.published ?? true,
+    }),
+    toRemote: (slug, data, body, hash) => ({
       slug,
       title: data.title,
       summary: data.summary,
@@ -55,7 +101,7 @@ export const SYNC_TARGETS = [
       also: data.also ?? {},
       body,
       published: data.published ?? true,
-      content_hash: hashContent(body),
+      content_hash: hash,
     }),
     fromRemote: (r) => ({
       data: {
@@ -67,6 +113,7 @@ export const SYNC_TARGETS = [
         lang: r.lang,
         tags: r.tags?.length ? r.tags : undefined,
         also: r.also && Object.keys(r.also).length ? r.also : undefined,
+        published: r.published === false ? false : undefined,
       },
       body: (r.body ?? "").trim(),
     }),
@@ -74,7 +121,17 @@ export const SYNC_TARGETS = [
   {
     collection: "journey",
     dir: "src/experiences",
-    toRemote: (slug, data, body) => ({
+    normalizeMeta: (d) => ({
+      order: d.order ?? 0,
+      place: d.place ?? "",
+      when: d.when ?? "",
+      what: d.what ?? "",
+      role: d.role ?? "",
+      links: d.links ?? {},
+      alt: d.alt ?? "",
+      published: d.published ?? true,
+    }),
+    toRemote: (slug, data, body, hash) => ({
       slug,
       order: data.order,
       place: data.place,
@@ -85,7 +142,7 @@ export const SYNC_TARGETS = [
       body,
       alt: data.alt ?? "",
       published: data.published ?? true,
-      content_hash: hashContent(body),
+      content_hash: hash,
     }),
     fromRemote: (r) => ({
       data: {
@@ -96,6 +153,7 @@ export const SYNC_TARGETS = [
         role: r.role,
         links: r.links && Object.keys(r.links).length ? r.links : undefined,
         alt: r.alt || undefined,
+        published: r.published === false ? false : undefined,
       },
       body: (r.body ?? "").trim(),
     }),
@@ -103,7 +161,19 @@ export const SYNC_TARGETS = [
   {
     collection: "works",
     dir: "src/works",
-    toRemote: (slug, data, body) => ({
+    normalizeMeta: (d) => ({
+      name: d.name ?? "",
+      order: d.order ?? 0,
+      year: d.year ?? 0,
+      tone: d.tone ?? "text",
+      summary: d.summary ?? "",
+      stack: d.stack ?? [],
+      since: d.since ?? "",
+      numbers: d.numbers ?? [],
+      links: d.links ?? {},
+      published: d.published ?? true,
+    }),
+    toRemote: (slug, data, body, hash) => ({
       slug,
       name: data.name,
       order: data.order,
@@ -116,7 +186,7 @@ export const SYNC_TARGETS = [
       links: data.links ?? {},
       body,
       published: data.published ?? true,
-      content_hash: hashContent(body),
+      content_hash: hash,
     }),
     fromRemote: (r) => ({
       data: {
@@ -129,6 +199,7 @@ export const SYNC_TARGETS = [
         since: r.since || undefined,
         numbers: r.numbers?.length ? r.numbers : undefined,
         links: r.links ?? {},
+        published: r.published === false ? false : undefined,
       },
       body: (r.body ?? "").trim(),
     }),
@@ -168,9 +239,18 @@ export async function runSync({
     return res.json();
   };
 
+  const listAll = async (collection) => {
+    const items = [];
+    for (let page = 1; page <= 20; page++) {
+      const res = await pb("GET", `/api/collections/${collection}/records?perPage=200&page=${page}`);
+      items.push(...res.items);
+      if (page >= (res.totalPages || 1)) break;
+    }
+    return items;
+  };
+
   // Load existing media records once so relative ./img/... links match seeded URLs.
-  const mediaRes = await pb("GET", "/api/collections/media/records?perPage=500");
-  const mediaBySlug = new Map(mediaRes.items.map((m) => [m.slug, m]));
+  const mediaBySlug = new Map((await listAll("media")).map((m) => [m.slug, m]));
 
   const resolveInlineImages = async (mdDir, prefix, body, uploadMissing) => {
     let out = body;
@@ -201,7 +281,7 @@ export async function runSync({
   };
 
   const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : { hashes: {} };
-  const summary = { pushed: [], pulled: [], conflicts: [], noop: [] };
+  const summary = { pushed: [], pulled: [], conflicts: [], noop: [], skipped: [] };
 
   for (const target of targets) {
     const dir = join(rootDir, target.dir);
@@ -213,13 +293,15 @@ export async function runSync({
       const slug = file.slice(0, -3);
       const parsed = parseMarkdownFile(readFileSync(join(dir, file), "utf8"));
       const resolvedBody = await resolveInlineImages(dir, `${mediaPrefix}-${slug}`, parsed.body, false);
-      localFiles.set(slug, { ...parsed, resolvedBody, hash: hashContent(resolvedBody) });
+      const normMeta = target.normalizeMeta(parsed.data);
+      localFiles.set(slug, { ...parsed, resolvedBody, normMeta, hash: hashRecord(normMeta, resolvedBody) });
     }
 
-    const remoteRes = await pb("GET", `/api/collections/${target.collection}/records?perPage=500`);
     const remoteRecords = new Map();
-    for (const rec of remoteRes.items) {
-      remoteRecords.set(rec.slug, { rec, hash: hashContent((rec.body ?? "").trim()) });
+    for (const rec of await listAll(target.collection)) {
+      const remoteNorm = target.normalizeMeta(rec);
+      const remoteBody = (rec.body ?? "").trim();
+      remoteRecords.set(rec.slug, { rec, hash: hashRecord(remoteNorm, remoteBody) });
     }
 
     const allSlugs = new Set([...localFiles.keys(), ...remoteRecords.keys()]);
@@ -231,9 +313,14 @@ export async function runSync({
         base: state.hashes[key],
         local: local?.hash,
         remote: remote?.hash,
+        remotePublished: remote ? Boolean(remote.rec.published) : true,
         prefer,
       });
 
+      if (action === "skip_unpublished") {
+        summary.skipped.push(key);
+        continue;
+      }
       if (action === "noop") {
         if (local) state.hashes[key] = local.hash;
         summary.noop.push(key);
@@ -242,8 +329,8 @@ export async function runSync({
       if (action === "conflict") {
         summary.conflicts.push({
           key,
-          localPreview: local.resolvedBody.slice(0, 140),
-          remotePreview: (remote.rec.body ?? "").slice(0, 140),
+          localPreview: `${JSON.stringify(local.normMeta)}\n${local.resolvedBody.slice(0, 120)}`,
+          remotePreview: `${JSON.stringify(target.normalizeMeta(remote.rec))}\n${(remote.rec.body ?? "").slice(0, 120)}`,
         });
         continue;
       }
@@ -251,16 +338,16 @@ export async function runSync({
         summary.pushed.push(key);
         if (!dry) {
           const uploadBody = await resolveInlineImages(dir, `${mediaPrefix}-${slug}`, local.body, true);
-          const payload = target.toRemote(slug, local.data, uploadBody);
+          const nextHash = hashRecord(local.normMeta, uploadBody);
+          const payload = target.toRemote(slug, local.data, uploadBody, nextHash);
           if (remote) await pb("PATCH", `/api/collections/${target.collection}/records/${remote.rec.id}`, payload);
           else await pb("POST", `/api/collections/${target.collection}/records`, payload);
-          state.hashes[key] = hashContent(uploadBody);
+          state.hashes[key] = nextHash;
         }
       } else if (action === "pull") {
         summary.pulled.push(key);
         if (!dry) {
           const { data, body } = target.fromRemote(remote.rec);
-          // Preserve local gallery frontmatter on works if present locally.
           if (target.collection === "works" && local?.data?.gallery) data.gallery = local.data.gallery;
           writeFileSync(join(dir, `${slug}.md`), serializeMarkdownFile(data, body));
           state.hashes[key] = remote.hash;
@@ -284,11 +371,13 @@ if (import.meta.main) {
   const email = process.env.CMS_ADMIN_EMAIL;
   const password = process.env.CMS_ADMIN_PASSWORD;
   if (!cmsUrl || !email || !password) {
-    console.error("Set CMS_URL, CMS_ADMIN_EMAIL, and CMS_ADMIN_PASSWORD (e.g. via .env) to run sync.");
+    console.error("Set CMS_URL, CMS_ADMIN_EMAIL, and CMS_ADMIN_PASSWORD (e.g. via .env.cms) to run sync.");
     process.exit(1);
   }
   const res = await runSync({ cmsUrl, assetsUrl, email, password, prefer, dry });
-  console.log(`Sync ${dry ? "(dry) " : ""}done: pushed=${res.pushed.length} pulled=${res.pulled.length} noop=${res.noop.length} conflicts=${res.conflicts.length}`);
+  console.log(
+    `Sync ${dry ? "(dry) " : ""}done: pushed=${res.pushed.length} pulled=${res.pulled.length} noop=${res.noop.length} skipped=${res.skipped.length} conflicts=${res.conflicts.length}`,
+  );
   if (res.conflicts.length > 0) {
     for (const c of res.conflicts) {
       console.error(`\nCONFLICT ${c.key}\n  local : ${c.localPreview}\n  remote: ${c.remotePreview}`);

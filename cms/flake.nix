@@ -16,7 +16,7 @@
           pname = "atalariq-cms";
           version = "0.1.0";
           src = ./.;
-          vendorHash = null;
+          vendorHash = "sha256-nOs9cJcs3S+AIB9IzIcYfzuR89+fF8rmZvBdTC40R8I=";
           env.CGO_ENABLED = 0;
           nativeBuildInputs = [ pkgs.makeWrapper ];
           postInstall = ''

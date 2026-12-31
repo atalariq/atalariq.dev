@@ -195,7 +195,7 @@ function eggs(host: Host): CustomCommand[] {
   return [
     defineCommand("fortune", async () => {
       const [line, file] = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
-      return ok(`${line}\n${dim(`  writing/${file}.md`)}\n`);
+      return ok(`${line}\n${dim(`  journal/${file}.md`)}\n`);
     }),
     defineCommand("cmatrix", async () => (host.effect?.("rain") ? ok("Wake up.\n") : ok("You asked for less motion, so imagine it.\n"))),
     defineCommand("spice", async () => {

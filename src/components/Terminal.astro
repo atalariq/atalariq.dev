@@ -174,11 +174,20 @@ const tries = ["help", "ls -a", "cat about.md", "vim vision.md", "sort -rn hobby
           if (turn === opening) early = "";
           return; // closed or opened again
         }
+        if ((event as CustomEvent<boolean>).detail) await terminal.search();
+        if (turn !== opening || !box.getClientRects().length) {
+          if (turn === opening) early = "";
+          return;
+        }
+        // Drain any early keys in FIFO order before handing focus to xterm.
+        while (early) {
+          const batch = early;
+          early = "";
+          await terminal.type(batch);
+          if (turn !== opening || !box.getClientRects().length) return;
+        }
         screen.removeAttribute("tabindex");
         terminal.focus();
-        if ((event as CustomEvent<boolean>).detail) await terminal.search();
-        if (early) terminal.type(early);
-        early = "";
       });
     } else {
       seen(start, { rootMargin: "100% 0px" });

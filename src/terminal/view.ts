@@ -308,7 +308,7 @@ export async function mount(element: HTMLElement, { first = "", focus = false, l
   };
   /** Starts a search with the cursor between the quotes. Work in progress stays as it is. */
   const search = () => {
-    if (!app && !running && !line.text) return type(`grep -ri "" .${"\x1b[D".repeat(3)}`);
+    if (!app && !running && !line.text) return type(`grep -ri "" ~${"\x1b[D".repeat(3)}`);
   };
   return { type: used(type), run: used(run), search: used(search), play, focus: () => term.focus() };
 }
